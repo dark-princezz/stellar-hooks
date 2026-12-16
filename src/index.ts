@@ -1031,3 +1031,58 @@ export { createWalletAtoms } from "./integrations/jotai";
 export { walletSlice, walletRootSelectors } from "./integrations/redux";
 export { useSyncWalletState } from "./hooks/useSyncWalletState";
 export type { UseSyncWalletStateOptions } from "./hooks/useSyncWalletState";
+
+// SEP-6 programmatic (non-interactive) deposits (#1320)
+export { useAnchorProgrammaticDeposit, buildSep6DepositUrl, Sep6Error } from "./hooks/useAnchorProgrammaticDeposit";
+export type {
+  AnchorProgrammaticDepositParams,
+  AnchorProgrammaticDepositResult,
+  Sep6DepositInstruction,
+  Sep6ErrorKind,
+  UseAnchorProgrammaticDepositOptions,
+  UseAnchorProgrammaticDepositReturn,
+} from "./hooks/useAnchorProgrammaticDeposit";
+
+// SEP-29 memo-required destination checks (#1322)
+export {
+  useSep29MemoRequired,
+  Sep29MemoRequiredError,
+} from "./hooks/useSep29MemoRequired";
+export type {
+  MemoRequiredStatus,
+  MemoRequiredCheckResult,
+  Sep29EnforcementMode,
+  Sep29ValidationResult,
+  UseSep29MemoRequiredOptions,
+  UseSep29MemoRequiredReturn,
+} from "./hooks/useSep29MemoRequired";
+export {
+  checkDataEntriesForMemoRequired,
+  validateMemoForDestination,
+  SEP29_MEMO_REQUIRED_KEY,
+} from "./utils/sep29";
+
+// SEP-30 account recovery signer registration (#1319)
+export { useAccountRecovery, buildSep30RequestBody, parseSep30RegistrationResponse } from "./hooks/useAccountRecovery";
+export type {
+  Sep30AuthMethod,
+  Sep30Identity,
+  AccountRecoveryRegistrationParams,
+  Sep30RecoverySigner,
+  AccountRecoveryResult,
+  UseAccountRecoveryOptions,
+  UseAccountRecoveryReturn,
+} from "./hooks/useAccountRecovery";
+
+// SEP-8 regulated asset approval (#1318)
+export { useRegulatedAssetApproval, parseSep8Response } from "./hooks/useRegulatedAssetApproval";
+export type {
+  Sep8ApprovalStatus,
+  Sep8ApprovedResult,
+  Sep8RejectedResult,
+  Sep8ActionRequiredResult,
+  Sep8RevisedResult,
+  Sep8ApprovalResult,
+  UseRegulatedAssetApprovalOptions,
+  UseRegulatedAssetApprovalReturn,
+} from "./hooks/useRegulatedAssetApproval";
