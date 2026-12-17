@@ -518,6 +518,18 @@ export {
   disableDebugLogging,
   logger,
   debugLogger,
+  // Pluggable logger and per-hook levels (#1327, #1329)
+  configureHookLogging,
+  createHookLogger,
+  getHookLogLevel,
+} from "./utils/logger";
+export type {
+  HookLogger,
+  HookLogContext,
+  HookLogLevel,
+  HookLogSeverity,
+  HookLoggingConfig,
+  ScopedHookLogger,
 } from "./utils/logger";
 
 // Typed error classes and error code enum

@@ -13,7 +13,7 @@ import { useStellarContext } from "../context";
 import { StellarHookError } from "../utils/errors";
 import { getCache, setCache } from "../utils";
 import type { CacheAdapter } from "../utils/cacheAdapter";
-import { logger } from "../utils/logger";
+import { createHookLogger } from "../utils/logger";
 
 export interface UseStellarQueryOptions<T> {
   enabled?: boolean;
@@ -221,13 +221,14 @@ export function useStellarQuery<T>(
 
     const key = cacheKeyRef.current;
     const ttl = cacheTtlRef.current;
+    const log = createHookLogger(debugLabel, "useStellarQuery");
 
     // ── Cache hit: dispatch immediately, skip network call ──────────────────
     if (key) {
       const adapter = cacheAdapterRef.current;
       const cached = adapter ? await adapter.get<T>(key) : getCache<T>(key);
       if (cached !== null) {
-        logger.debug("useStellarQuery", `Cache hit: ${debugLabel} (${key})`);
+        log.debug("Cache hit", { key });
         dispatch({ type: "FETCH_SUCCESS", payload: cached });
         return;
       }
@@ -242,7 +243,7 @@ export function useStellarQuery<T>(
     const signal = abortControllerRef.current.signal;
     const epoch = networkEpochRef.current;
 
-    logger.logRpc(`query:${debugLabel}`, { key });
+    log.rpc("query", { key });
     isFetchingRef.current = true;
     dispatch({ type: "FETCH_START", hasData: stateRef.current.data !== null });
 
@@ -260,12 +261,12 @@ export function useStellarQuery<T>(
         }
       }
 
-      logger.debug("useStellarQuery", `Fetch success: ${debugLabel}`);
+      log.debug("Fetch success");
       dispatch({ type: "FETCH_SUCCESS", payload: result });
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") return;
       if (epoch !== networkEpochRef.current) return;
-      logger.error("useStellarQuery", `Fetch error: ${debugLabel}`, err);
+      log.error("Fetch error", { error: err });
       dispatch({
         type: "FETCH_ERROR",
         payload: StellarHookError.from(err),
@@ -276,7 +277,7 @@ export function useStellarQuery<T>(
         abortControllerRef.current = null;
       }
     }
-  }, [enabled, deduplicate]);
+  }, [enabled, deduplicate, debugLabel]);
 
   useEffect(() => {
     // 1. Always clear any existing interval before setting up a new one

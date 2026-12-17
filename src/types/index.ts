@@ -15,6 +15,7 @@ import type { CacheAdapter } from "../utils/cacheAdapter";
 import type { TransactionMiddleware } from "../middleware";
 import type { CustomWalletAdapterInput } from "../wallets/types";
 import type { StorageAdapter } from "../utils/storageAdapter";
+import type { HookLoggingConfig } from "../utils/logger";
 
 // ─── Network ──────────────────────────────────────────────────────────────────
 
@@ -821,6 +822,11 @@ export interface StellarProviderProps {
    * ```
    */
   storageAdapter?: StorageAdapter;
+  /**
+   * Custom logger and log levels for hook diagnostics. Applies app-wide while the
+   * provider is mounted; with several providers, the most recently applied wins.
+   */
+  logging?: HookLoggingConfig | undefined;
   children: React.ReactNode;
 }
 
@@ -851,6 +857,11 @@ export interface StellarHooksProviderProps {
    * or `createNullStorageAdapter()` to disable persistence entirely.
    */
   storageAdapter?: StorageAdapter;
+  /**
+   * Custom logger and log levels for hook diagnostics. Applies app-wide while the
+   * provider is mounted; with several providers, the most recently applied wins.
+   */
+  logging?: HookLoggingConfig | undefined;
   children: React.ReactNode;
 }
 

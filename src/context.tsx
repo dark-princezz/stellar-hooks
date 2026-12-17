@@ -5,7 +5,7 @@
  * @license MIT
  */
 
-import React, { createContext, useContext, useMemo, useState, useCallback, useEffect } from "react";
+import React, { createContext, useContext, useMemo, useState, useCallback, useEffect, useLayoutEffect } from "react";
 import type {
   HookActivitySnapshot,
   StellarContextValue,
@@ -22,6 +22,10 @@ import {
   resolveStorageItem,
 } from "./utils/storageAdapter";
 import type { StorageAdapter } from "./utils/storageAdapter";
+import { registerHookLogging } from "./utils/logger";
+
+// useLayoutEffect warns during server rendering, where effects never run anyway.
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const NETWORK_STORAGE_KEY = "stellar-hooks:network";
 const CUSTOM_CONFIG_STORAGE_KEY = "stellar-hooks:custom-config";
@@ -65,8 +69,16 @@ export function StellarHooksProvider({
   middleware,
   walletAdapters,
   storageAdapter: storageAdapterProp,
+  logging,
   children,
 }: StellarHooksProviderProps) {
+  // A layout effect runs before the children's effects, so their first fetch is
+  // already logged with this configuration.
+  useIsomorphicLayoutEffect(
+    () => (logging ? registerHookLogging(logging) : undefined),
+    [logging],
+  );
+
   // Use the provided storage adapter, falling back to the default localStorage adapter.
   const storage: StorageAdapter = useMemo(
     () => storageAdapterProp ?? createLocalStorageAdapter(),
@@ -251,6 +263,7 @@ export function StellarProvider({
   middleware,
   walletAdapters,
   storageAdapter,
+  logging,
   children,
 }: StellarProviderProps) {
   return (
@@ -261,6 +274,7 @@ export function StellarProvider({
       middleware={middleware}
       walletAdapters={walletAdapters}
       storageAdapter={storageAdapter}
+      logging={logging}
     >
       {children}
     </StellarHooksProvider>

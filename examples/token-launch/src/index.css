@@ -1,0 +1,85 @@
+body {
+  margin: 0;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: system-ui, sans-serif;
+}
+
+.launch {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.launch code {
+  overflow-wrap: anywhere;
+}
+
+.launch .muted {
+  color: #475569;
+}
+
+.launch [role="alert"] {
+  color: #b91c1c;
+}
+
+.steps {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  padding: 1rem 1.25rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.step.current {
+  border-color: #1d4ed8;
+}
+
+.step h2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.step-state {
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.step.done .step-state {
+  color: #15803d;
+}
+
+.step label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.step input,
+.step button {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.step button {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #fff;
+  cursor: pointer;
+}
+
+.step button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

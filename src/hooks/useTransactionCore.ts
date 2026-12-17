@@ -23,7 +23,7 @@ import type {
 } from "../types";
 import { asTxHash } from "../types";
 import { sleep, backoff } from "../utils";
-import { logger } from "../utils/logger";
+import { createHookLogger } from "../utils/logger";
 import {
   type TransactionMiddleware,
   type TransactionMiddlewareContext,
@@ -147,16 +147,18 @@ export function useTransactionCore(
 
   const submit = useCallback(
     async (signedXdr: StellarXdrString) => {
+      const log = createHookLogger(debugLabel, "useTransactionCore");
+
       if (onBeforeSubmit) {
         const shouldProceed = await onBeforeSubmit({ signedXdr, mode });
         if (shouldProceed === false) {
-          logger.logStateTransition("useTransactionCore", state.status, "idle");
+          log.stateTransition(state.status, "idle");
           dispatch({ type: "RESET" });
           return;
         }
       }
 
-      logger.logStateTransition("useTransactionCore", state.status, "submitting");
+      log.stateTransition(state.status, "submitting");
       dispatch({ type: "STATUS", payload: "submitting" });
 
       const pipeline = new TransactionPipeline([
@@ -178,7 +180,7 @@ export function useTransactionCore(
             const server = new rpc.Server(config.sorobanRpcUrl);
             const tx = TransactionBuilder.fromXDR(signedXdr, config.networkPassphrase);
 
-            logger.logRpc("sorobanRpc.sendTransaction", { sorobanRpcUrl: config.sorobanRpcUrl });
+            log.rpc("sorobanRpc.sendTransaction", { sorobanRpcUrl: config.sorobanRpcUrl });
             const sendResult = await server.sendTransaction(tx);
 
             if (sendResult.status === "ERROR") {
@@ -186,7 +188,7 @@ export function useTransactionCore(
                 type: "network",
                 message: `Submission failed: ${JSON.stringify(sendResult.errorResult)}`,
               };
-              logger.logStateTransition("useTransactionCore", "submitting", "error", error);
+              log.error("Submission failed", { error });
               dispatch({ type: "ERROR", payload: error });
               await onAfterSubmit?.({ signedXdr, mode, error, isSuccess: false });
               onError?.(error);
@@ -194,7 +196,7 @@ export function useTransactionCore(
             }
 
             const txHash = sendResult.hash;
-            logger.logStateTransition("useTransactionCore", "submitting", "polling", { txHash });
+            log.stateTransition("submitting", "polling", { txHash });
             dispatch({ type: "STATUS", payload: "polling" });
 
             const deadline = Date.now() + timeoutSeconds * 1000;
@@ -207,7 +209,7 @@ export function useTransactionCore(
 
               let getResult;
               try {
-                logger.logRpc("sorobanRpc.getTransaction", { txHash, attempt });
+                log.rpc("sorobanRpc.getTransaction", { txHash, attempt });
                 getResult = await server.getTransaction(txHash);
                 consecutiveFailures = 0; // Reset failures on successful network request
               } catch (pollingErr) {
@@ -220,9 +222,9 @@ export function useTransactionCore(
                     pollingErr.message.includes("fetch"));
 
                 if (isNetworkError && consecutiveFailures <= maxRetries) {
-                  logger.logRetry("useTransactionCore", consecutiveFailures, maxRetries, pollingErr);
-                  console.warn(
-                    `[useTransactionCore] Polling network error. Retry ${consecutiveFailures}/${maxRetries}...`,
+                  log.warnByDefault(
+                    `Polling network error. Retry ${consecutiveFailures}/${maxRetries}...`,
+                    { attempt: consecutiveFailures, maxRetries, txHash, error: pollingErr },
                   );
                   const retryDelay = 1000 * Math.pow(backoffMultiplier, consecutiveFailures);
                   await sleep(retryDelay);
@@ -233,7 +235,7 @@ export function useTransactionCore(
               }
 
               if (getResult.status === rpc.Api.GetTransactionStatus.SUCCESS) {
-                logger.logStateTransition("useTransactionCore", "polling", "success", { hash: txHash });
+                log.stateTransition("polling", "success", { hash: txHash });
                 dispatch({ type: "SUCCESS", hash: asTxHash(txHash) });
                 await onAfterSubmit?.({ signedXdr, mode, hash: txHash, isSuccess: true });
                 onSuccess?.(txHash);
@@ -246,6 +248,7 @@ export function useTransactionCore(
                   resultCode: "unknown",
                   message: `Transaction failed on-chain`,
                 };
+                log.error("Transaction failed on-chain", { txHash, error });
                 dispatch({ type: "ERROR", payload: error });
                 await onAfterSubmit?.({ signedXdr, mode, error, isSuccess: false });
                 onError?.(error);
@@ -257,6 +260,7 @@ export function useTransactionCore(
               type: "timeout",
               message: `Transaction polling timed out after ${timeoutSeconds}s: ${txHash}`,
             };
+            log.error("Transaction polling timed out", { txHash, error: timeoutError });
             dispatch({ type: "ERROR", payload: timeoutError });
             await onAfterSubmit?.({ signedXdr, mode, error: timeoutError, isSuccess: false });
             onError?.(timeoutError);
@@ -265,6 +269,7 @@ export function useTransactionCore(
             const tx = TransactionBuilder.fromXDR(signedXdr, config.networkPassphrase);
 
             const result = await server.submitTransaction(tx as Parameters<typeof server.submitTransaction>[0]);
+            log.stateTransition("submitting", "success", { hash: result.hash });
             dispatch({ type: "SUCCESS", hash: asTxHash(result.hash) });
             await onAfterSubmit?.({ signedXdr, mode, hash: result.hash, isSuccess: true });
             onSuccess?.(result.hash);
@@ -292,12 +297,14 @@ export function useTransactionCore(
           };
         }
 
+        log.error("Submission failed", { error: err });
         dispatch({ type: "ERROR", payload: error });
         await onAfterSubmit?.({ signedXdr, mode, error, isSuccess: false });
         onError?.(error);
       }
     },
     [
+      debugLabel,
       mode,
       config,
       timeoutSeconds,
