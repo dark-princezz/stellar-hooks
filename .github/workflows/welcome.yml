@@ -1,0 +1,79 @@
+name: Welcome First-Time Contributors
+
+# `pull_request_target` gives the token write access on PRs from forks, where
+# `pull_request` is read-only. It is safe here because the job never checks out
+# or runs PR code. Do not add a checkout of the PR head to this workflow.
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  welcome:
+    name: Post welcome comment
+    runs-on: ubuntu-latest
+    # Skip bots, maintainers and anyone who already has a merged contribution.
+    if: >-
+      github.event.sender.type != 'Bot' &&
+      !contains(
+        fromJSON('["OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR"]'),
+        github.event.issue.author_association ||
+        github.event.pull_request.author_association
+      )
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const { issue, pull_request: pr, repository } = context.payload;
+            const item = issue ?? pr;
+            const author = item.user.login;
+
+            // `author_association` alone is not enough: it does not flag
+            // first-time issue authors, and it stays FIRST_TIME_CONTRIBUTOR
+            // until a PR is merged. Check for an earlier issue or PR instead
+            // (this endpoint returns both).
+            const { data: history } = await github.rest.issues.listForRepo({
+              owner,
+              repo,
+              creator: author,
+              state: "all",
+              sort: "created",
+              direction: "asc",
+              per_page: 1,
+            });
+
+            if (history.some(({ number }) => number < item.number)) {
+              core.info("Author has an earlier issue or PR; skipping.");
+              return;
+            }
+
+            const blob = `${repository.html_url}/blob/${repository.default_branch}`;
+            const guide = `[contributing guide](${blob}/CONTRIBUTING.md)`;
+            const conduct = `[Code of Conduct](${blob}/CODE_OF_CONDUCT.md)`;
+
+            const message = pr
+              ? [
+                  `Hi @${author}, welcome to Stellar Hooks, and thank you for your first pull request! 🎉`,
+                  `While you wait for a review, please check your changes against our ${guide}. It covers local setup, tests and commit message format.`,
+                  `A maintainer will take a look as soon as they can. If you get stuck, just ask here.`,
+                ]
+              : [
+                  `Hi @${author}, welcome to Stellar Hooks, and thank you for opening your first issue! 👋`,
+                  `A maintainer will take a look as soon as they can. If you can add more detail in the meantime, such as steps to reproduce or package versions, that helps a lot.`,
+                  `Would you like to work on this yourself? Our ${guide} explains how to get started.`,
+                ];
+            message.push(`By taking part, you agree to follow our ${conduct}.`);
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: item.number,
+              body: message.join("\n\n"),
+            });
