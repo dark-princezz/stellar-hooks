@@ -22,6 +22,8 @@ import {
   resolveStorageItem,
 } from "./utils/storageAdapter";
 import type { StorageAdapter } from "./utils/storageAdapter";
+import type { EndpointHealth } from "./utils/endpointSelection";
+import { useEndpointSelector } from "./utils/useEndpointSelector";
 
 const NETWORK_STORAGE_KEY = "stellar-hooks:network";
 const CUSTOM_CONFIG_STORAGE_KEY = "stellar-hooks:custom-config";
@@ -52,6 +54,25 @@ const StellarHookDebugContext = createContext<StellarHookDebugContextValue | nul
 );
 let hookActivityCounter = 0;
 
+export interface EndpointStatus {
+  /** The endpoint in use. */
+  url: string;
+  /** Latest check of every candidate, best first. Empty until the first check completes. */
+  endpoints: EndpointHealth[];
+}
+
+export interface EndpointHealthContextValue {
+  horizon: EndpointStatus;
+  sorobanRpc: EndpointStatus;
+  /** Check all candidates now, for example after a request failed. */
+  recheck: () => Promise<void>;
+}
+
+/** Kept apart from StellarContext, so routine checks do not re-render every hook. */
+export const EndpointHealthContext = createContext<EndpointHealthContextValue | null>(null);
+
+const NO_URLS: readonly string[] = [];
+
 /**
  * Wrap your app (or the portion that needs Stellar) with this provider.
  */
@@ -65,6 +86,9 @@ export function StellarHooksProvider({
   middleware,
   walletAdapters,
   storageAdapter: storageAdapterProp,
+  horizonUrls = NO_URLS,
+  sorobanRpcUrls = NO_URLS,
+  endpointSelection,
   children,
 }: StellarHooksProviderProps) {
   // Use the provided storage adapter, falling back to the default localStorage adapter.
@@ -135,7 +159,7 @@ export function StellarHooksProvider({
     }
   }, [storage]);
 
-  const config = useMemo<NetworkConfig>(() => {
+  const baseConfig = useMemo<NetworkConfig>(() => {
     const presetConfig = network !== "custom" ? NETWORK_CONFIGS[network as keyof typeof NETWORK_CONFIGS] : undefined;
 
     if (network === "custom") {
@@ -158,6 +182,47 @@ export function StellarHooksProvider({
       networkPassphrase: customPassphrase ?? base.networkPassphrase,
     };
   }, [network, customHorizonUrl, customSorobanRpcUrl, customPassphrase]);
+
+  // The candidate lists belong to the network the provider was configured with.
+  const usesConfiguredNetwork = network === defaultNetwork;
+  const horizon = useEndpointSelector(
+    "horizon",
+    baseConfig.horizonUrl,
+    usesConfiguredNetwork ? horizonUrls : NO_URLS,
+    baseConfig.networkPassphrase,
+    endpointSelection,
+  );
+  const sorobanRpc = useEndpointSelector(
+    "sorobanRpc",
+    baseConfig.sorobanRpcUrl,
+    usesConfiguredNetwork ? sorobanRpcUrls : NO_URLS,
+    baseConfig.networkPassphrase,
+    endpointSelection,
+  );
+  const config = useMemo<NetworkConfig>(
+    () => ({ ...baseConfig, horizonUrl: horizon.url, sorobanRpcUrl: sorobanRpc.url }),
+    [baseConfig, horizon.url, sorobanRpc.url],
+  );
+
+  const recheckHorizon = horizon.recheck;
+  const recheckSorobanRpc = sorobanRpc.recheck;
+  const endpointHealth = useMemo<EndpointHealthContextValue>(
+    () => ({
+      horizon: { url: horizon.url, endpoints: horizon.endpoints },
+      sorobanRpc: { url: sorobanRpc.url, endpoints: sorobanRpc.endpoints },
+      recheck: async () => {
+        await Promise.all([recheckHorizon(), recheckSorobanRpc()]);
+      },
+    }),
+    [
+      horizon.url,
+      horizon.endpoints,
+      sorobanRpc.url,
+      sorobanRpc.endpoints,
+      recheckHorizon,
+      recheckSorobanRpc,
+    ],
+  );
 
   const value = useMemo<StellarContextInternalValue>(
     () => ({
@@ -237,9 +302,11 @@ export function StellarHooksProvider({
 
   return (
     <StellarContext.Provider value={value}>
-      <StellarHookDebugContext.Provider value={debugValue}>
-        {children}
-      </StellarHookDebugContext.Provider>
+      <EndpointHealthContext.Provider value={endpointHealth}>
+        <StellarHookDebugContext.Provider value={debugValue}>
+          {children}
+        </StellarHookDebugContext.Provider>
+      </EndpointHealthContext.Provider>
     </StellarContext.Provider>
   );
 }
@@ -251,6 +318,9 @@ export function StellarProvider({
   middleware,
   walletAdapters,
   storageAdapter,
+  horizonUrls,
+  sorobanRpcUrls,
+  endpointSelection,
   children,
 }: StellarProviderProps) {
   return (
@@ -261,6 +331,9 @@ export function StellarProvider({
       middleware={middleware}
       walletAdapters={walletAdapters}
       storageAdapter={storageAdapter}
+      horizonUrls={horizonUrls}
+      sorobanRpcUrls={sorobanRpcUrls}
+      endpointSelection={endpointSelection}
     >
       {children}
     </StellarHooksProvider>

@@ -510,6 +510,17 @@
         "default": "./dist/hooks/useNetworkConfig.js"
       }
     },
+    "./useEndpointHealth": {
+      "types": "./dist/hooks/useEndpointHealth.d.ts",
+      "import": {
+        "types": "./dist/hooks/useEndpointHealth.d.mts",
+        "default": "./dist/hooks/useEndpointHealth.mjs"
+      },
+      "require": {
+        "types": "./dist/hooks/useEndpointHealth.d.ts",
+        "default": "./dist/hooks/useEndpointHealth.js"
+      }
+    },
     "./useNetworkStatus": {
       "types": "./dist/hooks/useNetworkStatus.d.ts",
       "import": {

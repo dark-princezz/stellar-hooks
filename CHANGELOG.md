@@ -10,6 +10,7 @@ For breaking changes and migration steps, see [MIGRATION.md](MIGRATION.md).
 ## [Unreleased]
 
 ### Added
+- `horizonUrls`, `sorobanRpcUrls` and `endpointSelection` provider props, and `useEndpointHealth()` — use the fastest healthy endpoint and fail over when it goes down or stalls ([#1331](https://github.com/dark-princezz/stellar-hooks/issues/1331))
 - `useNotificationPermission()` — wrap the browser Notification permission flow with explicit granted/denied/default state ([#951](https://github.com/dark-princezz/stellar-hooks/issues/951))
 - `useTokenAllowance()` — read a SEP-41 spender allowance including its expiration ledger ([#967](https://github.com/dark-princezz/stellar-hooks/issues/967))
 - `useTokenTransfer()` — build, sign and submit a SEP-41 `transfer` with pending, success and error states ([#966](https://github.com/dark-princezz/stellar-hooks/issues/966))

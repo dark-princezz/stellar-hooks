@@ -15,6 +15,7 @@ import type { CacheAdapter } from "../utils/cacheAdapter";
 import type { TransactionMiddleware } from "../middleware";
 import type { CustomWalletAdapterInput } from "../wallets/types";
 import type { StorageAdapter } from "../utils/storageAdapter";
+import type { EndpointSelectionOptions } from "../utils/endpointSelection";
 
 // ─── Network ──────────────────────────────────────────────────────────────────
 
@@ -821,6 +822,15 @@ export interface StellarProviderProps {
    * ```
    */
   storageAdapter?: StorageAdapter;
+  /**
+   * More Horizon endpoints for this network. The provider measures them together with
+   * the main URL and uses the fastest healthy one.
+   */
+  horizonUrls?: readonly string[] | undefined;
+  /** More Soroban RPC endpoints for this network, selected the same way. */
+  sorobanRpcUrls?: readonly string[] | undefined;
+  /** Timing and thresholds for endpoint selection. */
+  endpointSelection?: EndpointSelectionOptions | undefined;
   children: React.ReactNode;
 }
 
@@ -851,6 +861,15 @@ export interface StellarHooksProviderProps {
    * or `createNullStorageAdapter()` to disable persistence entirely.
    */
   storageAdapter?: StorageAdapter;
+  /**
+   * More Horizon endpoints for this network. The provider measures them together with
+   * the main URL and uses the fastest healthy one.
+   */
+  horizonUrls?: readonly string[] | undefined;
+  /** More Soroban RPC endpoints for this network, selected the same way. */
+  sorobanRpcUrls?: readonly string[] | undefined;
+  /** Timing and thresholds for endpoint selection. */
+  endpointSelection?: EndpointSelectionOptions | undefined;
   children: React.ReactNode;
 }
 

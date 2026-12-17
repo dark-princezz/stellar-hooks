@@ -164,6 +164,10 @@ export type {
 } from "./hooks/usePathPayment";
 export { useNetworkStatus } from "./hooks/useNetworkStatus";
 export type { NetworkStatus, UseNetworkStatusArgs } from "./hooks/useNetworkStatus";
+export { useEndpointHealth } from "./hooks/useEndpointHealth";
+export type { UseEndpointHealthReturn } from "./hooks/useEndpointHealth";
+export type { EndpointStatus } from "./context";
+export type { EndpointHealth, EndpointSelectionOptions } from "./utils/endpointSelection";
 export { useTransactionHistory } from "./hooks/useTransactionHistory";
 export type {
   UseTransactionHistoryOptions,
