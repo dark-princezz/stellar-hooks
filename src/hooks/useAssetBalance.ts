@@ -13,6 +13,7 @@ import type { StellarBalance, StellarPublicKey } from "../types";
 import { parseAccountResponse, validatePublicKey } from "../utils";
 
 import { formatAssetAmount, type FormatAssetAmountOptions } from "../utils/formatAmount";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export type AssetDescriptor = { code: string; issuer: string } | "native";
 
@@ -93,7 +94,7 @@ export function useAssetBalance(
 
     try {
       validatePublicKey(publicKey);
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
 
       closeStream = server
         .accounts()
@@ -135,7 +136,7 @@ export function useAssetBalance(
       }
       setIsStreaming(false);
     };
-  }, [stream, publicKey, config.horizonUrl, asset, assetCode, assetIssuer]);
+  }, [stream, publicKey, config.horizonUrl, config.horizonHeaders, asset, assetCode, assetIssuer]);
 
   const balance = streamedBalance !== null ? streamedBalance : initialBalance;
 

@@ -17,6 +17,7 @@ import { useTransactionCore } from "./useTransactionCore";
 import { useFreighter } from "./useFreighter";
 import type { TransactionStatus, StellarTransactionError } from "../types";
 import { unsafeAsXdrString } from "../types";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export type TradeAsset =
   | { type: "native" }
@@ -113,7 +114,7 @@ export function useTrade(options: UseTradeOptions = {}): UseTradeReturn {
       }
 
       // 1. Load source account from Horizon to get sequence number
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const sourceAccount = await server.loadAccount(publicKey);
 
       // 2. Build the transaction with the trade operation

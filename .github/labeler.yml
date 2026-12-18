@@ -1,0 +1,108 @@
+# Path-to-label mappings for .github/workflows/labeler.yml
+# Syntax: https://github.com/actions/labeler#match-object
+#
+# Label names follow .github/TRIAGE.md and .github/release.yml. `bug` and
+# `enhancement` are left to maintainers because paths cannot tell them apart.
+
+# --- Codebase areas ---
+
+"area:core":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/**"
+          - "packages/core/**"
+
+"area:wallets":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/wallets/**"
+          - "src/{hooks,__tests__}/use{Wallet,Freighter,Albedo,XBull,Lobstr,Rabet}*"
+
+"area:soroban":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/{hooks,__tests__}/use{Soroban,Contract,Wasm}*"
+
+"area:horizon":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/{hooks,__tests__}/use{Horizon,StellarAccount,StellarBalance,AssetBalance,Payment,Offer,Trade,OrderBook,Operations}*"
+
+"area:devtools":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/devtools/**"
+          - "src/utils/logger*"
+
+"area:cache":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/utils/cacheAdapter*"
+          - "packages/{query,swr}/**"
+
+"area:types":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/types/**"
+          - "src/utils/validation*"
+          - "packages/types/**"
+
+"area:i18n":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/utils/{errorStrings,formatAmount}*"
+          - "crowdin.yml"
+
+"area:packages":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "packages/**"
+
+"area:examples":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "examples/**"
+          - "templates/**"
+
+# --- Tests ---
+
+tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "tests/**"
+          - "**/__tests__/**"
+          - "**/*.{test,spec,test-d}.{ts,tsx}"
+          - "{vitest,playwright}.*"
+
+# --- Documentation ---
+# Applied only when EVERY changed file is documentation, as TRIAGE.md defines
+# it. Keep this as one brace pattern: `any-glob-to-all-files` needs a single
+# glob that matches all files, not a list that covers them between them.
+
+documentation:
+  - changed-files:
+      - any-glob-to-all-files:
+          - "{docs/**,**/*.md}"
+
+# --- CI & tooling ---
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/workflows/**"
+          - ".github/labeler.yml"
+
+build:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "scripts/**"
+          - "tsup.config.ts"
+          - "tsconfig.json"
+          - ".size-limit.js"
+
+# Lockfile only: package.json also changes for non-dependency reasons, such as
+# adding a hook to `exports`.
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/package-lock.json"

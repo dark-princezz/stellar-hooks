@@ -18,6 +18,7 @@ import { useFreighter } from "./useFreighter";
 import type { TransactionStatus, StellarTransactionError } from "../types";
 import { unsafeAsXdrString } from "../types";
 import { validatePublicKey } from "../utils";
+import { createHorizonServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -176,7 +177,7 @@ export function usePathPayment(
     }
 
     // 1. Load source account
-    const server = new Horizon.Server(config.horizonUrl);
+    const server = createHorizonServer(config);
     const sourceAccount = await server.loadAccount(publicKey);
 
     // 2. Resolve assets

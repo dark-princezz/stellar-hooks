@@ -154,7 +154,7 @@ export function useStellarAccounts(
       return { accounts: {}, errors: {} };
     }
 
-    const server = getHorizonServer(config.horizonUrl);
+    const server = getHorizonServer(config.horizonUrl, config.horizonHeaders);
 
     const settled = await Promise.all(
       unique.map(async (pk) => {

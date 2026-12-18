@@ -65,6 +65,7 @@ export default defineConfig({
           text: 'Network Configuration',
           items: [
             { text: 'RPC Endpoint Configuration', link: '/guides/rpc-endpoint-configuration' },
+            { text: 'Custom RPC Headers & API Keys', link: '/guides/rpc-custom-headers' },
             { text: 'Network Switching', link: '/guides/network-switching' },
           ]
         },
@@ -77,6 +78,8 @@ export default defineConfig({
             { text: 'Logging', link: '/guide/logging' },
             { text: 'Testing', link: '/guide/testing' },
             { text: 'Svelte & SolidJS Prototypes', link: '/guides/framework-prototypes' },
+            { text: 'Background Sync for Queued Transactions', link: '/guides/background-sync' },
+            { text: 'PWA Wallet Deep-Link Returns', link: '/guides/pwa-deep-link-return' },
           ]
         },
         {
@@ -156,6 +159,8 @@ export default defineConfig({
             { text: 'useOrderBook', link: '/hooks/use-order-book' },
             { text: 'useTradeHistory', link: '/hooks/use-trade-history' },
             { text: 'usePriceHistory', link: '/hooks/use-price-history' },
+            { text: 'useVestingSchedule', link: '/hooks/use-vesting-schedule' },
+            { text: 'useVestingClaim', link: '/hooks/use-vesting-claim' },
             { text: 'useOffers', link: '/hooks/use-offers' },
             { text: 'useStellarOffers', link: '/hooks/use-stellar-offers' },
             { text: 'useTrade', link: '/hooks/use-trade' },
@@ -239,6 +244,7 @@ export default defineConfig({
             { text: 'Basic Setup', link: '/examples/basic-setup' },
             { text: 'Wallet Connection', link: '/examples/wallet-connection' },
             { text: 'Payment Flow', link: '/examples/payment-flow' },
+            { text: 'Batch Payout', link: '/examples/batch-payout' },
             { text: 'Soroban Contract', link: '/examples/soroban-contract' },
             { text: 'Soroban Activity Explorer', link: '/examples/soroban-activity-explorer' },
             { text: 'Multi-wallet', link: '/examples/multi-wallet' },

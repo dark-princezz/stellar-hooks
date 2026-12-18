@@ -10,6 +10,7 @@ import { Address, Contract, scValToNative, TransactionBuilder } from "@stellar/s
 import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { getCache, setCache, validateContractId, validatePublicKey } from "../utils";
+import { createRpcServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -153,7 +154,7 @@ export function useSorobanTokenBalance(
       try {
         validateContractId(contractId, "contractId");
         validatePublicKey(accountAddress, "accountAddress");
-        const server = new rpc.Server(config.sorobanRpcUrl);
+        const server = createRpcServer(config);
         const contract = new Contract(contractId);
 
         // Build the balance(address) call operation
@@ -198,7 +199,7 @@ export function useSorobanTokenBalance(
         });
       }
     },
-    [contractId, accountAddress, config.sorobanRpcUrl, config.networkPassphrase, config.network, cacheTTL],
+    [contractId, accountAddress, config.sorobanRpcUrl, config.rpcHeaders, config.networkPassphrase, config.network, cacheTTL],
   );
 
   useEffect(() => {

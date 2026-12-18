@@ -30,6 +30,7 @@ import {
   TransactionPipeline,
   getRegisteredTransactionMiddleware,
 } from "../middleware";
+import { createRpcServer, createHorizonServer } from "../utils/serverFactory";
 
 // ─── Options ──────────────────────────────────────────────────────────────────
 
@@ -177,7 +178,7 @@ export function useTransactionCore(
       try {
         await pipeline.execute(middlewareContext, async () => {
           if (mode === "soroban") {
-            const server = new rpc.Server(config.sorobanRpcUrl);
+            const server = createRpcServer(config);
             const tx = TransactionBuilder.fromXDR(signedXdr, config.networkPassphrase);
 
             log.rpc("sorobanRpc.sendTransaction", { sorobanRpcUrl: config.sorobanRpcUrl });
@@ -265,7 +266,7 @@ export function useTransactionCore(
             await onAfterSubmit?.({ signedXdr, mode, error: timeoutError, isSuccess: false });
             onError?.(timeoutError);
           } else {
-            const server = new Horizon.Server(config.horizonUrl);
+            const server = createHorizonServer(config);
             const tx = TransactionBuilder.fromXDR(signedXdr, config.networkPassphrase);
 
             const result = await server.submitTransaction(tx as Parameters<typeof server.submitTransaction>[0]);

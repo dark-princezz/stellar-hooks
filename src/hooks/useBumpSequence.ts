@@ -12,6 +12,7 @@ import { useTransactionCore } from "./useTransactionCore";
 import { useFreighter } from "./useFreighter";
 import type { TransactionStatus, StellarTransactionError } from "../types";
 import { unsafeAsXdrString } from "../types";
+import { createHorizonServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -80,7 +81,7 @@ export function useBumpSequence(options: UseBumpSequenceOptions): UseBumpSequenc
       throw new Error("Freighter is not connected. Call connect() first.");
     }
 
-    const server = new Horizon.Server(config.horizonUrl);
+    const server = createHorizonServer(config);
     const sourceAccount = await server.loadAccount(publicKey);
 
     const tx = new TransactionBuilder(sourceAccount, {

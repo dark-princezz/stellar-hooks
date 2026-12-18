@@ -12,6 +12,7 @@ import { useStellarContext } from "../context";
 import type { LedgerEntryState } from "../types";
 import { getCache, setCache } from "../utils";
 import { useStellarQuery } from "./useStellarQuery";
+import { createRpcServer } from "../utils/serverFactory";
 
 // ─── Options ──────────────────────────────────────────────────────────────────
 
@@ -104,7 +105,7 @@ export function useLedgerEntry(
       if (cached) return cached;
     }
 
-    const server = new rpc.Server(config.sorobanRpcUrl);
+    const server = createRpcServer(config);
     const result = await server.getLedgerEntries(ledgerKey);
 
     if (result.entries.length === 0) return null;
@@ -116,7 +117,7 @@ export function useLedgerEntry(
     }
 
     return null;
-  }, [ledgerKey, config.sorobanRpcUrl, config.network, cacheTTL]);
+  }, [ledgerKey, config.sorobanRpcUrl, config.rpcHeaders, config.network, cacheTTL]);
 
   const state = useStellarQuery<rpc.Api.LedgerEntryResult | null>(fetch, {
     enabled: enabled && Boolean(ledgerKey),
