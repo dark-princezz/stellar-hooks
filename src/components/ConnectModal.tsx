@@ -10,7 +10,11 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { useWallet } from "../hooks/useWallet";
 import { useWalletDeepLink } from "../hooks/useWalletDeepLink";
-import type { DeepLinkWallet, WalletDeepLinkRequest } from "../hooks/useWalletDeepLink";
+import type {
+  DeepLinkWallet,
+  UseWalletDeepLinkOptions,
+  WalletDeepLinkRequest,
+} from "../hooks/useWalletDeepLink";
 import type { WalletId } from "../wallets/types";
 
 export interface ConnectModalMobileHandoff {
@@ -45,7 +49,10 @@ const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function MobileHandoff({ config }: { config: ConnectModalMobileHandoff }): React.JSX.Element | null {
-  const { buildLink } = useWalletDeepLink({ wallet: config.wallet, customBase: config.customBase });
+  const deepLinkOptions: UseWalletDeepLinkOptions = {};
+  if (config.wallet !== undefined) deepLinkOptions.wallet = config.wallet;
+  if (config.customBase !== undefined) deepLinkOptions.customBase = config.customBase;
+  const { buildLink } = useWalletDeepLink(deepLinkOptions);
   let link: string;
   try {
     link = buildLink(config.request);
@@ -64,10 +71,13 @@ function MobileHandoff({ config }: { config: ConnectModalMobileHandoff }): React
 }
 
 /**
- * A dialog that lists detected wallets and connects to the one the user picks.
+ * A dialog that lists every wallet connector, shows whether it is installed,
+ * and connects the one the user picks.
  *
  * - Focus moves into the dialog on open and is **trapped** (Tab / Shift+Tab cycle).
  * - **Escape** or a backdrop click closes it; focus returns to the element that opened it.
+ * - Only installed wallets can be selected; unavailable wallets stay visible with
+ *   their status so the list does not shift as extensions are detected.
  * - With no extension available, `mobileHandoff` offers a deep link (and a QR code via `renderQr`).
  *
  * @example
@@ -85,7 +95,7 @@ export function ConnectModal({
   title = "Connect a wallet",
   className,
 }: ConnectModalProps): React.JSX.Element | null {
-  const { availableWallets, connect, isConnecting, error } = useWallet();
+  const { wallets, connect, isConnecting, error } = useWallet();
   const dialogRef = React.useRef<HTMLDivElement>(null);
   const returnFocusRef = React.useRef<HTMLElement | null>(null);
   const titleId = React.useId();
@@ -116,6 +126,7 @@ export function ConnectModal({
     }
     const first = nodes[0];
     const last = nodes[nodes.length - 1];
+    if (!first || !last) return;
     const active = document.activeElement;
     if (e.shiftKey && (active === first || !dialogRef.current?.contains(active))) {
       e.preventDefault();
@@ -136,7 +147,8 @@ export function ConnectModal({
 
   if (!open || typeof document === "undefined") return null;
 
-  const showHandoff = mobileHandoff && (availableWallets.length === 0 || mobileHandoff.renderQr);
+  const installedCount = wallets.filter((wallet) => wallet.isInstalled).length;
+  const showHandoff = mobileHandoff && (installedCount === 0 || mobileHandoff.renderQr);
 
   return createPortal(
     <div
@@ -165,15 +177,44 @@ export function ConnectModal({
         style={{ background: "var(--sh-modal-bg, #fff)", color: "var(--sh-modal-text, #0f172a)", padding: 24, borderRadius: 12, minWidth: 300, maxWidth: "90vw" }}
       >
         <h2 id={titleId}>{title}</h2>
-        {availableWallets.length === 0 ? (
-          <p>No wallet extension detected.</p>
+        {wallets.length === 0 ? (
+          <p>No wallet connectors are available.</p>
         ) : (
           <ul style={{ listStyle: "none", padding: 0 }}>
-            {availableWallets.map((id) => (
-              <li key={id}>
-                <button type="button" disabled={isConnecting} onClick={() => void pick(id)}>
-                  {id}
+            {wallets.map((wallet) => (
+              <li
+                key={wallet.id}
+                style={{
+                  alignItems: "center",
+                  display: "flex",
+                  gap: 12,
+                  justifyContent: "space-between",
+                  padding: "6px 0",
+                }}
+              >
+                <button
+                  type="button"
+                  disabled={isConnecting || !wallet.isInstalled}
+                  onClick={() => void pick(wallet.id)}
+                  aria-label={`${wallet.isInstalled ? "Connect" : "Not installed"}: ${wallet.name}`}
+                  style={{
+                    alignItems: "center",
+                    display: "flex",
+                    gap: 8,
+                    opacity: wallet.isInstalled ? 1 : 0.6,
+                  }}
+                >
+                  {wallet.meta.iconUrl && (
+                    <img src={wallet.meta.iconUrl} alt="" width={20} height={20} />
+                  )}
+                  {wallet.name}
                 </button>
+                <span
+                  data-testid={`wallet-status-${wallet.id}`}
+                  style={{ color: wallet.isInstalled ? "inherit" : "#64748b", fontSize: 12 }}
+                >
+                  {wallet.isInstalled ? "Installed" : "Not installed"}
+                </span>
               </li>
             ))}
           </ul>

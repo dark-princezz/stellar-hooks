@@ -21,6 +21,8 @@
     "check:guide-versions": "node scripts/check-guide-versions.mjs",
     "check:circular": "node scripts/check-circular-deps.mjs",
     "check:snippets": "node scripts/check-snippets.mjs",
+    "check:generated": "node scripts/check-generated.mjs",
+    "generate": "node scripts/check-generated.mjs --write",
     "check:circular:warn": "node scripts/check-circular-deps.mjs --warn",
     "check:circular:graph": "node scripts/check-circular-deps.mjs --graph",
     "commitlint": "commitlint --edit",
@@ -345,6 +347,17 @@
         "default": "./dist/hooks/useSignTransaction.js"
       }
     },
+    "./useSignMessage": {
+      "types": "./dist/hooks/useSignMessage.d.ts",
+      "import": {
+        "types": "./dist/hooks/useSignMessage.d.mts",
+        "default": "./dist/hooks/useSignMessage.mjs"
+      },
+      "require": {
+        "types": "./dist/hooks/useSignMessage.d.ts",
+        "default": "./dist/hooks/useSignMessage.js"
+      }
+    },
     "./useTransactionStatus": {
       "types": "./dist/hooks/useTransactionStatus.d.ts",
       "import": {
@@ -354,6 +367,17 @@
       "require": {
         "types": "./dist/hooks/useTransactionStatus.d.ts",
         "default": "./dist/hooks/useTransactionStatus.js"
+      }
+    },
+    "./useWaitForTransaction": {
+      "types": "./dist/hooks/useWaitForTransaction.d.ts",
+      "import": {
+        "types": "./dist/hooks/useWaitForTransaction.d.mts",
+        "default": "./dist/hooks/useWaitForTransaction.mjs"
+      },
+      "require": {
+        "types": "./dist/hooks/useWaitForTransaction.d.ts",
+        "default": "./dist/hooks/useWaitForTransaction.js"
       }
     },
     "./useWallet": {
