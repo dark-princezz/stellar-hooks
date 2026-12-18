@@ -845,6 +845,9 @@ export type {
 export { FormattedBalance } from "./components/FormattedBalance";
 export type { FormattedBalanceProps } from "./components/FormattedBalance";
 
+export { ConnectModal } from "./components/ConnectModal";
+export type { ConnectModalProps, ConnectModalMobileHandoff } from "./components/ConnectModal";
+
 export { TransactionStatusBadge } from "./components/TransactionStatusBadge";
 export type { TransactionStatusBadgeProps } from "./components/TransactionStatusBadge";
 
