@@ -909,8 +909,9 @@ See [docs/guides/migration-guide.md](docs/guides/migration-guide.md) for a compr
 3. `npm run dev` — builds in watch mode
 4. Edit hooks in `src/hooks/`, types in `src/types/`
 5. Open a PR
-6. Run `npm run changeset` to create a changeset note for your change.
-7. If your PR includes code changes, run `npm run build` before opening the PR.
+6. Sign off every commit (DCO) — `git commit -s` adds the `Signed-off-by` trailer CI requires; see [CONTRIBUTING.md](CONTRIBUTING.md).
+7. Run `npm run changeset` to create a changeset note for your change.
+8. If your PR includes code changes, run `npm run build` before opening the PR.
 
 Please review our [Contributing Guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) for more details before opening a pull request.
 
