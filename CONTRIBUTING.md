@@ -1,104 +1,71 @@
-# Contributing to stellar-hooks
+# Contributing to Stellar Hooks
 
-Thanks for contributing! This guide covers the practical bits: local setup,
-running the checks a pull request is expected to pass, and the sign-off
-requirement enforced by CI.
+Thanks for your interest in contributing! Bug reports, documentation fixes, new
+hooks and examples are all welcome. Please follow our
+[Code of Conduct](CODE_OF_CONDUCT.md) when taking part.
 
-## Development setup
+## Find something to work on
 
-```bash
-git clone https://github.com/YOUR_USERNAME/stellar-hooks
-cd stellar-hooks
-npm install
-```
+- Look for issues labeled `good first issue` or `help wanted`.
+- Comment on the issue before you start so a maintainer can assign it to you.
+- For a new idea, open a feature request first so the approach can be discussed.
+- Report security problems as described in [SECURITY.md](SECURITY.md), not in a
+  public issue.
 
-The React library lives in `src/` (hooks in `src/hooks/`, utilities in
-`src/utils/`, shared types in `src/types/`). Framework-agnostic building blocks
-live in `packages/core`, adapter packages in `packages/query` and
-`packages/swr`, and runnable demo apps in `examples/`.
+## Set up the project
 
-## Running the checks
+1. Fork the repository, then clone your fork:
 
-```bash
-# Unit and component tests (vitest, jsdom)
-npx vitest run
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/stellar-hooks
+   cd stellar-hooks
+   npm install
+   ```
 
-# Type check
-npx tsc --noEmit
+2. Create a branch from `main`, for example `feat/use-my-hook` or
+   `docs/fix-typo`.
 
-# Lint (same invocation lint-staged uses)
-npx eslint src examples --ext .ts,.tsx
+## Where things live
 
-# Docs site / storybook (optional, when touching docs or stories)
-npm run docs:dev
-npm run storybook
-```
+| Path | Contents |
+|---|---|
+| `src/hooks/` | React hooks |
+| `src/wallets/` | Wallet adapters (see the [adapter guide](CONTRIBUTING_WALLET_ADAPTERS.md)) |
+| `src/types/` | Shared TypeScript types |
+| `packages/` | Framework and data-layer packages |
+| `docs/` | Documentation site |
+| `examples/`, `templates/` | Example apps and starter templates |
+| `tests/` | End-to-end, integration and visual tests |
 
-Pull requests with code changes are expected to keep `npx vitest run`,
-`npx tsc --noEmit`, and the lint invocation above green, and to add focused
-tests for new behavior. Bugs and features are tracked in GitHub issues —
-reference the issue number in your PR description.
+## Check your changes
 
-## Changesets
-
-This repository uses Changesets for changelog generation and releases. Add a
-changeset describing your change before opening a PR:
+Run the checks that apply to your change:
 
 ```bash
-npx changeset
+npx vitest run             # unit tests
+npx tsc --noEmit           # type check
+npx eslint src --ext .ts,.tsx
+npm run check:links        # when you change documentation
 ```
 
-## Developer Certificate of Origin (DCO)
+Add or update tests when you change behavior, and update the docs when you
+change a public API.
 
-This project accepts contributions under the
-[Developer Certificate of Origin](https://developercertificate.org/). Every
-commit in a pull request must include a `Signed-off-by: Name <email>` trailer
-stating that you wrote the code and have the right to submit it:
+## Commit messages
 
-```
-Signed-off-by: Jane Doe <jane.doe@example.com>
-```
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/),
+with a header of at most 100 characters:
 
-A GitHub Actions workflow (`.github/workflows/dco.yml`) checks every commit in
-a PR for a valid trailer and fails with remediation instructions when one is
-missing.
-
-### Signing new commits
-
-Add `-s` (lowercase) when committing; git appends the trailer automatically
-using your `user.name` / `user.email`:
-
-```bash
-git commit -s -m "feat: add batch payout example"
+```text
+feat(hooks): add useMyHook
+fix(wallets): handle a rejected signature
+docs: correct the quickstart example
 ```
 
-### Signing an existing commit
+## Open a pull request
 
-Add a sign-off to your most recent commit without changing its message:
+- Target the `main` branch and fill in the pull request template.
+- Link the issue, for example `Closes #123`.
+- Keep each pull request focused on one change.
 
-```bash
-git commit --amend -s --no-edit
-```
-
-### Signing every commit in an open PR
-
-Rebase your branch onto `main`, appending sign-offs to each commit:
-
-```bash
-git fetch origin
-git rebase --signoff origin/main
-git push --force-with-lease
-```
-
-### Notes
-
-- The sign-off trailer must match the author identity of the commit
-  (`user.name` / `user.email` in git config) for the cleanest history.
-- Merge commits created by GitHub are skipped by the check.
-- If you cannot sign a commit for legal reasons, open an issue so the
-  maintainers can figure out an alternative with you.
-
-## Code of conduct
-
-Please review the [Code of Conduct](CODE_OF_CONDUCT.md) before opening a
-pull request.
+Path-based labels are added and code owners are asked for review automatically.

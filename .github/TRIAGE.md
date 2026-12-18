@@ -82,6 +82,11 @@ Every new issue should be triaged by a maintainer within **48 hours** following 
 | `area:cache` | Caching layer, adapters (SWR, TanStack Query, memory cache) | `src/utils/cacheAdapter.ts`, `packages/query`, `packages/swr` |
 | `area:types` | TypeScript type declarations, branded types, validation | `src/types/*`, `src/utils/validation.ts`, StrKey guards |
 | `area:i18n` | Internationalization, locale formatting, error strings | `src/utils/errorStrings.ts`, `src/utils/formatAmount.ts` |
+| `area:core` | Core library source | `src/*`, `packages/core` |
+| `area:packages` | Framework and data-layer packages | `packages/*` |
+| `area:examples` | Example apps and starter templates | `examples/*`, `templates/*` |
+
+Pull requests get area labels automatically from their changed paths; see [`labeler.yml`](labeler.yml).
 
 ---
 

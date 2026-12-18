@@ -1,19 +1,48 @@
 # GitHub Code Owners for stellar-hooks
-# 
+#
+# Owners listed here are requested for review automatically when a pull request
+# changes a matching file.
+# Docs: https://docs.github.com/articles/about-code-owners
+#
 # Syntax:
 #   pattern @username or @org/team-name
 #
-# Global default owner
+# How to update:
+#   - The LAST matching pattern wins, so keep general rules above specific ones.
+#   - To hand over an area, replace the handle on that line. List several
+#     owners by separating them with spaces.
+#   - Every owner needs write access to this repository; GitHub silently
+#     ignores owners that do not have it.
+
+# Default owner for anything not matched below
 * @dark-princezz
 
-# Core library & React context
-/src/context/ @dark-princezz
-/src/utils/ @dark-princezz
+# Core library: React context, providers, utilities, components, types
+/src/ @dark-princezz
 
-# Hooks & Wallet Integrations
+# Hooks & wallet integrations
 /src/hooks/ @dark-princezz
 /src/wallets/ @dark-princezz
 
-# Configuration & CI workflows
+# Framework and data-layer packages
+/packages/ @dark-princezz
+
+# Tests (colocated unit tests, plus e2e, integration and visual suites)
+/tests/ @dark-princezz
+__tests__/ @dark-princezz
+*.test.ts @dark-princezz
+*.test.tsx @dark-princezz
+
+# Documentation, examples and starter templates
+/docs/ @dark-princezz
+/examples/ @dark-princezz
+/templates/ @dark-princezz
+*.md @dark-princezz
+
+# Tooling & package configuration
+/scripts/ @dark-princezz
 /package.json @dark-princezz
-/.github/workflows/ @dark-princezz
+/package-lock.json @dark-princezz
+
+# GitHub workflows & repository configuration (includes this file)
+/.github/ @dark-princezz
