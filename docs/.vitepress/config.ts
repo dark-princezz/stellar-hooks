@@ -75,6 +75,7 @@ export default defineConfig({
             { text: 'Soroban Contracts', link: '/guide/soroban' },
             { text: 'Transaction Building', link: '/guide/transactions' },
             { text: 'Caching & Performance', link: '/guide/caching' },
+            { text: 'Logging', link: '/guide/logging' },
             { text: 'Testing', link: '/guide/testing' },
             { text: 'Svelte & SolidJS Prototypes', link: '/guides/framework-prototypes' },
             { text: 'Background Sync for Queued Transactions', link: '/guides/background-sync' },

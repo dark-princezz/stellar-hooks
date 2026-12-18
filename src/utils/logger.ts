@@ -1,6 +1,7 @@
 /**
  * @file logger.ts
- * @description Configurable debug logging utility enabled via localStorage flag `stellar-hooks:debug`.
+ * @description Pluggable hook logger with global and per-hook log levels, plus the
+ *              `stellar-hooks:debug` localStorage flag.
  * @package stellar-hooks
  * @license MIT
  */
@@ -77,7 +78,8 @@ export function enableDebugLogging(): void {
 }
 
 /**
- * Disable verbose debug logging across all hooks.
+ * Turn the debug flag off. Levels set through `configureHookLogging` or the
+ * provider's `logging` prop still apply.
  */
 export function disableDebugLogging(): void {
   setDebugLogging(false);
@@ -170,7 +172,7 @@ export const logger = {
   },
 
   /**
-   * Log an RPC request and optional response.
+   * Log an RPC request and optional response. Filtered under the name `"rpc"`.
    */
   logRpc(method: string, params?: unknown, result?: unknown): void {
     if (!isDebugLoggingEnabled()) return;

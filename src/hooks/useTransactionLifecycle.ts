@@ -23,7 +23,7 @@ import type {
 } from "../types";
 import { asTxHash, unsafeAsXdrString } from "../types";
 import { sleep, backoff } from "../utils";
-import { logger } from "../utils/logger";
+import { createHookLogger } from "../utils/logger";
 import {
   type TransactionMiddleware,
   type TransactionMiddlewareContext,
@@ -411,6 +411,7 @@ export function useTransactionLifecycle<TResult = unknown>(
         }
       }
 
+      const log = createHookLogger("useTransactionLifecycle");
       dispatch({ type: "LIFECYCLE_STATUS", payload: "submitting" });
 
       const pipeline = new TransactionPipeline([
@@ -472,9 +473,9 @@ export function useTransactionLifecycle<TResult = unknown>(
                     pollingErr.message.includes("fetch"));
 
                 if (isNetworkError && consecutiveFailures <= maxRetries) {
-                  logger.logRetry("useTransactionLifecycle", consecutiveFailures, maxRetries, pollingErr);
-                  console.warn(
-                    `[useTransactionLifecycle] Polling network error. Retry ${consecutiveFailures}/${maxRetries}...`,
+                  log.warnByDefault(
+                    `Polling network error. Retry ${consecutiveFailures}/${maxRetries}...`,
+                    { attempt: consecutiveFailures, maxRetries, txHash, error: pollingErr },
                   );
                   const retryDelay = 1000 * Math.pow(backoffMultiplier, consecutiveFailures);
                   await sleep(retryDelay);
@@ -485,7 +486,7 @@ export function useTransactionLifecycle<TResult = unknown>(
               }
 
               if (getResult.status === rpc.Api.GetTransactionStatus.SUCCESS) {
-                logger.logStateTransition("useTransactionLifecycle", "polling", "success", { hash: txHash });
+                log.stateTransition("polling", "success", { hash: txHash });
                 dispatch({ type: "SUCCESS", hash: asTxHash(txHash) });
                 await onAfterSubmit?.({ signedXdr, mode, hash: txHash, isSuccess: true });
                 onSuccess?.(txHash);

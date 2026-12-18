@@ -109,6 +109,7 @@ export function useHorizonStream<
 
     let isCancelled = false;
     let closeStream: (() => void) | undefined;
+    const log = createHookLogger(debugLabel, "useHorizonStream");
 
     try {
       const server = createHorizonServer(config);
@@ -139,6 +140,7 @@ export function useHorizonStream<
       closeStream = builder.stream({
         onmessage: (record: T) => {
           if (isCancelled) return;
+          log.debug("Record received", { resource, id: record.id });
           setLatestRecord(record);
           setIsConnected(true);
           setError(null);
@@ -147,6 +149,7 @@ export function useHorizonStream<
         onerror: (err: unknown) => {
           if (isCancelled) return;
           const wrappedErr = err instanceof Error ? err : new Error(String(err));
+          log.error("Stream error", { resource, error: err });
           setError(wrappedErr);
           setIsConnected(false);
           onErrorRef.current?.(wrappedErr);
@@ -187,6 +190,7 @@ export function useHorizonStream<
     cursor,
     order,
     limit,
+    debugLabel,
   ]);
 
   useHookActivityDebug({

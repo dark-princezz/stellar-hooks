@@ -259,18 +259,19 @@ export function useSorobanContract<TResult = unknown>(
       .getContractWasmByContractId(contractId)
       .then((wasm) => {
         if (!cancelled && !wasm) {
-          console.warn(
-            `[useSorobanContract] No deployed WASM found for contract ID "${contractId}" ` +
+          log.warnByDefault(
+            `No deployed WASM found for contract ID "${contractId}" ` +
               `on ${config.sorobanRpcUrl}. Double-check the contract ID and network before signing.`
           );
         }
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!cancelled) {
-          console.warn(
-            `[useSorobanContract] Could not verify contract ID "${contractId}" against ` +
+          log.warnByDefault(
+            `Could not verify contract ID "${contractId}" against ` +
               `${config.sorobanRpcUrl} — it may not be deployed on this network. ` +
-              `Double-check the contract ID and network before signing.`
+              `Double-check the contract ID and network before signing.`,
+            { contractId, error }
           );
         }
       });

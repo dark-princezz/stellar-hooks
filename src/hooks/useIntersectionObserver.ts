@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { createHookLogger } from '../utils/logger';
 
 export interface UseIntersectionObserverOptions {
   /**
@@ -126,7 +127,9 @@ export function useIntersectionObserver(
 
     // Check if IntersectionObserver is available
     if (typeof IntersectionObserver === "undefined") {
-      console.warn("IntersectionObserver is not supported in this environment");
+      createHookLogger("useIntersectionObserver").warnByDefault(
+        "IntersectionObserver is not supported in this environment"
+      );
       return;
     }
 
