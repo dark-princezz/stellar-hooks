@@ -16,6 +16,7 @@ import type { TransactionMiddleware } from "../middleware";
 import type { CustomWalletAdapterInput } from "../wallets/types";
 import type { StorageAdapter } from "../utils/storageAdapter";
 import type { EndpointSelectionOptions } from "../utils/endpointSelection";
+import type { RpcHeaders } from "../utils/rpcHeaders";
 
 // ─── Network ──────────────────────────────────────────────────────────────────
 
@@ -838,10 +839,59 @@ export interface WriteHookLifecycleOptions<T = unknown> {
 // ─── Provider ─────────────────────────────────────────────────────────────────
 
 /**
+ * Everything an app needs to configure stellar-hooks, in one object.
+ * All fields mirror the corresponding provider props.
+ */
+export interface CreateConfigParameters {
+  /** Built-in preset (`testnet`, `mainnet`, `futurenet`) or `"custom"`. */
+  network?: StellarNetwork | undefined;
+  /** Endpoints and passphrase for a private network. Implies `network: "custom"` when `network` is omitted. */
+  customConfig?: CustomNetworkConfig | undefined;
+  /** Horizon URL override for any network. */
+  horizonUrl?: string | undefined;
+  /** Soroban RPC URL override for any network. */
+  sorobanRpcUrl?: string | undefined;
+  /** Network passphrase override for any network. */
+  networkPassphrase?: string | undefined;
+  /** Ordered Horizon fallback URLs. */
+  horizonFallbackUrls?: readonly string[] | undefined;
+  /** Ordered Soroban RPC fallback URLs. */
+  sorobanRpcFallbackUrls?: readonly string[] | undefined;
+  /** Additional Horizon endpoints measured by the endpoint selector. */
+  horizonUrls?: readonly string[] | undefined;
+  /** Additional Soroban RPC endpoints measured by the endpoint selector. */
+  sorobanRpcUrls?: readonly string[] | undefined;
+  /** Custom headers sent with Soroban RPC requests. Never persisted. */
+  rpcHeaders?: RpcHeaders | undefined;
+  /** Custom headers sent with Horizon requests. Never persisted. */
+  horizonHeaders?: RpcHeaders | undefined;
+  /** Wallet adapters or plugins registered for this app. */
+  walletAdapters?: CustomWalletAdapterInput[] | undefined;
+  /** Custom cache adapter (React Query, SWR, or a custom store). */
+  cacheAdapter?: CacheAdapter | undefined;
+  /** Outgoing transaction middleware. */
+  middleware?: TransactionMiddleware[] | undefined;
+  /** Pluggable storage adapter for persisted state. */
+  storageAdapter?: StorageAdapter | undefined;
+  /** Timing and thresholds for endpoint selection. */
+  endpointSelection?: EndpointSelectionOptions | undefined;
+}
+
+/** A validated config object returned by `createConfig`. */
+export interface StellarConfig extends CreateConfigParameters {
+  network: StellarNetwork;
+}
+
+/**
  * Props for the `StellarProvider` component.
  * Configures the Stellar network context for all child hooks.
  */
 export interface StellarProviderProps {
+  /**
+   * Validated config from {@link createConfig}. Individual props override the
+   * matching config fields.
+   */
+  config?: StellarConfig;
   /** Built-in preset (`testnet`, `mainnet`, `futurenet`) or `"custom"` for a private network. @default "testnet" */
   network?: StellarNetwork;
   /**
@@ -849,6 +899,10 @@ export interface StellarProviderProps {
    * network passphrase for your deployment.
    */
   customConfig?: CustomNetworkConfig;
+  /** Custom headers forwarded on every Soroban RPC request. Never persisted. */
+  rpcHeaders?: RpcHeaders;
+  /** Custom headers forwarded on every Horizon request. Never persisted. */
+  horizonHeaders?: RpcHeaders;
   /** Ordered Horizon fallback URLs tried when the primary Horizon endpoint fails or times out. */
   horizonFallbackUrls?: readonly string[] | undefined;
   /** Ordered Soroban RPC fallback URLs tried when the primary RPC endpoint fails or times out. */
@@ -874,7 +928,7 @@ export interface StellarProviderProps {
    * </StellarProvider>
    * ```
    */
-  storageAdapter?: StorageAdapter;
+  storageAdapter?: StorageAdapter | undefined;
   /**
    * More Horizon endpoints for this network. The provider measures them together with
    * the main URL and uses the fastest healthy one.
@@ -892,6 +946,11 @@ export interface StellarProviderProps {
  * Alternative provider with flexible network configuration options.
  */
 export interface StellarHooksProviderProps {
+  /**
+   * Validated config from {@link createConfig}. Individual props override the
+   * matching config fields.
+   */
+  config?: StellarConfig | undefined;
   /** Built-in preset (`testnet`, `mainnet`, `futurenet`) or `"custom"` for a private network. @default "testnet" */
   network?: StellarNetwork | undefined;
   /** Optional custom Horizon URL to override the network default or define custom. */
@@ -900,6 +959,10 @@ export interface StellarHooksProviderProps {
   sorobanRpcUrl?: string | undefined;
   /** Optional custom network passphrase to override the network default or define custom. */
   networkPassphrase?: string | undefined;
+  /** Custom headers forwarded on every Soroban RPC request. Never persisted. */
+  rpcHeaders?: RpcHeaders | undefined;
+  /** Custom headers forwarded on every Horizon request. Never persisted. */
+  horizonHeaders?: RpcHeaders | undefined;
   /**
    * Ordered Horizon fallback URLs tried (primary first) when the active Horizon
    * endpoint fails or times out. Applies to both preset and custom networks.
@@ -923,7 +986,7 @@ export interface StellarHooksProviderProps {
    * Defaults to `localStorage`. Supply `createAsyncStorageAdapter(AsyncStorage)` for React Native,
    * or `createNullStorageAdapter()` to disable persistence entirely.
    */
-  storageAdapter?: StorageAdapter;
+  storageAdapter?: StorageAdapter | undefined;
   /**
    * More Horizon endpoints for this network. The provider measures them together with
    * the main URL and uses the fastest healthy one.

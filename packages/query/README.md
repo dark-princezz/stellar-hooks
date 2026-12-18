@@ -130,11 +130,43 @@ export function Counter() {
 
 ## Cache Keys
 
-| Hook | Query Key |
-|------|-----------|
-| `useStellarAccountQuery` | `["stellarAccount", publicKey, horizonUrl]` |
-| `useStellarBalanceQuery` | `["stellarBalance", publicKey, horizonUrl, assetCode?, assetIssuer?]` |
-| `useLedgerEntryQuery` | `["ledgerEntry", keyXdr, sorobanRpcUrl]` |
+Every hook uses a stable key from an exported factory, so you can invalidate or
+prefetch exactly what you need:
+
+| Factory | Used by | `all` | `detail(...)` |
+|---------|---------|-------|---------------|
+| `stellarAccountKeys` | `useStellarAccountQuery` | `["stellarAccount"]` | `["stellarAccount", publicKey, horizonUrl]` |
+| `stellarBalanceKeys` | `useStellarBalanceQuery` | `["stellarBalance"]` | `["stellarBalance", publicKey, horizonUrl, assetCode?, assetIssuer?]` |
+| `ledgerEntryKeys` | `useLedgerEntryQuery` | `["ledgerEntry"]` | `["ledgerEntry", keyXdr, sorobanRpcUrl]` |
+| `freighterKeys` | `useFreighterQuery` (mutation) | `["freighter"]` | `connect()` → `["freighter", "connect"]` |
+
+`stellarKeys` groups all four factories.
+
+```tsx
+import { useQueryClient } from "@tanstack/react-query";
+import { stellarAccountKeys, stellarBalanceKeys } from "@stellar-hooks/query";
+
+const queryClient = useQueryClient();
+
+// Invalidate every account query after a payment
+queryClient.invalidateQueries({ queryKey: stellarAccountKeys.all });
+
+// Invalidate every balance query for one account, across endpoints
+queryClient.invalidateQueries({
+  queryKey: stellarBalanceKeys.byAccount(publicKey),
+});
+
+// Prefetch a single balance query with the exact key the hook will use
+queryClient.prefetchQuery({
+  queryKey: stellarBalanceKeys.detail(publicKey, horizonUrl, "USDC", issuer),
+  queryFn: fetchBalance,
+});
+```
+
+`byAccount(publicKey)` returns the prefix shared by every endpoint for that
+account, so a single invalidation covers Horizon URL changes.
+
+---
 
 ---
 

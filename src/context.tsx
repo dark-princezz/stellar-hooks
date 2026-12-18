@@ -24,6 +24,8 @@ import {
 import type { StorageAdapter } from "./utils/storageAdapter";
 import type { EndpointHealth } from "./utils/endpointSelection";
 import { useEndpointSelector } from "./utils/useEndpointSelector";
+import type { RpcHeaders } from "./utils/rpcHeaders";
+import { headersFingerprint } from "./utils/rpcHeaders";
 
 const NETWORK_STORAGE_KEY = "stellar-hooks:network";
 const CUSTOM_CONFIG_STORAGE_KEY = "stellar-hooks:custom-config";
@@ -101,20 +103,23 @@ function stripHeadersForStorage(config: CustomNetworkConfig): CustomNetworkConfi
  * Wrap your app (or the portion that needs Stellar) with this provider.
  */
 export function StellarHooksProvider({
-  network: initialNetwork,
-  horizonUrl: initialHorizonUrl,
-  sorobanRpcUrl: initialSorobanRpcUrl,
-  networkPassphrase: initialNetworkPassphrase,
-  horizonFallbackUrls: initialHorizonFallbackUrls,
-  sorobanRpcFallbackUrls: initialSorobanRpcFallbackUrls,
-  customConfig: initialCustomConfig,
-  cacheAdapter,
-  middleware,
-  walletAdapters,
-  storageAdapter: storageAdapterProp,
-  horizonUrls = NO_URLS,
-  sorobanRpcUrls = NO_URLS,
-  endpointSelection,
+  config: configProp,
+  network: initialNetwork = configProp?.network,
+  horizonUrl: initialHorizonUrl = configProp?.horizonUrl,
+  sorobanRpcUrl: initialSorobanRpcUrl = configProp?.sorobanRpcUrl,
+  networkPassphrase: initialNetworkPassphrase = configProp?.networkPassphrase,
+  horizonFallbackUrls: initialHorizonFallbackUrls = configProp?.horizonFallbackUrls,
+  sorobanRpcFallbackUrls: initialSorobanRpcFallbackUrls = configProp?.sorobanRpcFallbackUrls,
+  customConfig: initialCustomConfig = configProp?.customConfig,
+  cacheAdapter = configProp?.cacheAdapter,
+  middleware = configProp?.middleware,
+  walletAdapters = configProp?.walletAdapters,
+  storageAdapter: storageAdapterProp = configProp?.storageAdapter,
+  horizonUrls = configProp?.horizonUrls ?? NO_URLS,
+  sorobanRpcUrls = configProp?.sorobanRpcUrls ?? NO_URLS,
+  endpointSelection = configProp?.endpointSelection,
+  rpcHeaders: rpcHeadersProp = configProp?.rpcHeaders,
+  horizonHeaders: horizonHeadersProp = configProp?.horizonHeaders,
   children,
 }: StellarHooksProviderProps) {
   const rpcHeaders = useStableHeaders(rpcHeadersProp ?? initialCustomConfig?.rpcHeaders);
@@ -366,8 +371,11 @@ export function StellarHooksProvider({
 }
 
 export function StellarProvider({
-  network = "testnet",
+  config,
+  network = config?.network ?? "testnet",
   customConfig,
+  rpcHeaders,
+  horizonHeaders,
   horizonFallbackUrls,
   sorobanRpcFallbackUrls,
   cacheAdapter,
@@ -381,8 +389,11 @@ export function StellarProvider({
 }: StellarProviderProps) {
   return (
     <StellarHooksProvider
+      config={config}
       network={network}
       customConfig={customConfig}
+      rpcHeaders={rpcHeaders}
+      horizonHeaders={horizonHeaders}
       horizonFallbackUrls={horizonFallbackUrls}
       sorobanRpcFallbackUrls={sorobanRpcFallbackUrls}
       cacheAdapter={cacheAdapter}

@@ -39,6 +39,12 @@ export type {
   SignAlbedoMessageOptions,
   UseAlbedoReturn,
 } from "./hooks/useAlbedo";
+export { useConnectors } from "./hooks/useConnectors";
+export type {
+  StellarConnector,
+  UseConnectorsOptions,
+  UseConnectorsReturn,
+} from "./hooks/useConnectors";
 export { useWallet } from "./hooks/useWallet";
 export type {
   UseWalletOptions,
@@ -608,6 +614,22 @@ export {
   headersFingerprint,
 } from "./utils/rpcHeaders";
 export type { RpcHeaders, RpcHeaderMap, RpcHeadersFactory } from "./utils/rpcHeaders";
+
+// Typed config object for the provider
+export { createConfig, StellarConfigError } from "./utils/createConfig";
+export type { CreateConfigParameters, StellarConfig } from "./utils/createConfig";
+
+// Message signature verification (SEP-53 and raw)
+export {
+  verifyMessage,
+  messageSigningPayload,
+  SEP53_MESSAGE_PREFIX,
+} from "./utils/verifyMessage";
+export type {
+  VerifyMessageOptions,
+  VerifyMessageScheme,
+  VerifyMessageSignatureFormat,
+} from "./utils/verifyMessage";
 export {
   createRpcServer,
   createHorizonServer,

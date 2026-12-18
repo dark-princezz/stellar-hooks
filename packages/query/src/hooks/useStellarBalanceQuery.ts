@@ -10,6 +10,7 @@ import { Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext, parseAccountResponse } from "stellar-hooks";
 import type { StellarBalance } from "stellar-hooks";
 import type { UseStellarBalanceQueryOptions, StellarBalanceQueryData } from "../types";
+import { stellarBalanceKeys } from "../queryKeys";
 
 /**
  * React Query adapter that fetches Stellar account balances directly inside
@@ -37,7 +38,7 @@ export function useStellarBalanceQuery(
   const { assetCode, assetIssuer, ...queryOptions } = options ?? {};
 
   return useQuery<StellarBalanceQueryData | null>({
-    queryKey: ["stellarBalance", publicKey, horizonUrl, assetCode, assetIssuer],
+    queryKey: stellarBalanceKeys.detail(publicKey, horizonUrl, assetCode, assetIssuer),
     queryFn: async () => {
       if (!publicKey) return null;
       const server = new Horizon.Server(horizonUrl);

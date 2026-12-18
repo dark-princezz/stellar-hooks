@@ -80,6 +80,7 @@ export default defineConfig({
             { text: 'Svelte & SolidJS Prototypes', link: '/guides/framework-prototypes' },
             { text: 'Background Sync for Queued Transactions', link: '/guides/background-sync' },
             { text: 'PWA Wallet Deep-Link Returns', link: '/guides/pwa-deep-link-return' },
+            { text: 'Verifying Signed Messages', link: '/guides/verify-message' },
           ]
         },
         {
@@ -104,6 +105,7 @@ export default defineConfig({
           items: [
             { text: 'useFreighter', link: '/hooks/use-freighter' },
             { text: 'useWallet', link: '/hooks/use-wallet' },
+            { text: 'useConnectors', link: '/hooks/use-connectors' },
             { text: 'useWalletKit', link: '/hooks/use-wallet-kit' },
             { text: 'useFreighterAccounts', link: '/hooks/use-freighter-accounts' },
             { text: 'useAlbedo', link: '/hooks/use-albedo' },
