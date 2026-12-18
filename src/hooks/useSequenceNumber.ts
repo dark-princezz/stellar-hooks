@@ -41,7 +41,7 @@ export function useSequenceNumber(
 
   const fetcher = useCallback(async (_signal?: AbortSignal) => {
     if (!publicKey) return null;
-    const server = getHorizonServer(config.horizonUrl);
+    const server = getHorizonServer(config.horizonUrl, config.horizonHeaders);
     const account = await server.loadAccount(publicKey);
     return account.sequenceNumber();
   }, [publicKey, config.horizonUrl]);

@@ -5,7 +5,17 @@
  * @license MIT
  */
 
+import { redactSensitiveValues } from "./rpcHeaders";
+
 export const DEBUG_STORAGE_KEY = "stellar-hooks:debug";
+
+/**
+ * Redact credential-like keys (`Authorization`, `x-api-key`, tokens, …) from
+ * structured log arguments so API keys never reach the console.
+ */
+function safeArgs(args: unknown[]): unknown[] {
+  return args.map((arg) => redactSensitiveValues(arg));
+}
 
 let memoryDebugOverride: boolean | null = null;
 
@@ -141,22 +151,22 @@ export const logger = {
 
   debug(tag: string, message: string, ...args: unknown[]): void {
     if (!isDebugLoggingEnabled()) return;
-    console.debug(`[stellar-hooks:${tag}] ${safeText(message)}`, ...safe(args));
+    console.debug(`[stellar-hooks:${tag}] ${message}`, ...safeArgs(args));
   },
 
   info(tag: string, message: string, ...args: unknown[]): void {
     if (!isDebugLoggingEnabled()) return;
-    console.info(`[stellar-hooks:${tag}] ${safeText(message)}`, ...safe(args));
+    console.info(`[stellar-hooks:${tag}] ${message}`, ...safeArgs(args));
   },
 
   warn(tag: string, message: string, ...args: unknown[]): void {
     if (!isDebugLoggingEnabled()) return;
-    console.warn(`[stellar-hooks:${tag}] ${safeText(message)}`, ...safe(args));
+    console.warn(`[stellar-hooks:${tag}] ${message}`, ...safeArgs(args));
   },
 
   error(tag: string, message: string, ...args: unknown[]): void {
     if (!isDebugLoggingEnabled()) return;
-    console.error(`[stellar-hooks:${tag}] ${safeText(message)}`, ...safe(args));
+    console.error(`[stellar-hooks:${tag}] ${message}`, ...safeArgs(args));
   },
 
   /**
@@ -164,7 +174,7 @@ export const logger = {
    */
   logRpc(method: string, params?: unknown, result?: unknown): void {
     if (!isDebugLoggingEnabled()) return;
-    console.debug(`[stellar-hooks:rpc] Call: ${method}`, { params: safe([params])[0], result: safe([result])[0] });
+    console.debug(`[stellar-hooks:rpc] Call: ${method}`, redactSensitiveValues({ params, result }));
   },
 
   /**
@@ -172,7 +182,7 @@ export const logger = {
    */
   logRetry(hook: string, attempt: number, maxRetries: number, error?: unknown): void {
     if (!isDebugLoggingEnabled()) return;
-    console.warn(`[stellar-hooks:retry] [${hook}] Attempt ${attempt}/${maxRetries}`, safe([error ?? ""])[0]);
+    console.warn(`[stellar-hooks:retry] [${hook}] Attempt ${attempt}/${maxRetries}`, redactSensitiveValues(error ?? ""));
   },
 
   /**
@@ -180,7 +190,7 @@ export const logger = {
    */
   logStateTransition(hook: string, fromState: string, toState: string, details?: unknown): void {
     if (!isDebugLoggingEnabled()) return;
-    console.debug(`[stellar-hooks:state] [${hook}] ${fromState} -> ${toState}`, safe([details ?? ""])[0]);
+    console.debug(`[stellar-hooks:state] [${hook}] ${fromState} -> ${toState}`, redactSensitiveValues(details ?? ""));
   },
 };
 

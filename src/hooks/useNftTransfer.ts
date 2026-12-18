@@ -22,6 +22,7 @@ import { unsafeAsXdrString } from "../types";
 import type { TransactionStatus, StellarTransactionError } from "../types";
 import { asTxHash } from "../types";
 import { sleep, backoff } from "../utils";
+import { createRpcServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -179,7 +180,7 @@ export function useNftTransfer(options: UseNftTransferOptions): UseNftTransferRe
       dispatch({ type: "STATUS", payload: "building" });
 
       try {
-        const server = new rpc.Server(config.sorobanRpcUrl);
+        const server = createRpcServer(config);
         const contract = new Contract(contractId);
 
         // ── 1. Ownership pre-check (simulation, no fee) ───────────────────────

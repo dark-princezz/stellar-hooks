@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Asset, Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export interface TradeRecord {
   id: string;
@@ -140,7 +141,7 @@ export function useTrades(
     setError(null);
 
     try {
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       let query = server
         .trades()
         .forAccount(publicKey)
@@ -168,7 +169,7 @@ export function useTrades(
         setIsLoading(false);
       }
     }
-  }, [publicKey, cursor, limit, order, baseAsset, counterAsset, config.horizonUrl]);
+  }, [publicKey, cursor, limit, order, baseAsset, counterAsset, config.horizonUrl, config.horizonHeaders]);
 
   useEffect(() => {
     if (!enabled || !publicKey) return;

@@ -10,6 +10,10 @@ For breaking changes and migration steps, see [MIGRATION.md](MIGRATION.md).
 ## [Unreleased]
 
 ### Added
+- `rpcHeaders` / `horizonHeaders` provider and `CustomNetworkConfig` options for authenticated RPC/Horizon providers, with per-endpoint scoping, protected `Content-Type`, header validation, log redaction, and a backend-proxy guide ([#1333](https://github.com/dark-princezz/stellar-hooks/issues/1333))
+- Crowdfunding reference app (`examples/crowdfunding-claimable-balances`) where pledges are claimable balances with owner-claim and backer-refund time predicates ([#1335](https://github.com/dark-princezz/stellar-hooks/issues/1335))
+- `useStandaloneDeepLinkReturn()` and `standaloneDeepLink` utilities to persist and restore pending state across wallet deep-link round trips in installed PWAs ([#1341](https://github.com/dark-princezz/stellar-hooks/issues/1341))
+- Background Sync guide for submitting queued signed transactions, covering sequence/timeout risks, idempotency, iOS limits and fallbacks ([#1342](https://github.com/dark-princezz/stellar-hooks/issues/1342))
 - `useNotificationPermission()` — wrap the browser Notification permission flow with explicit granted/denied/default state ([#951](https://github.com/dark-princezz/stellar-hooks/issues/951))
 - `useTokenAllowance()` — read a SEP-41 spender allowance including its expiration ledger ([#967](https://github.com/dark-princezz/stellar-hooks/issues/967))
 - `useTokenTransfer()` — build, sign and submit a SEP-41 `transfer` with pending, success and error states ([#966](https://github.com/dark-princezz/stellar-hooks/issues/966))

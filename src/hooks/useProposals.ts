@@ -18,6 +18,7 @@ import {
 import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { getCache, setCache, validateContractId } from "../utils";
+import { createRpcServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -306,7 +307,7 @@ export function useProposals(options: UseProposalsOptions = {}): UseProposalsRet
       try {
         validateContractId(contractId, "contractId");
 
-        const server = new rpc.Server(config.sorobanRpcUrl);
+        const server = createRpcServer(config);
         const contract = new Contract(contractId);
 
         let accountObj: Account;
@@ -388,7 +389,7 @@ export function useProposals(options: UseProposalsOptions = {}): UseProposalsRet
         onError?.(error);
       }
     },
-    [contractId, config.sorobanRpcUrl, config.networkPassphrase, config.network, cacheTTL, customParseProposal, onSuccess, onError]
+    [contractId, config.sorobanRpcUrl, config.rpcHeaders, config.networkPassphrase, config.network, cacheTTL, customParseProposal, onSuccess, onError]
   );
 
   useEffect(() => {

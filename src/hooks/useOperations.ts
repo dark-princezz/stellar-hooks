@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export interface UseOperationsOptions {
   /** Stellar account public key to fetch operations for */
@@ -147,7 +148,7 @@ export function useOperations(
     setError(null);
 
     try {
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       let query = server.operations().order(order).limit(limit).includeFailed(includeFailed);
 
       if (cursor) {
@@ -175,7 +176,7 @@ export function useOperations(
         setIsLoading(false);
       }
     }
-  }, [accountId, transactionHash, cursor, limit, order, includeFailed, config.horizonUrl]);
+  }, [accountId, transactionHash, cursor, limit, order, includeFailed, config.horizonUrl, config.horizonHeaders]);
 
   useEffect(() => {
     if (!enabled || (!accountId && !transactionHash)) return;

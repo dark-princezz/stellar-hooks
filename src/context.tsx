@@ -5,7 +5,7 @@
  * @license MIT
  */
 
-import React, { createContext, useContext, useMemo, useState, useCallback, useEffect } from "react";
+import React, { createContext, useContext, useMemo, useState, useCallback, useEffect, useRef } from "react";
 import type {
   HookActivitySnapshot,
   StellarContextValue,
@@ -22,6 +22,7 @@ import {
   resolveStorageItem,
 } from "./utils/storageAdapter";
 import type { StorageAdapter } from "./utils/storageAdapter";
+import { headersFingerprint, type RpcHeaders } from "./utils/rpcHeaders";
 
 const NETWORK_STORAGE_KEY = "stellar-hooks:network";
 const CUSTOM_CONFIG_STORAGE_KEY = "stellar-hooks:custom-config";
@@ -53,6 +54,30 @@ const StellarHookDebugContext = createContext<StellarHookDebugContextValue | nul
 let hookActivityCounter = 0;
 
 /**
+ * Keep a referentially stable header config across renders. Static maps are
+ * compared by content (values hashed), so `rpcHeaders={{ ... }}` inline does
+ * not invalidate every hook on each render. Factories are compared by identity.
+ */
+function useStableHeaders(headers: RpcHeaders | undefined): RpcHeaders | undefined {
+  const ref = useRef<{ key: string; value: RpcHeaders | undefined }>({ key: "", value: undefined });
+  // Factories are already stable by identity (memoize them with useCallback).
+  if (headers === undefined || typeof headers === "function") return headers;
+  const key = headersFingerprint(headers);
+  if (ref.current.value === undefined || ref.current.key !== key) {
+    ref.current = { key, value: headers };
+  }
+  return ref.current.value;
+}
+
+/** Remove header config before persisting: credentials must never hit storage. */
+function stripHeadersForStorage(config: CustomNetworkConfig): CustomNetworkConfig {
+  const { rpcHeaders: _rpcHeaders, horizonHeaders: _horizonHeaders, ...rest } = config;
+  void _rpcHeaders;
+  void _horizonHeaders;
+  return rest;
+}
+
+/**
  * Wrap your app (or the portion that needs Stellar) with this provider.
  */
 export function StellarHooksProvider({
@@ -67,8 +92,13 @@ export function StellarHooksProvider({
   middleware,
   walletAdapters,
   storageAdapter: storageAdapterProp,
+  rpcHeaders: rpcHeadersProp,
+  horizonHeaders: horizonHeadersProp,
   children,
 }: StellarHooksProviderProps) {
+  const rpcHeaders = useStableHeaders(rpcHeadersProp ?? initialCustomConfig?.rpcHeaders);
+  const horizonHeaders = useStableHeaders(horizonHeadersProp ?? initialCustomConfig?.horizonHeaders);
+
   // Use the provided storage adapter, falling back to the default localStorage adapter.
   const storage: StorageAdapter = useMemo(
     () => storageAdapterProp ?? createLocalStorageAdapter(),
@@ -149,14 +179,17 @@ export function StellarHooksProvider({
       setCustomHorizonUrl(newCustomConfig.horizonUrl);
       setCustomSorobanRpcUrl(newCustomConfig.sorobanRpcUrl);
       setCustomPassphrase(newCustomConfig.networkPassphrase);
-      setCustomHorizonFallbackUrls(newCustomConfig.horizonFallbackUrls);
-      setCustomSorobanRpcFallbackUrls(newCustomConfig.sorobanRpcFallbackUrls);
-      storage.setItem(CUSTOM_CONFIG_STORAGE_KEY, JSON.stringify(newCustomConfig));
+      storage.setItem(CUSTOM_CONFIG_STORAGE_KEY, JSON.stringify(stripHeadersForStorage(newCustomConfig)));
     }
   }, [storage]);
 
   const config = useMemo<NetworkConfig>(() => {
     const presetConfig = network !== "custom" ? NETWORK_CONFIGS[network as keyof typeof NETWORK_CONFIGS] : undefined;
+    // Only attach header keys when configured, so default configs stay unchanged.
+    const headerConfig = {
+      ...(rpcHeaders !== undefined ? { rpcHeaders } : {}),
+      ...(horizonHeaders !== undefined ? { horizonHeaders } : {}),
+    };
 
     if (network === "custom") {
       if (customHorizonUrl || customSorobanRpcUrl || customPassphrase) {
@@ -167,9 +200,10 @@ export function StellarHooksProvider({
           sorobanRpcUrl: customSorobanRpcUrl || "",
           ...(customSorobanRpcFallbackUrls ? { sorobanRpcFallbackUrls: customSorobanRpcFallbackUrls } : {}),
           networkPassphrase: customPassphrase || "",
+          ...headerConfig,
         };
       }
-      return NETWORK_CONFIGS.testnet;
+      return { ...NETWORK_CONFIGS.testnet, ...headerConfig };
     }
 
     const base = presetConfig || NETWORK_CONFIGS.testnet;
@@ -178,17 +212,9 @@ export function StellarHooksProvider({
       horizonUrl: customHorizonUrl ?? base.horizonUrl,
       sorobanRpcUrl: customSorobanRpcUrl ?? base.sorobanRpcUrl,
       networkPassphrase: customPassphrase ?? base.networkPassphrase,
-      horizonFallbackUrls: customHorizonFallbackUrls ?? base.horizonFallbackUrls ?? [],
-      sorobanRpcFallbackUrls: customSorobanRpcFallbackUrls ?? base.sorobanRpcFallbackUrls ?? [],
+      ...headerConfig,
     };
-  }, [
-    network,
-    customHorizonUrl,
-    customSorobanRpcUrl,
-    customPassphrase,
-    customHorizonFallbackUrls,
-    customSorobanRpcFallbackUrls,
-  ]);
+  }, [network, customHorizonUrl, customSorobanRpcUrl, customPassphrase, rpcHeaders, horizonHeaders]);
 
   const value = useMemo<StellarContextInternalValue>(
     () => ({
@@ -284,6 +310,8 @@ export function StellarProvider({
   middleware,
   walletAdapters,
   storageAdapter,
+  rpcHeaders,
+  horizonHeaders,
   children,
 }: StellarProviderProps) {
   return (
@@ -296,6 +324,8 @@ export function StellarProvider({
       middleware={middleware}
       walletAdapters={walletAdapters}
       storageAdapter={storageAdapter}
+      rpcHeaders={rpcHeaders}
+      horizonHeaders={horizonHeaders}
     >
       {children}
     </StellarHooksProvider>

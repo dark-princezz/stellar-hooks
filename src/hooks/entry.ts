@@ -1,10 +1,11 @@
 import { useCallback } from "react";
-import { AuthFlag, Horizon, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
+import { AuthFlag, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
 import { useTransactionCore } from "./useTransactionCore";
 import { useFreighter } from "./useFreighter";
 import type { TransactionStatus, StellarTransactionError } from "../types";
 import { unsafeAsXdrString } from "../types";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export type AccountFlag =
   | "authRequired"
@@ -96,7 +97,7 @@ export function useAccountFlags(options: UseAccountFlagsOptions = {}): UseAccoun
       throw new Error("Freighter is not connected. Call connect() first.");
     }
 
-    const server = new Horizon.Server(config.horizonUrl);
+    const server = createHorizonServer(config);
     const sourceAccount = await server.loadAccount(publicKey);
 
     const setFlagsMask = setFlags && setFlags.length > 0 ? toMask(setFlags) : undefined;

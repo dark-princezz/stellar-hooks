@@ -9,11 +9,7 @@
 import { useMemo } from "react";
 import { Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
-import {
-  getOrCreateEndpointPool,
-  resolveEndpointList,
-} from "../utils/endpoints";
-import { getHorizonServer } from "../utils/memoizedServers";
+import { createHorizonServer } from "../utils/serverFactory";
 
 /**
  * Return a configured Horizon server instance for custom queries.
@@ -41,11 +37,5 @@ import { getHorizonServer } from "../utils/memoizedServers";
  */
 export function useHorizonServer(): Horizon.Server {
   const { config } = useStellarContext();
-
-  return useMemo(() => {
-    const endpoints = resolveEndpointList(config, "horizon");
-    const pool = getOrCreateEndpointPool("horizon", endpoints);
-    const endpoint = pool.next() ?? endpoints[0] ?? config.horizonUrl;
-    return getHorizonServer(endpoint);
-  }, [config]);
+  return createHorizonServer(config);
 }

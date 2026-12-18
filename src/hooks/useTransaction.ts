@@ -25,6 +25,7 @@ import { validatePublicKey } from "../utils";
 import type { RetryStrategy } from "./useTransactionCore";
 import type { OnBeforeSubmitCallback, OnAfterSubmitCallback } from "../types";
 import type { TransactionMiddleware } from "../middleware";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export interface UseTransactionOptions {
   /** Configuration for handling network failures during polling */
@@ -195,7 +196,7 @@ export function useTransaction(
       }
 
       // 1. Load the source account to obtain the current sequence number.
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const sourceAccount = await server.loadAccount(publicKey);
 
       // 2. Build the transaction.

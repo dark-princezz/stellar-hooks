@@ -9,11 +9,7 @@
 import { useMemo } from "react";
 import { rpc } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
-import {
-  getOrCreateEndpointPool,
-  resolveEndpointList,
-} from "../utils/endpoints";
-import { getRpcServer } from "../utils/memoizedServers";
+import { createRpcServer } from "../utils/serverFactory";
 
 /**
  * Return a configured Soroban RPC server instance for custom queries.
@@ -36,11 +32,5 @@ import { getRpcServer } from "../utils/memoizedServers";
  */
 export function useSorobanServer(): rpc.Server {
   const { config } = useStellarContext();
-
-  return useMemo(() => {
-    const endpoints = resolveEndpointList(config, "sorobanRpc");
-    const pool = getOrCreateEndpointPool("sorobanRpc", endpoints);
-    const endpoint = pool.next() ?? endpoints[0] ?? config.sorobanRpcUrl;
-    return getRpcServer(endpoint);
-  }, [config]);
+  return createRpcServer(config);
 }

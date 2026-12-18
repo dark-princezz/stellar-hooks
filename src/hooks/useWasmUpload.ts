@@ -12,6 +12,7 @@ import { useStellarContext } from "../context";
 import useFreighter from "./useFreighter";
 import { unsafeAsXdrString } from "../types";
 import { sleep, backoff } from "../utils";
+import { createRpcServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -139,7 +140,7 @@ export function useWasmUpload(options: UseWasmUploadOptions = {}): UseWasmUpload
         const wasmHashHex = hash(buffer).toString("hex");
 
         // ── 1. Build ───────────────────────────────────────────────────────────
-        const server = sorobanRpcServer ?? new rpc.Server(config.sorobanRpcUrl);
+        const server = sorobanRpcServer ?? createRpcServer(config);
         const source = await server.getAccount(publicKey);
 
         const tx = new TransactionBuilder(source, {
@@ -208,7 +209,7 @@ export function useWasmUpload(options: UseWasmUploadOptions = {}): UseWasmUpload
         return fail(err instanceof Error ? err : new Error(String(err)));
       }
     },
-    [config.sorobanRpcUrl, publicKey, networkPassphrase, signTransaction, fee, timeoutSeconds, sorobanRpcServer, onSuccess, onError],
+    [config.sorobanRpcUrl, config.rpcHeaders, publicKey, networkPassphrase, signTransaction, fee, timeoutSeconds, sorobanRpcServer, onSuccess, onError],
   );
 
   const reset = useCallback(() => {

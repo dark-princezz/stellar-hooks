@@ -65,6 +65,7 @@ export default defineConfig({
           text: 'Network Configuration',
           items: [
             { text: 'RPC Endpoint Configuration', link: '/guides/rpc-endpoint-configuration' },
+            { text: 'Custom RPC Headers & API Keys', link: '/guides/rpc-custom-headers' },
             { text: 'Network Switching', link: '/guides/network-switching' },
           ]
         },
@@ -76,6 +77,8 @@ export default defineConfig({
             { text: 'Caching & Performance', link: '/guide/caching' },
             { text: 'Testing', link: '/guide/testing' },
             { text: 'Svelte & SolidJS Prototypes', link: '/guides/framework-prototypes' },
+            { text: 'Background Sync for Queued Transactions', link: '/guides/background-sync' },
+            { text: 'PWA Wallet Deep-Link Returns', link: '/guides/pwa-deep-link-return' },
           ]
         },
         {

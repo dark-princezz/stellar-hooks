@@ -18,6 +18,7 @@ import {
 import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { getCache, setCache, validateContractId } from "../utils";
+import { createRpcServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -242,7 +243,7 @@ export function useSorobanRead<T = unknown>(
       try {
         validateContractId(contractId, "contractId");
 
-        const server = new rpc.Server(config.sorobanRpcUrl);
+        const server = createRpcServer(config);
         const contract = new Contract(contractId);
 
         const scArgs = args.map((a) =>

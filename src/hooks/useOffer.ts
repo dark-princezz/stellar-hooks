@@ -13,6 +13,7 @@ import { useTransactionCore } from "./useTransactionCore";
 import { getHorizonServer } from "../utils/memoizedServers";
 import { validatePublicKey } from "../utils";
 import { unsafeAsXdrString, type TransactionStatus, type StellarTransactionError } from "../types";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export type OfferAsset =
   | { type: "native" }
@@ -145,7 +146,7 @@ export function useOffer(options: UseOfferHookOptions = {}): UseOfferReturn {
 
       try {
         validatePublicKey(targetPublicKey);
-        const server = getHorizonServer(config.horizonUrl);
+        const server = getHorizonServer(config.horizonUrl, config.horizonHeaders);
         const query = server.offers().forAccount(targetPublicKey).limit(limit);
         const response = cursor ? await query.cursor(cursor).call() : await query.call();
 
@@ -171,7 +172,7 @@ export function useOffer(options: UseOfferHookOptions = {}): UseOfferReturn {
         }
       }
     },
-    [targetPublicKey, config.horizonUrl, limit]
+    [targetPublicKey, config.horizonUrl, config.horizonHeaders, limit]
   );
 
   const refetch = useCallback(async () => {
@@ -219,7 +220,7 @@ export function useOffer(options: UseOfferHookOptions = {}): UseOfferReturn {
         throw new Error("Freighter is not connected. Call connect() first.");
       }
 
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const sourceAccount = await server.loadAccount(connectedKey);
 
       const builder = new TransactionBuilder(sourceAccount, {

@@ -15,6 +15,7 @@ import type { CacheAdapter } from "../utils/cacheAdapter";
 import type { TransactionMiddleware } from "../middleware";
 import type { CustomWalletAdapterInput } from "../wallets/types";
 import type { StorageAdapter } from "../utils/storageAdapter";
+import type { RpcHeaders } from "../utils/rpcHeaders";
 
 // ─── Network ──────────────────────────────────────────────────────────────────
 
@@ -62,6 +63,17 @@ export interface PresetNetworkConfig {
   sorobanRpcFallbackUrls?: readonly string[] | undefined;
   /** Stellar network passphrase used when signing transactions. */
   networkPassphrase: string;
+  /**
+   * Optional custom headers forwarded on every Soroban RPC request (for example
+   * an `Authorization` header for an authenticated provider). Never persisted.
+   *
+   * SECURITY: values are visible to anyone using your app. Do not ship private
+   * API keys to browsers; point `sorobanRpcUrl` at a backend proxy instead.
+   * See docs/guides/rpc-custom-headers.md.
+   */
+  rpcHeaders?: RpcHeaders | undefined;
+  /** Optional custom headers forwarded on every Horizon request. Never persisted. */
+  horizonHeaders?: RpcHeaders | undefined;
 }
 
 /**
@@ -169,6 +181,17 @@ export interface CustomNetworkConfig {
    * @example "My Network ; 2024"
    */
   networkPassphrase: string;
+  /**
+   * Optional custom headers forwarded on every Soroban RPC request (for example
+   * an `Authorization` header for an authenticated provider). Never persisted.
+   *
+   * SECURITY: values are visible to anyone using your app. Do not ship private
+   * API keys to browsers; point `sorobanRpcUrl` at a backend proxy instead.
+   * See docs/guides/rpc-custom-headers.md.
+   */
+  rpcHeaders?: RpcHeaders | undefined;
+  /** Optional custom headers forwarded on every Horizon request. Never persisted. */
+  horizonHeaders?: RpcHeaders | undefined;
 }
 
 /**
@@ -852,6 +875,17 @@ export interface StellarProviderProps {
    * ```
    */
   storageAdapter?: StorageAdapter;
+  /**
+   * Custom headers sent with every Soroban RPC request (static map or a
+   * synchronous factory). Use for authenticated providers or your own proxy's
+   * session token. Memoize factories; inline objects are compared by content.
+   *
+   * SECURITY: never put a private provider API key here in a browser app.
+   * See docs/guides/rpc-custom-headers.md for the backend proxy pattern.
+   */
+  rpcHeaders?: RpcHeaders | undefined;
+  /** Custom headers sent with every Horizon request. Same rules as `rpcHeaders`. */
+  horizonHeaders?: RpcHeaders | undefined;
   children: React.ReactNode;
 }
 
@@ -891,7 +925,18 @@ export interface StellarHooksProviderProps {
    * Defaults to `localStorage`. Supply `createAsyncStorageAdapter(AsyncStorage)` for React Native,
    * or `createNullStorageAdapter()` to disable persistence entirely.
    */
-  storageAdapter?: StorageAdapter | undefined;
+  storageAdapter?: StorageAdapter;
+  /**
+   * Custom headers sent with every Soroban RPC request (static map or a
+   * synchronous factory). Use for authenticated providers or your own proxy's
+   * session token. Memoize factories; inline objects are compared by content.
+   *
+   * SECURITY: never put a private provider API key here in a browser app.
+   * See docs/guides/rpc-custom-headers.md for the backend proxy pattern.
+   */
+  rpcHeaders?: RpcHeaders | undefined;
+  /** Custom headers sent with every Horizon request. Same rules as `rpcHeaders`. */
+  horizonHeaders?: RpcHeaders | undefined;
   children: React.ReactNode;
 }
 
