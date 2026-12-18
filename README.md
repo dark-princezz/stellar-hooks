@@ -1001,6 +1001,7 @@ Track active development and upcoming features on our public **[GitHub Projects 
 - [x] `useNetworkStatus()` / `useFeeStats()` — network health and fee statistics
 - [x] Ordered Horizon/RPC fallback endpoints with cooldown-tracked failover (#1330)
 - [x] Shared in-flight request deduplication across concurrent hook instances (#1332)
+- [x] Batch payout example with CSV parsing, chunking, and per-recipient status (#1334)
 - [x] React Query and SWR adapter packages
 - [x] Devtools hook-activity overlay
 

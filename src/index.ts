@@ -545,6 +545,19 @@ export type {
   WithEndpointFailoverOptions,
 } from "./utils/endpoints";
 
+// Batch payout parsing / validation / chunking — #1334
+export {
+  parsePayoutBatch,
+  chunkPayoutRecipients,
+  totalPayoutAmount,
+  PAYOUT_MAX_OPERATIONS_PER_TX,
+} from "./utils/payout";
+export type {
+  PayoutRecipient,
+  PayoutParseIssue,
+  PayoutParseResult,
+} from "./utils/payout";
+
 // Branded type factory functions (issue #829)
 export {
   asPublicKey,

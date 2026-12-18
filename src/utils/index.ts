@@ -168,5 +168,6 @@ export * from './storageAdapter';
 export * from './bigIntSerializer';
 export * from './inflight';
 export * from './endpoints';
+export * from './payout';
 
 export * from './server/verifySep10Token';

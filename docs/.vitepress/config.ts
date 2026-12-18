@@ -238,6 +238,7 @@ export default defineConfig({
             { text: 'Basic Setup', link: '/examples/basic-setup' },
             { text: 'Wallet Connection', link: '/examples/wallet-connection' },
             { text: 'Payment Flow', link: '/examples/payment-flow' },
+            { text: 'Batch Payout', link: '/examples/batch-payout' },
             { text: 'Soroban Contract', link: '/examples/soroban-contract' },
             { text: 'Soroban Activity Explorer', link: '/examples/soroban-activity-explorer' },
             { text: 'Multi-wallet', link: '/examples/multi-wallet' },
