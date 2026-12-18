@@ -41,7 +41,6 @@ export type {
 } from "./hooks/useAlbedo";
 export { useWallet } from "./hooks/useWallet";
 export type {
-  WalletInfo,
   UseWalletOptions,
   UseWalletReturn,
 } from "./hooks/useWallet";
@@ -317,6 +316,35 @@ export { useAccountMerge } from "./hooks/useAccountMerge";
 
 export { useSorobanServer } from "./hooks/useSorobanServer";
 
+// Standalone helper hooks (#915, #916, #918 + oracle history)
+export {
+  useFiatValueFromOracle,
+  convertAssetAmountToFiat,
+  formatFiatValue,
+  toNumber,
+} from "./hooks/useFiatValueFromOracle";
+export type {
+  OraclePriceLike,
+  UseOraclePriceLikeResult,
+  FormatFiatValueOptions,
+} from "./hooks/useFiatValueFromOracle";
+export { useIncomingPaymentWatcher } from "./hooks/useIncomingPaymentWatcher";
+export type {
+  IncomingPaymentLike,
+  UseIncomingPaymentWatcherOptions,
+  UseIncomingPaymentWatcherReturn,
+} from "./hooks/useIncomingPaymentWatcher";
+export { useOracleHistory } from "./hooks/useOracleHistory";
+export type {
+  OracleHistoryRecord,
+  UseOracleHistoryOptions,
+  UseOracleHistoryReturn,
+} from "./hooks/useOracleHistory";
+export { useTransactionNotifications } from "./hooks/useTransactionNotifications";
+export type {
+  UseTransactionNotificationsOptions,
+} from "./hooks/useTransactionNotifications";
+
 // Types
 export type {
   // Network
@@ -488,8 +516,47 @@ export {
   defaultCacheAdapter,
   formatAssetAmount,
   useFormatAmount,
+  dedupeRequest,
+  clearInFlight,
+  getInFlightCount,
 } from "./utils";
-export type { HookSandboxInfo, CacheAdapter, FormatAssetAmountOptions } from "./utils";
+export type {
+  HookSandboxInfo,
+  CacheAdapter,
+  FormatAssetAmountOptions,
+  DedupeRequestOptions,
+} from "./utils";
+
+// Ordered endpoint failover (Horizon & Soroban RPC) — #1330
+export {
+  resolveEndpointList,
+  createEndpointPool,
+  getOrCreateEndpointPool,
+  endpointPoolKey,
+  clearEndpointPools,
+  withEndpointFailover,
+} from "./utils/endpoints";
+export type {
+  EndpointKind,
+  EndpointConfigSource,
+  EndpointFailure,
+  EndpointPool,
+  EndpointPoolOptions,
+  WithEndpointFailoverOptions,
+} from "./utils/endpoints";
+
+// Batch payout parsing / validation / chunking — #1334
+export {
+  parsePayoutBatch,
+  chunkPayoutRecipients,
+  totalPayoutAmount,
+  PAYOUT_MAX_OPERATIONS_PER_TX,
+} from "./utils/payout";
+export type {
+  PayoutRecipient,
+  PayoutParseIssue,
+  PayoutParseResult,
+} from "./utils/payout";
 
 // Branded type factory functions (issue #829)
 export {
@@ -592,10 +659,8 @@ export type {
 
 export { useFeeStats } from "./hooks/useFeeStats";
 export type {
-  FeePercentile,
   FeeStats,
-  UseFeeStatsOptions,
-  UseFeeStatsReturn,
+  UseFeeStatsResult,
 } from "./hooks/useFeeStats";
 
 export { useLedgerInfo } from "./hooks/useLedgerInfo";
@@ -825,27 +890,11 @@ export type { StorageAdapter } from "./utils/storageAdapter";
 
 // Wallet utilities
 export {
-  registerWalletAdapter,
-  unregisterWalletAdapter,
-  getRegisteredWalletAdapters,
-  clearWalletAdapterRegistry,
-  resolveWalletAdapter,
-  defineWalletAdapter,
-  defineWalletPlugin,
-  createAllAdapters,
   // Deep-link / mobile wallet adapter (#839)
   createDeepLinkWalletAdapter,
   buildSep7TxUri,
-  buildSep7PayUri,
 } from "./wallets";
-export type {
-  WalletId,
-  WalletAdapter,
-  WalletMeta,
-  WalletInfo,
-  WalletAdapterPlugin,
-  DeepLinkWalletConfig,
-} from "./wallets";
+export type { DeepLinkWalletConfig } from "./wallets";
 
 // Governance hooks
 export { useVotingPower } from "./hooks/useVotingPower";
@@ -1023,7 +1072,7 @@ export type { FederationRecord, FederationOptions } from "./utils/federation";
 export { useMuxedAccount } from "./hooks/useMuxedAccount";
 export type { UseMuxedAccountReturn } from "./hooks/useMuxedAccount";
 export { createMuxedAddress, parseMuxedAddress, isMuxedAddress } from "./utils/muxedAccount";
-export type { ParsedMuxedAddress } from "./utils/muxedAddress";
+export type { ParsedMuxedAddress } from "./utils/muxedAccount";
 
 export {
   WELL_KNOWN_ASSETS,

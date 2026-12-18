@@ -60,6 +60,8 @@ export function StellarHooksProvider({
   horizonUrl: initialHorizonUrl,
   sorobanRpcUrl: initialSorobanRpcUrl,
   networkPassphrase: initialNetworkPassphrase,
+  horizonFallbackUrls: initialHorizonFallbackUrls,
+  sorobanRpcFallbackUrls: initialSorobanRpcFallbackUrls,
   customConfig: initialCustomConfig,
   cacheAdapter,
   middleware,
@@ -90,6 +92,20 @@ export function StellarHooksProvider({
   const [customPassphrase, setCustomPassphrase] = useState<string | undefined>(
     initialNetworkPassphrase || initialCustomConfig?.networkPassphrase
   );
+  const [customHorizonFallbackUrls, setCustomHorizonFallbackUrls] = useState<
+    readonly string[] | undefined
+  >(
+    initialHorizonFallbackUrls ? [...initialHorizonFallbackUrls] :
+    initialCustomConfig?.horizonFallbackUrls ? [...initialCustomConfig.horizonFallbackUrls] :
+    undefined
+  );
+  const [customSorobanRpcFallbackUrls, setCustomSorobanRpcFallbackUrls] = useState<
+    readonly string[] | undefined
+  >(
+    initialSorobanRpcFallbackUrls ? [...initialSorobanRpcFallbackUrls] :
+    initialCustomConfig?.sorobanRpcFallbackUrls ? [...initialCustomConfig.sorobanRpcFallbackUrls] :
+    undefined
+  );
 
   const requestCache = useMemo(() => new Map<string, Promise<unknown>>(), []);
   const [networkEpoch, setNetworkEpoch] = useState(0);
@@ -113,6 +129,8 @@ export function StellarHooksProvider({
           setCustomHorizonUrl(parsed.horizonUrl);
           setCustomSorobanRpcUrl(parsed.sorobanRpcUrl);
           setCustomPassphrase(parsed.networkPassphrase);
+          if (parsed.horizonFallbackUrls) setCustomHorizonFallbackUrls(parsed.horizonFallbackUrls);
+          if (parsed.sorobanRpcFallbackUrls) setCustomSorobanRpcFallbackUrls(parsed.sorobanRpcFallbackUrls);
         } catch { /* ignore invalid JSON */ }
       }
     }
@@ -131,6 +149,8 @@ export function StellarHooksProvider({
       setCustomHorizonUrl(newCustomConfig.horizonUrl);
       setCustomSorobanRpcUrl(newCustomConfig.sorobanRpcUrl);
       setCustomPassphrase(newCustomConfig.networkPassphrase);
+      setCustomHorizonFallbackUrls(newCustomConfig.horizonFallbackUrls);
+      setCustomSorobanRpcFallbackUrls(newCustomConfig.sorobanRpcFallbackUrls);
       storage.setItem(CUSTOM_CONFIG_STORAGE_KEY, JSON.stringify(newCustomConfig));
     }
   }, [storage]);
@@ -143,7 +163,9 @@ export function StellarHooksProvider({
         return {
           network: "custom",
           horizonUrl: customHorizonUrl || "",
+          ...(customHorizonFallbackUrls ? { horizonFallbackUrls: customHorizonFallbackUrls } : {}),
           sorobanRpcUrl: customSorobanRpcUrl || "",
+          ...(customSorobanRpcFallbackUrls ? { sorobanRpcFallbackUrls: customSorobanRpcFallbackUrls } : {}),
           networkPassphrase: customPassphrase || "",
         };
       }
@@ -156,8 +178,17 @@ export function StellarHooksProvider({
       horizonUrl: customHorizonUrl ?? base.horizonUrl,
       sorobanRpcUrl: customSorobanRpcUrl ?? base.sorobanRpcUrl,
       networkPassphrase: customPassphrase ?? base.networkPassphrase,
+      horizonFallbackUrls: customHorizonFallbackUrls ?? base.horizonFallbackUrls ?? [],
+      sorobanRpcFallbackUrls: customSorobanRpcFallbackUrls ?? base.sorobanRpcFallbackUrls ?? [],
     };
-  }, [network, customHorizonUrl, customSorobanRpcUrl, customPassphrase]);
+  }, [
+    network,
+    customHorizonUrl,
+    customSorobanRpcUrl,
+    customPassphrase,
+    customHorizonFallbackUrls,
+    customSorobanRpcFallbackUrls,
+  ]);
 
   const value = useMemo<StellarContextInternalValue>(
     () => ({
@@ -247,6 +278,8 @@ export function StellarHooksProvider({
 export function StellarProvider({
   network = "testnet",
   customConfig,
+  horizonFallbackUrls,
+  sorobanRpcFallbackUrls,
   cacheAdapter,
   middleware,
   walletAdapters,
@@ -257,6 +290,8 @@ export function StellarProvider({
     <StellarHooksProvider
       network={network}
       customConfig={customConfig}
+      horizonFallbackUrls={horizonFallbackUrls}
+      sorobanRpcFallbackUrls={sorobanRpcFallbackUrls}
       cacheAdapter={cacheAdapter}
       middleware={middleware}
       walletAdapters={walletAdapters}

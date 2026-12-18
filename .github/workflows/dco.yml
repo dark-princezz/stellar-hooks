@@ -1,0 +1,91 @@
+name: DCO
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  dco:
+    name: Developer Certificate of Origin
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pull request head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Verify Signed-off-by trailers
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA" 2>/dev/null || true
+
+          node <<'DCO'
+          const { execFileSync } = require("node:child_process");
+
+          const baseSha = process.env.BASE_SHA;
+          if (!baseSha) {
+            console.error("DCO: missing base SHA for the pull request.");
+            process.exit(1);
+          }
+
+          const log = execFileSync(
+            "git",
+            ["log", `--format=%H%x1f%an%x1f%ae%x1f%s%x1f%B%x1e`, `${baseSha}..HEAD`],
+            { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+          );
+
+          const records = log.split("\x1e").map((record) => record.replace(/^\n/, "")).filter(Boolean);
+          const missing = [];
+          const mismatched = [];
+
+          for (const record of records) {
+            const [sha, authorName, authorEmail, subject, body] = record.split("\x1f");
+            // Skip merge commits — they are created by GitHub, not the contributor.
+            if (subject.startsWith("Merge ")) continue;
+
+            const match = /^Signed-off-by:\s*(.+?)\s*<([^>]+)>$/im.exec(body ?? "");
+            if (!match) {
+              missing.push(`${sha.slice(0, 10)} ${subject} (${authorName} <${authorEmail}>)`);
+            } else if (authorEmail && match[2].toLowerCase() !== authorEmail.toLowerCase()) {
+              mismatched.push(`${sha.slice(0, 10)} ${subject}`);
+            }
+          }
+
+          for (const entry of mismatched) {
+            console.warn(
+              `DCO: sign-off email does not match the author email for ${entry}. ` +
+                "Prefer signing with the identity that authored the commit.",
+            );
+          }
+
+          if (missing.length > 0) {
+            console.error("DCO check failed — the following commits are missing a");
+            console.error("'Signed-off-by: Name <email>' trailer:\n");
+            for (const entry of missing) console.error(`  - ${entry}`);
+            console.error(`
+How to fix it:
+
+  * Sign new commits while you work:
+      git commit -s -m "feat: your message"
+
+  * Add a sign-off to the most recent commit:
+      git commit --amend -s --no-edit
+
+  * Add sign-offs to all commits in an open PR (requires --force-with-lease):
+      git rebase --signoff origin/main
+
+See the "Developer Certificate of Origin (DCO)" section in CONTRIBUTING.md
+for details. Commits with '--signoff' appended keep your history intact;
+no changes to the code are required.
+`);
+            process.exit(1);
+          }
+
+          console.log(`DCO: all ${records.length} commit(s) are signed off.`);
+          DCO
