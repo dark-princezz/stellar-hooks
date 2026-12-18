@@ -155,6 +155,8 @@ export default defineConfig({
             { text: 'useOrderBook', link: '/hooks/use-order-book' },
             { text: 'useTradeHistory', link: '/hooks/use-trade-history' },
             { text: 'usePriceHistory', link: '/hooks/use-price-history' },
+            { text: 'useVestingSchedule', link: '/hooks/use-vesting-schedule' },
+            { text: 'useVestingClaim', link: '/hooks/use-vesting-claim' },
             { text: 'useOffers', link: '/hooks/use-offers' },
             { text: 'useStellarOffers', link: '/hooks/use-stellar-offers' },
             { text: 'useTrade', link: '/hooks/use-trade' },

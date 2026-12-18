@@ -714,6 +714,20 @@ export type {
   UsePriceHistoryReturn,
 } from "./hooks/usePriceHistory";
 
+export { useVestingSchedule } from "./hooks/useVestingSchedule";
+export type {
+  UseVestingScheduleOptions,
+  UseVestingScheduleReturn,
+} from "./hooks/useVestingSchedule";
+export { useVestingClaim } from "./hooks/useVestingClaim";
+export type { UseVestingClaimOptions, UseVestingClaimReturn } from "./hooks/useVestingClaim";
+export {
+  computeVestedAmount,
+  describeVesting,
+  parseVestingSchedule,
+} from "./utils/vesting";
+export type { RawVestingSchedule, VestingSchedule } from "./utils/vesting";
+
 export { useAssetStats } from "./hooks/useAssetStats";
 export type {
   AssetStats,
