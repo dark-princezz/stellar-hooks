@@ -791,6 +791,8 @@ Wrap your app (or the portion that needs Stellar) with `<StellarProvider>` to co
 |------|------|---------|-------------|
 | `network` | `StellarNetwork` | `"testnet"` | The network to connect to. One of `"testnet"`, `"mainnet"`, `"futurenet"`, or `"custom"`. |
 | `customConfig` | `CustomNetworkConfig` | — | Required when `network` is `"custom"`. Supplies Horizon URL, Soroban RPC URL, and the network passphrase for your deployment. |
+| `horizonFallbackUrls` | `string[]` | `[]` | Ordered Horizon fallback URLs tried (primary first) when the active Horizon endpoint fails or times out. |
+| `sorobanRpcFallbackUrls` | `string[]` | `[]` | Ordered Soroban RPC fallback URLs tried (primary first) when the active RPC endpoint fails or times out. |
 | `children` | `React.ReactNode` | — | The component tree that will have access to Stellar context. |
 
 ### Built-in network presets
@@ -851,7 +853,9 @@ Use this interface when connecting to a private or self-hosted Stellar network.
 |-------|------|-------------|
 | `network` | `"custom"` | Must be `"custom"`. |
 | `horizonUrl` | `string` | Horizon REST API base URL for this network. |
+| `horizonFallbackUrls` | `string[]` | Ordered Horizon fallback URLs tried (primary first) on failure or timeout. |
 | `sorobanRpcUrl` | `string` | Soroban RPC endpoint for contract simulation and submission. |
+| `sorobanRpcFallbackUrls` | `string[]` | Ordered Soroban RPC fallback URLs tried (primary first) on failure or timeout. |
 | `networkPassphrase` | `string` | Network passphrase used when signing transactions. |
 
 ### Network persistence
@@ -995,6 +999,7 @@ Track active development and upcoming features on our public **[GitHub Projects 
 - [x] `useStellarToml()` — SEP-1 `stellar.toml` fetching and parsing
 - [x] `useMultiSig()` — multi-sig signature collection and submission
 - [x] `useNetworkStatus()` / `useFeeStats()` — network health and fee statistics
+- [x] Ordered Horizon/RPC fallback endpoints with cooldown-tracked failover (#1330)
 - [x] React Query and SWR adapter packages
 - [x] Devtools hook-activity overlay
 

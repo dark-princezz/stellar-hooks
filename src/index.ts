@@ -523,6 +523,24 @@ export type {
   FormatAssetAmountOptions,
 } from "./utils";
 
+// Ordered endpoint failover (Horizon & Soroban RPC) — #1330
+export {
+  resolveEndpointList,
+  createEndpointPool,
+  getOrCreateEndpointPool,
+  endpointPoolKey,
+  clearEndpointPools,
+  withEndpointFailover,
+} from "./utils/endpoints";
+export type {
+  EndpointKind,
+  EndpointConfigSource,
+  EndpointFailure,
+  EndpointPool,
+  EndpointPoolOptions,
+  WithEndpointFailoverOptions,
+} from "./utils/endpoints";
+
 // Branded type factory functions (issue #829)
 export {
   asPublicKey,

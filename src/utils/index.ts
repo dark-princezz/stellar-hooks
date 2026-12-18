@@ -166,5 +166,6 @@ export * from './errorStrings';
 export * from './deprecation';
 export * from './storageAdapter';
 export * from './bigIntSerializer';
+export * from './endpoints';
 
 export * from './server/verifySep10Token';
