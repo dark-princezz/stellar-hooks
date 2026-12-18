@@ -9,6 +9,7 @@ import { useEffect, useState, useCallback } from "react";
 import { Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
 import { useHookActivityDebug } from "../devtools/useHookActivityDebug";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export interface LedgerStreamData {
   sequence: number;
@@ -79,7 +80,7 @@ export function useLedgerStream(options: UseLedgerStreamOptions = {}): UseLedger
     let closeStream: (() => void) | undefined;
 
     try {
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
 
       // Stream ledgers starting from the latest ('now')
       closeStream = server.ledgers()
@@ -131,7 +132,7 @@ export function useLedgerStream(options: UseLedgerStreamOptions = {}): UseLedger
       }
       setIsConnected(false);
     };
-  }, [enabled, config.horizonUrl, connectionEpoch, onLedger, onError]);
+  }, [enabled, config.horizonUrl, config.horizonHeaders, connectionEpoch, onLedger, onError]);
 
   useHookActivityDebug({
     name: debugLabel,

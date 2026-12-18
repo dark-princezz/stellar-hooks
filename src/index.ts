@@ -520,6 +520,65 @@ export {
   debugLogger,
 } from "./utils/logger";
 
+// Custom RPC / Horizon headers (authenticated providers, proxies)
+export {
+  DEFAULT_RPC_HEADERS,
+  REDACTED_HEADER_VALUE,
+  RpcHeaderConfigError,
+  isSensitiveHeader,
+  resolveRpcHeaders,
+  mergeRpcHeaders,
+  redactHeaders,
+  redactSensitiveValues,
+  headersFingerprint,
+} from "./utils/rpcHeaders";
+export type { RpcHeaders, RpcHeaderMap, RpcHeadersFactory } from "./utils/rpcHeaders";
+export {
+  createRpcServer,
+  createHorizonServer,
+  buildRpcRequestHeaders,
+  buildHorizonRequestHeaders,
+  registerEndpointHeaders,
+  clearEndpointHeaders,
+} from "./utils/serverFactory";
+export type {
+  RpcServerConfig,
+  HorizonServerConfig,
+  RpcServerExtraOptions,
+  HorizonServerExtraOptions,
+  EndpointKind,
+} from "./utils/serverFactory";
+
+// Standalone PWA deep-link return handling
+export {
+  isStandaloneDisplayMode,
+  buildDeepLinkReturnUrl,
+  parseDeepLinkReturn,
+  savePendingDeepLinkState,
+  readPendingDeepLinkState,
+  consumeDeepLinkReturn,
+  clearPendingDeepLinkState,
+  stripDeepLinkReturnParams,
+  DEEP_LINK_RETURN_PARAM,
+  DEEP_LINK_ID_PARAM,
+  DEFAULT_DEEP_LINK_STORAGE_KEY,
+  DEFAULT_DEEP_LINK_TTL_MS,
+} from "./utils/standaloneDeepLink";
+export type {
+  DeepLinkStorage,
+  PendingDeepLinkEnvelope,
+  DeepLinkCallbackPayload,
+  ParsedDeepLinkReturn,
+  DeepLinkRestoreResult,
+  SavePendingDeepLinkOptions,
+  ConsumeDeepLinkReturnOptions,
+} from "./utils/standaloneDeepLink";
+export { useStandaloneDeepLinkReturn } from "./hooks/useStandaloneDeepLinkReturn";
+export type {
+  UseStandaloneDeepLinkReturnOptions,
+  UseStandaloneDeepLinkReturnResult,
+} from "./hooks/useStandaloneDeepLinkReturn";
+
 // Typed error classes and error code enum
 export {
   ErrorCode,

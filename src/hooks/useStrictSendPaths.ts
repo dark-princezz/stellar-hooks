@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Asset, Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export interface PathRecord {
   source_asset_type: string;
@@ -150,7 +151,7 @@ export function useStrictSendPaths(
       setError(null);
 
       try {
-        const server = new Horizon.Server(config.horizonUrl);
+        const server = createHorizonServer(config);
         const response = await server
           .strictSendPaths(sourceAsset, sourceAmount, destinationAssets)
           .call();
@@ -170,7 +171,7 @@ export function useStrictSendPaths(
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, sourceAssetKey, sourceAmount, destinationAssetsKey, debounceMs, config.horizonUrl]);
+  }, [enabled, sourceAssetKey, sourceAmount, destinationAssetsKey, debounceMs, config.horizonUrl, config.horizonHeaders]);
 
   return { paths, isLoading, error, lastFetchedAt };
 }

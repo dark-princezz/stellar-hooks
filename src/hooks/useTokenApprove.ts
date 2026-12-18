@@ -13,6 +13,7 @@ import { useStellarContext } from "../context";
 import { useFreighter } from "./useFreighter";
 import { useSorobanContract } from "./useSorobanContract";
 import type { StellarTransactionError, TransactionStatus } from "../types";
+import { createRpcServer } from "../utils/serverFactory";
 
 export interface UseTokenApproveOptions {
   /** SEP-41 token contract address (C...). */
@@ -89,7 +90,7 @@ export function useTokenApprove({
 
       if (amount > 0n) {
         try {
-          const { sequence } = await new rpc.Server(config.sorobanRpcUrl).getLatestLedger();
+          const { sequence } = await createRpcServer(config).getLatestLedger();
           if (expirationLedger <= sequence) {
             return fail(
               `expirationLedger ${expirationLedger} is not in the future (current ledger ${sequence}).`,
@@ -113,7 +114,7 @@ export function useTokenApprove({
         onError,
       });
     },
-    [publicKey, contract, config.sorobanRpcUrl, onError],
+    [publicKey, contract, config.sorobanRpcUrl, config.rpcHeaders, onError],
   );
 
   const notifiedHash = useRef<string | null>(null);

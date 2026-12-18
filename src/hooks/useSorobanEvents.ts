@@ -10,6 +10,7 @@ import { useCallback, useEffect, useReducer, useRef } from "react";
 import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { validateContractId } from "../utils";
+import { createRpcServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -151,7 +152,7 @@ export function useSorobanEvents(options: UseSorobanEventsOptions = {}): UseSoro
         if (options.contractId) validateContractId(options.contractId);
         dispatch({ type: "LOADING" });
 
-        const server = new rpc.Server(config.sorobanRpcUrl);
+        const server = createRpcServer(config);
         const filter: rpc.Api.EventFilter = {
           type: options.type || "contract",
           ...(options.contractId !== undefined && { contractIds: [options.contractId] }),

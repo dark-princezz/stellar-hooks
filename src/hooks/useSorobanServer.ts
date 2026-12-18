@@ -1,5 +1,6 @@
 import { rpc } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
+import { createRpcServer } from "../utils/serverFactory";
 
 /**
  * Return a configured Soroban RPC server instance for custom queries.
@@ -47,5 +48,5 @@ import { useStellarContext } from "../context";
  */
 export function useSorobanServer(): rpc.Server {
   const { config } = useStellarContext();
-  return new rpc.Server(config.sorobanRpcUrl);
+  return createRpcServer(config);
 }

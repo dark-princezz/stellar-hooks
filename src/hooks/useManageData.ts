@@ -11,6 +11,7 @@ import { useStellarContext } from "../context";
 import { useTransactionCore } from "./useTransactionCore";
 import { useFreighter } from "./useFreighter";
 import { unsafeAsXdrString, type TransactionStatus, type StellarTransactionError } from "../types";
+import { createHorizonServer } from "../utils/serverFactory";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -107,7 +108,7 @@ export function useManageData(
       }
 
       // 1. Load source account from Horizon to get the sequence number
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const sourceAccount = await server.loadAccount(publicKey);
 
       // 2. Build the transaction with a ManageData operation

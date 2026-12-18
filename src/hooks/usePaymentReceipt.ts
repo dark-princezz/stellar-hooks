@@ -15,6 +15,7 @@ import {
   type PaymentReceipt,
   type ReceiptFormat,
 } from "../utils/receipt";
+import { createHorizonServer } from "../utils/serverFactory";
 
 const PAYMENT_TYPES = new Set(["payment", "path_payment_strict_send", "path_payment_strict_receive"]);
 
@@ -51,7 +52,7 @@ export function usePaymentReceipt(transactionHash: string | null | undefined): U
     setIsLoading(true);
     setError(null);
     try {
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const tx = await server.transactions().transaction(transactionHash).call();
       const ops = await server.operations().forTransaction(transactionHash).limit(200).call();
       const payment = ops.records.find((op) => PAYMENT_TYPES.has(op.type));
@@ -66,7 +67,7 @@ export function usePaymentReceipt(transactionHash: string | null | undefined): U
     } finally {
       setIsLoading(false);
     }
-  }, [transactionHash, config.horizonUrl, network]);
+  }, [transactionHash, config.horizonUrl, config.horizonHeaders, network]);
 
   useEffect(() => {
     void load();

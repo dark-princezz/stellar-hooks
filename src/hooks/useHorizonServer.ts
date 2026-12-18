@@ -1,5 +1,6 @@
 import { Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
+import { createHorizonServer } from "../utils/serverFactory";
 
 /**
  * Return a configured Horizon server instance for custom queries.
@@ -40,5 +41,5 @@ import { useStellarContext } from "../context";
  */
 export function useHorizonServer(): Horizon.Server {
   const { config } = useStellarContext();
-  return new Horizon.Server(config.horizonUrl);
+  return createHorizonServer(config);
 }

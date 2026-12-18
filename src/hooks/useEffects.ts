@@ -9,6 +9,7 @@ import { useCallback, useEffect, useReducer, useRef } from "react";
 import { Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
 import { useHookActivityDebug } from "../devtools/useHookActivityDebug";
+import { createHorizonServer } from "../utils/serverFactory";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -204,7 +205,7 @@ export function useEffects(
 
     closeStream();
 
-    const server = new Horizon.Server(config.horizonUrl);
+    const server = createHorizonServer(config);
     let builder = server.effects().forAccount(publicKey).order(orderRef.current);
 
     if (cursor) {
@@ -265,7 +266,7 @@ export function useEffects(
     dispatch({ type: "FETCH_START" });
 
     try {
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       let builder = server
         .effects()
         .forAccount(publicKey)
@@ -292,7 +293,7 @@ export function useEffects(
         });
       }
     }
-  }, [publicKey, config.horizonUrl, limit, order, cursor, typeFilter]);
+  }, [publicKey, config.horizonUrl, config.horizonHeaders, limit, order, cursor, typeFilter]);
 
   const stop = useCallback(() => {
     streamEnabledRef.current = false;

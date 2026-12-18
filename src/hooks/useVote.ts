@@ -22,6 +22,7 @@ import { useTransactionCore } from "./useTransactionCore";
 import type { TransactionStatus, StellarTransactionError } from "../types";
 import { unsafeAsXdrString } from "../types";
 import { validateContractId, validatePublicKey } from "../utils";
+import { createRpcServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -170,7 +171,7 @@ export function useVote(options: UseVoteOptions): UseVoteReturn {
         validateContractId(contractId, "contractId");
         validatePublicKey(publicKey, "publicKey");
 
-        const server = new rpc.Server(config.sorobanRpcUrl);
+        const server = createRpcServer(config);
         const contract = new Contract(contractId);
 
         let accountObj: Account;
@@ -229,7 +230,7 @@ export function useVote(options: UseVoteOptions): UseVoteReturn {
         return false;
       }
     },
-    [contractId, baseProposalId, publicKey, config.sorobanRpcUrl, config.networkPassphrase]
+    [contractId, baseProposalId, publicKey, config.sorobanRpcUrl, config.rpcHeaders, config.networkPassphrase]
   );
 
   useEffect(() => {
@@ -251,7 +252,7 @@ export function useVote(options: UseVoteOptions): UseVoteReturn {
       validatePublicKey(publicKey, "publicKey");
 
       const supportVal = normalizeSupport(params?.support ?? 1);
-      const server = new rpc.Server(config.sorobanRpcUrl);
+      const server = createRpcServer(config);
       const contract = new Contract(contractId);
 
       const sourceAccount = await server.getAccount(publicKey);

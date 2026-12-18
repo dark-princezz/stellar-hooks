@@ -30,6 +30,7 @@ import {
   TransactionPipeline,
   getRegisteredTransactionMiddleware,
 } from "../middleware";
+import { createRpcServer, createHorizonServer } from "../utils/serverFactory";
 
 // ─── Enhanced Status Types ────────────────────────────────────────────────────────────
 
@@ -317,7 +318,7 @@ export function useTransactionLifecycle<TResult = unknown>(
 
       try {
         // Load the source account to obtain the current sequence number
-        const server = new Horizon.Server(config.horizonUrl);
+        const server = createHorizonServer(config);
         const sourceAccount = await server.loadAccount(publicKey);
 
         // Build the transaction
@@ -339,7 +340,7 @@ export function useTransactionLifecycle<TResult = unknown>(
 
         // For Soroban transactions, perform simulation
         if (mode === "soroban") {
-          const rpcServer = new rpc.Server(config.sorobanRpcUrl);
+          const rpcServer = createRpcServer(config);
           const tx = TransactionBuilder.fromXDR(xdr, config.networkPassphrase);
           
           const simulation = await rpcServer.simulateTransaction(tx);
@@ -399,7 +400,7 @@ export function useTransactionLifecycle<TResult = unknown>(
       try {
         await pipeline.execute(middlewareContext, async () => {
           if (mode === "soroban") {
-            const rpcServer = new rpc.Server(config.sorobanRpcUrl);
+            const rpcServer = createRpcServer(config);
             const tx = TransactionBuilder.fromXDR(signedXdr, config.networkPassphrase);
 
             const sendResult = await rpcServer.sendTransaction(tx);
@@ -483,7 +484,7 @@ export function useTransactionLifecycle<TResult = unknown>(
             await onAfterSubmit?.({ signedXdr, mode, error: timeoutError, isSuccess: false });
             onError?.(timeoutError);
           } else {
-            const horizonServer = new Horizon.Server(config.horizonUrl);
+            const horizonServer = createHorizonServer(config);
             const tx = TransactionBuilder.fromXDR(signedXdr, config.networkPassphrase);
 
             const result = await horizonServer.submitTransaction(

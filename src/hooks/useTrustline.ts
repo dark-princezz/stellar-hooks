@@ -18,6 +18,7 @@ import { useFreighter } from "./useFreighter";
 import { useStellarAccount } from "./useStellarAccount";
 import type { TransactionStatus, StellarTransactionError } from "../types";
 import { unsafeAsXdrString } from "../types";
+import { createHorizonServer } from "../utils/serverFactory";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -208,7 +209,7 @@ export function useTrustline(options: UseTrustlineOptions = {}): UseTrustlineRet
       }
 
       // 1. Load the source account from Horizon to get the sequence number
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const sourceAccount = await server.loadAccount(freighterKey);
 
       // 2. Create the asset

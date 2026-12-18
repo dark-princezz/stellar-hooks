@@ -10,6 +10,7 @@ import { useFreighter } from "./useFreighter";
 import { useTransactionCore } from "./useTransactionCore";
 import { parseBalance } from "../utils";
 import { unsafeAsXdrString, unsafeAsAssetIssuer, type StellarBalance, type StellarTransactionError, type TransactionStatus } from "../types";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export type TrustlineAsset = { code: string; issuer: string };
 
@@ -91,7 +92,7 @@ export function useTrustlines(
     if (!publicKey) return;
     listDispatch({ type: "LOADING" });
     try {
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const raw = await server.loadAccount(publicKey);
       const trustlines = raw.balances
         .filter((b: Horizon.HorizonApi.BalanceLine) => b.asset_type !== "native")
@@ -109,7 +110,7 @@ export function useTrustlines(
         });
       }
     }
-  }, [publicKey, config.horizonUrl]);
+  }, [publicKey, config.horizonUrl, config.horizonHeaders]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -127,7 +128,7 @@ export function useTrustlines(
         throw err;
       }
 
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const sourceAccount = await server.loadAccount(freighterKey);
 
       const tx = new TransactionBuilder(sourceAccount, {
@@ -163,7 +164,7 @@ export function useTrustlines(
         throw err;
       }
 
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const sourceAccount = await server.loadAccount(freighterKey);
 
       const tx = new TransactionBuilder(sourceAccount, {

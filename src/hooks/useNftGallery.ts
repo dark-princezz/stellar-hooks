@@ -169,7 +169,7 @@ export function useNftGallery(
     async (_signal?: AbortSignal): Promise<NftItem[] | null> => {
       if (!publicKey) return null;
 
-      const server = getHorizonServer(config.horizonUrl);
+      const server = getHorizonServer(config.horizonUrl, config.horizonHeaders);
       const account = await server.loadAccount(publicKey);
 
       // Filter trustlines that look like NFTs
