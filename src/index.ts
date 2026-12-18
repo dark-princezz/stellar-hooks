@@ -518,6 +518,10 @@ export {
   disableDebugLogging,
   logger,
   debugLogger,
+  setLogRedaction,
+  isLogRedactionEnabled,
+  redactSensitive,
+  REDACTED,
 } from "./utils/logger";
 
 // Typed error classes and error code enum
@@ -988,6 +992,12 @@ export type {
 } from "./utils/transactionPreview";
 export { TransactionPreview } from "./components/TransactionPreview";
 export type { TransactionPreviewProps } from "./components/TransactionPreview";
+
+export { PriceChart, selectCandlesInRange } from "./components/PriceChart";
+export type { PriceChartProps, PriceChartRange } from "./components/PriceChart";
+
+export { VestingTimeline } from "./components/VestingTimeline";
+export type { VestingTimelineProps } from "./components/VestingTimeline";
 export { useFederationLookup } from "./hooks/useFederationLookup";
 export type { UseFederationLookupReturn } from "./hooks/useFederationLookup";
 export { resolveFederationAddress, reverseFederationLookup, isFederationAddress } from "./utils/federation";
