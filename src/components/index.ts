@@ -16,3 +16,9 @@ export type { WalletButtonProps } from "./WalletButton";
 
 export { TransactionPreview } from "./TransactionPreview";
 export type { TransactionPreviewProps } from "./TransactionPreview";
+
+export { PriceChart, selectCandlesInRange } from "./PriceChart";
+export type { PriceChartProps, PriceChartRange } from "./PriceChart";
+
+export { VestingTimeline } from "./VestingTimeline";
+export type { VestingTimelineProps } from "./VestingTimeline";

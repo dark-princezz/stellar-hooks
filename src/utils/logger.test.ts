@@ -6,6 +6,9 @@ import {
   enableDebugLogging,
   disableDebugLogging,
   logger,
+  redactSensitive,
+  setLogRedaction,
+  REDACTED,
 } from "./logger";
 
 describe("debug logger", () => {
@@ -114,5 +117,50 @@ describe("debug logger", () => {
 
     expect(debugSpy).not.toHaveBeenCalled();
     expect(warnSpy).not.toHaveBeenCalled();
+  });
+
+  describe("redaction", () => {
+    const blob = "AAAAAgAAAAD".padEnd(120, "A");
+    afterEach(() => setLogRedaction(true));
+
+    it("masks sensitive keys and long base64 payloads", () => {
+      expect(redactSensitive({ signature: "abc", signedXdr: blob, hash: "h", nested: { xdr: blob } })).toEqual({
+        signature: REDACTED,
+        signedXdr: REDACTED,
+        hash: "h",
+        nested: { xdr: REDACTED },
+      });
+      expect(redactSensitive(blob)).toBe(REDACTED);
+      expect(redactSensitive("short")).toBe("short");
+    });
+
+    it("masks secret seeds embedded in strings", () => {
+      const seed = "S" + "A".repeat(55);
+      expect(redactSensitive(`key ${seed} end`)).toBe(`key ${REDACTED} end`);
+    });
+
+    it("handles circular structures", () => {
+      const a: Record<string, unknown> = { name: "x" };
+      a.self = a;
+      expect(redactSensitive(a)).toEqual({ name: "x", self: "[Circular]" });
+    });
+
+    it("redacts logger output by default", () => {
+      enableDebugLogging();
+      const spy = vi.spyOn(console, "debug").mockImplementation(() => {});
+      logger.logRpc("sendTransaction", { signedXdr: blob, network: "testnet" });
+      expect(spy).toHaveBeenCalledWith("[stellar-hooks:rpc] Call: sendTransaction", {
+        params: { signedXdr: REDACTED, network: "testnet" },
+        result: undefined,
+      });
+    });
+
+    it("can be disabled explicitly for debugging", () => {
+      enableDebugLogging();
+      setLogRedaction(false);
+      const spy = vi.spyOn(console, "debug").mockImplementation(() => {});
+      logger.debug("tx", "payload", { signedXdr: blob });
+      expect(spy).toHaveBeenCalledWith("[stellar-hooks:tx] payload", { signedXdr: blob });
+    });
   });
 });
