@@ -18,6 +18,10 @@ For breaking changes and migration steps, see [MIGRATION.md](MIGRATION.md).
 - `SEMVER.md` — formal Semantic Versioning policy defining breaking-change criteria across hook signatures, return shapes, default behaviors, and peer dependencies ([#861](https://github.com/dark-princezz/stellar-hooks/issues/861))
 - `COMPATIBILITY.md` — compatibility matrix documenting `@stellar/stellar-sdk` major versions (v10–v13), React versions, and known migration gotchas ([#863](https://github.com/dark-princezz/stellar-hooks/issues/863))
 - `codemods/v0.2.0/use-account-merge.js` — automated `jscodeshift` codemod migrating consumer code from pre-v0.2.0 `useAccountMerge` to the options and `submit()` pattern ([#864](https://github.com/dark-princezz/stellar-hooks/issues/864))
+- `@stellar-hooks/codegen` — generate typed `useSorobanRead` / `useSorobanContract` hooks from a Soroban contract spec, with a `stellar-hooks.config.*` file for contracts, output paths and per-function read/write modes ([#1264](https://github.com/dark-princezz/stellar-hooks/issues/1264))
+- `stellar-hooks-codegen watch` — regenerate hooks when a contract spec or the config file changes, reloading the config on every run ([#1263](https://github.com/dark-princezz/stellar-hooks/issues/1263))
+- `@stellar-hooks/codegen` output plugins — `transform` / `afterGenerate` hooks that rewrite, drop or add generated files ([#1265](https://github.com/dark-princezz/stellar-hooks/issues/1265))
+- `docs/guides/wagmi-parity-matrix.md` — hook-by-hook wagmi parity matrix marking each equivalent as available, partial or planned ([#1256](https://github.com/dark-princezz/stellar-hooks/issues/1256))
 
 ### Deprecated
 - `warnDeprecated` — standardized console deprecation warning system with call-deduplication and migration guidance ([#862](https://github.com/dark-princezz/stellar-hooks/issues/862))
