@@ -49,6 +49,7 @@ The documentation source lives in this repository under `docs/` (VitePress; run 
 ### Wallet and network
 
 - `useFreighter()`: connect to the Freighter extension (@stellar/freighter-api v6), sign transactions and messages.
+- `useSignMessage()`: sign an arbitrary message with the connected wallet, with capability checks and typed errors.
 - `useFreighterAccounts()`: track previously-seen Freighter addresses and switch between them.
 - `useWalletKit()`: detect installed Stellar wallets (Freighter, Lobstr, xBull) and expose a unified connect/sign interface.
 - `useWalletsKit()`: multi-wallet adapter built on @creit-tech/stellar-wallets-kit.
@@ -73,6 +74,7 @@ The documentation source lives in this repository under `docs/` (VitePress; run 
 ### Transactions and Soroban
 
 - `useTransaction(options?)`: build, sign and submit a transaction.
+- `useWaitForTransaction(hash, options?)`: wait for a submitted transaction to reach a final status; returns the result or a typed failure.
 - `useSorobanContract(options)`: call a Soroban contract.
 - `useAccountMerge()`: merge an account into another.
 - `useAnchorTransactionStatus(options)` and `useKycStatus(options)`: SEP-compatible anchor status and KYC hooks.

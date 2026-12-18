@@ -770,6 +770,22 @@ export type {
   UseSignTransactionReturn,
 } from "./hooks/useSignTransaction";
 
+export { useSignMessage } from "./hooks/useSignMessage";
+export type {
+  SignMessageOptions,
+  UseSignMessageOptions,
+  UseSignMessageReturn,
+} from "./hooks/useSignMessage";
+
+export { useWaitForTransaction } from "./hooks/useWaitForTransaction";
+export type {
+  TransactionFailure,
+  UseWaitForTransactionOptions,
+  UseWaitForTransactionReturn,
+  WaitForTransactionResult,
+  WaitForTransactionStatus,
+} from "./hooks/useWaitForTransaction";
+
 export { useAccountLiquidityPositions } from "./hooks/useAccountLiquidityPositions";
 export type {
   UseAccountLiquidityPositionsOptions,
