@@ -9,7 +9,7 @@
  * there, not from this internal path.
  */
 
-import type { Horizon, xdr, Contract } from "@stellar/stellar-sdk";
+import type { Horizon, xdr } from "@stellar/stellar-sdk";
 import type * as rpc from "@stellar/stellar-sdk/rpc";
 import type { CacheAdapter } from "../utils/cacheAdapter";
 import type { TransactionMiddleware } from "../middleware";
@@ -802,9 +802,9 @@ export interface StellarProviderProps {
   /** Optional custom cache adapter (e.g. React Query, SWR, or custom store). */
   cacheAdapter?: CacheAdapter | undefined;
   /** Optional list of outgoing transaction middleware functions */
-  middleware?: TransactionMiddleware[];
+  middleware?: TransactionMiddleware[] | undefined;
   /** Optional list of custom third-party wallet adapters or plugins */
-  walletAdapters?: CustomWalletAdapterInput[];
+  walletAdapters?: CustomWalletAdapterInput[] | undefined;
   /**
    * Optional pluggable storage adapter for persisted state (network selection, custom config).
    * Defaults to `localStorage`. Supply `createAsyncStorageAdapter(AsyncStorage)` for React Native,
@@ -842,15 +842,15 @@ export interface StellarHooksProviderProps {
   /** Optional custom cache adapter (e.g. React Query, SWR, or custom store). */
   cacheAdapter?: CacheAdapter | undefined;
   /** Optional list of outgoing transaction middleware functions */
-  middleware?: TransactionMiddleware[];
+  middleware?: TransactionMiddleware[] | undefined;
   /** Optional list of custom third-party wallet adapters or plugins */
-  walletAdapters?: CustomWalletAdapterInput[];
+  walletAdapters?: CustomWalletAdapterInput[] | undefined;
   /**
    * Optional pluggable storage adapter for persisted state.
    * Defaults to `localStorage`. Supply `createAsyncStorageAdapter(AsyncStorage)` for React Native,
    * or `createNullStorageAdapter()` to disable persistence entirely.
    */
-  storageAdapter?: StorageAdapter;
+  storageAdapter?: StorageAdapter | undefined;
   children: React.ReactNode;
 }
 
@@ -873,9 +873,9 @@ export interface StellarContextValue {
   /** Optional custom cache adapter for cross-hook caching & deduplication. */
   cacheAdapter?: CacheAdapter | undefined;
   /** Registered transaction middleware for outgoing transactions */
-  middleware?: TransactionMiddleware[];
+  middleware?: TransactionMiddleware[] | undefined;
   /** Custom third-party wallet adapters configured on the provider */
-  walletAdapters?: CustomWalletAdapterInput[];
+  walletAdapters?: CustomWalletAdapterInput[] | undefined;
 }
 
 
