@@ -516,11 +516,15 @@ export {
   defaultCacheAdapter,
   formatAssetAmount,
   useFormatAmount,
+  dedupeRequest,
+  clearInFlight,
+  getInFlightCount,
 } from "./utils";
 export type {
   HookSandboxInfo,
   CacheAdapter,
   FormatAssetAmountOptions,
+  DedupeRequestOptions,
 } from "./utils";
 
 // Ordered endpoint failover (Horizon & Soroban RPC) — #1330

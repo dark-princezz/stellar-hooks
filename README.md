@@ -1000,6 +1000,7 @@ Track active development and upcoming features on our public **[GitHub Projects 
 - [x] `useMultiSig()` — multi-sig signature collection and submission
 - [x] `useNetworkStatus()` / `useFeeStats()` — network health and fee statistics
 - [x] Ordered Horizon/RPC fallback endpoints with cooldown-tracked failover (#1330)
+- [x] Shared in-flight request deduplication across concurrent hook instances (#1332)
 - [x] React Query and SWR adapter packages
 - [x] Devtools hook-activity overlay
 
