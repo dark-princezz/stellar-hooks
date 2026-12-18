@@ -1,30 +1,86 @@
 # stellar-hooks
 
-> React hooks for Stellar and Soroban. Wraps the Stellar JS SDK and wallet APIs (Freighter, Albedo, xBull, Rabet, WalletConnect) in hooks for accounts, balances, payments, DEX, Soroban contract reads/writes, multisig and more.
+> React hooks for Stellar and Soroban — the "wagmi" of Stellar. It wires @stellar/stellar-sdk v13 and the Freighter wallet API into typed React hooks, with a StellarProvider that carries network context.
 
-Wrap your app in `<StellarProvider network="testnet">`, then call hooks. Read hooks poll and cache; write hooks (payment, contract call) simulate, ask the wallet to sign, submit and poll. Always import from `stellar-hooks`.
+Install: `npm install stellar-hooks` (React >= 18 peer dependency; @stellar/stellar-sdk v13 and @stellar/freighter-api v6 ship as direct dependencies).
+
+Minimal setup:
+
+```tsx
+import { StellarProvider, useFreighter } from "stellar-hooks";
+
+function Connect() {
+  const { publicKey, connect } = useFreighter();
+  return publicKey ? <p>{publicKey}</p> : <button onClick={connect}>Connect Freighter</button>;
+}
+
+export default function App() {
+  return (
+    <StellarProvider network="testnet">
+      <Connect />
+    </StellarProvider>
+  );
+}
+```
+
+Every hook is exported from the package entry point (`src/index.ts`).
 
 ## Docs
 
-- [README](https://github.com/dark-princezz/stellar-hooks/blob/main/README.md): install and quick start
-- [Hook reference](https://github.com/dark-princezz/stellar-hooks/blob/main/docs/HOOKS.md): every hook
-- [Hook pages](https://github.com/dark-princezz/stellar-hooks/tree/main/docs/hooks): one page per hook (`use-<name>.md`)
-- [Guides](https://github.com/dark-princezz/stellar-hooks/tree/main/docs/guide): provider, wallets, transactions, Soroban, caching, error handling, testing
-- [Examples](https://github.com/dark-princezz/stellar-hooks/tree/main/examples): runnable apps
-- [Contributing / agent conventions](https://github.com/dark-princezz/stellar-hooks/blob/main/AGENTS.md)
+The documentation source lives in this repository under `docs/` (VitePress; run `npm run docs:dev` to preview it).
+
+- [README](https://github.com/dark-princezz/stellar-hooks/blob/main/README.md): overview, quick start and the complete hook list
+- [Getting started](https://github.com/dark-princezz/stellar-hooks/blob/main/GETTING_STARTED.md): step-by-step introduction
+- [Quickstart](https://github.com/dark-princezz/stellar-hooks/blob/main/QUICKSTART.md): shortest path to a working app
+- [Hook reference](https://github.com/dark-princezz/stellar-hooks/blob/main/docs/HOOKS.md): parameters, return shapes and error cases for every hook
+- [Troubleshooting](https://github.com/dark-princezz/stellar-hooks/blob/main/TROUBLESHOOTING.md)
+- [Guide: introduction](https://github.com/dark-princezz/stellar-hooks/blob/main/docs/guide/introduction.md)
+- [Guide: installation](https://github.com/dark-princezz/stellar-hooks/blob/main/docs/guide/installation.md)
+- [Guide: provider](https://github.com/dark-princezz/stellar-hooks/blob/main/docs/guide/provider.md)
+- [Guide: wallets](https://github.com/dark-princezz/stellar-hooks/blob/main/docs/guide/wallets.md)
+- [Guide: transactions](https://github.com/dark-princezz/stellar-hooks/blob/main/docs/guide/transactions.md)
+- [Guide: Soroban](https://github.com/dark-princezz/stellar-hooks/blob/main/docs/guide/soroban.md)
+- [Guide: error handling](https://github.com/dark-princezz/stellar-hooks/blob/main/docs/guide/error-handling.md)
+- [Guide: testing](https://github.com/dark-princezz/stellar-hooks/blob/main/docs/guide/testing.md)
+- [Per-hook pages](https://github.com/dark-princezz/stellar-hooks/tree/main/docs/hooks): one Markdown file per hook
 
 ## Main hooks
 
-- Wallets: `useFreighter`, `useAlbedo`, `useXBull`, `useRabet`, `useWallet`, `useWalletKit`, `useWalletConnect`, `useSignTransaction`
-- Accounts: `useStellarBalance`, `useStellarAccounts`, `useTrustline`, `useCreateAccount`, `useAccountMerge`, `useMultiSig`
-- Payments: `usePayment`, `usePathPayment`, `useWalletDeepLink`, `useInvoice`, `useRefund`
-- Transactions: `useTransaction`, `useTransactionPreview`, `useTransactionStatus`, `useTransactionHistory`, `useFeeBumpTransaction`
-- Soroban: `useSorobanContract` (write), `useSorobanRead` (simulate-only read), `useSorobanSimulate`, `useContractEvents`, `useSorobanTokenBalance`
-- Market data: `useOrderBook`, `useTradeHistory`, `usePriceHistory`, `useAssetStats`, `useStrictSendPaths`
-- Network: `useNetwork`, `useNetworkStatus`, `useFeeStats`, `useLedgerInfo`
+### Wallet and network
+
+- `useFreighter()`: connect to the Freighter extension (@stellar/freighter-api v6), sign transactions and messages.
+- `useFreighterAccounts()`: track previously-seen Freighter addresses and switch between them.
+- `useWalletKit()`: detect installed Stellar wallets (Freighter, Lobstr, xBull) and expose a unified connect/sign interface.
+- `useWalletsKit()`: multi-wallet adapter built on @creit-tech/stellar-wallets-kit.
+- `useWalletConnect()`: WalletConnect v2 adapter for Stellar / Freighter Mobile.
+- `useNetwork()`: read the active network configuration and switch networks at runtime.
+- `useStellarNetwork()`: read and switch the active network via `setNetwork()` without a reload.
+- `useNetworkConfig()`: read the full active network configuration object from the provider context.
+- `useHorizonServer()`: the Horizon server for the active network.
+- `useSorobanServer()`: the Soroban RPC server for the active network.
+
+### Accounts, balances and Horizon data
+
+- `useStellarAccount(publicKey, options?)`: load a Stellar account.
+- `useStellarBalance(publicKey, options?)`: native balance for an account.
+- `useStellarAccounts(publicKeys[], options?)`: load several accounts at once.
+- `useAssetBalance(publicKey, asset, options?)`: balance of one asset.
+- `useTrustlines(publicKey)`: an account's trustlines.
+- `useTransactionHistory(publicKey, options?)`: past transactions for an account.
+- `useLedgerEntry(ledgerKey, options?)`: a ledger entry.
+- `useNetworkStatus(options?)`: health/status of the configured network.
+
+### Transactions and Soroban
+
+- `useTransaction(options?)`: build, sign and submit a transaction.
+- `useSorobanContract(options)`: call a Soroban contract.
+- `useAccountMerge()`: merge an account into another.
+- `useAnchorTransactionStatus(options)` and `useKycStatus(options)`: SEP-compatible anchor status and KYC hooks.
 
 ## Optional
 
-- [Changelog](https://github.com/dark-princezz/stellar-hooks/blob/main/CHANGELOG.md)
-- [Migration notes](https://github.com/dark-princezz/stellar-hooks/blob/main/MIGRATION.md)
-- [Troubleshooting](https://github.com/dark-princezz/stellar-hooks/blob/main/TROUBLESHOOTING.md)
+- [CHANGELOG](https://github.com/dark-princezz/stellar-hooks/blob/main/CHANGELOG.md)
+- [Roadmap](https://github.com/dark-princezz/stellar-hooks/blob/main/ROADMAP.md)
+- [Migration](https://github.com/dark-princezz/stellar-hooks/blob/main/MIGRATION.md)
+- [Security](https://github.com/dark-princezz/stellar-hooks/blob/main/SECURITY.md)
+- [Wallet adapter contributing guide](https://github.com/dark-princezz/stellar-hooks/blob/main/CONTRIBUTING_WALLET_ADAPTERS.md)
