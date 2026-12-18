@@ -518,6 +518,10 @@ export {
   disableDebugLogging,
   logger,
   debugLogger,
+  setLogRedaction,
+  isLogRedactionEnabled,
+  redactSensitive,
+  REDACTED,
 } from "./utils/logger";
 
 // Typed error classes and error code enum
@@ -714,6 +718,20 @@ export type {
   UsePriceHistoryReturn,
 } from "./hooks/usePriceHistory";
 
+export { useVestingSchedule } from "./hooks/useVestingSchedule";
+export type {
+  UseVestingScheduleOptions,
+  UseVestingScheduleReturn,
+} from "./hooks/useVestingSchedule";
+export { useVestingClaim } from "./hooks/useVestingClaim";
+export type { UseVestingClaimOptions, UseVestingClaimReturn } from "./hooks/useVestingClaim";
+export {
+  computeVestedAmount,
+  describeVesting,
+  parseVestingSchedule,
+} from "./utils/vesting";
+export type { RawVestingSchedule, VestingSchedule } from "./utils/vesting";
+
 export { useAssetStats } from "./hooks/useAssetStats";
 export type {
   AssetStats,
@@ -840,6 +858,9 @@ export type {
 // UI Components (#995, #996, #997)
 export { FormattedBalance } from "./components/FormattedBalance";
 export type { FormattedBalanceProps } from "./components/FormattedBalance";
+
+export { ConnectModal } from "./components/ConnectModal";
+export type { ConnectModalProps, ConnectModalMobileHandoff } from "./components/ConnectModal";
 
 export { TransactionStatusBadge } from "./components/TransactionStatusBadge";
 export type { TransactionStatusBadgeProps } from "./components/TransactionStatusBadge";
@@ -988,6 +1009,12 @@ export type {
 } from "./utils/transactionPreview";
 export { TransactionPreview } from "./components/TransactionPreview";
 export type { TransactionPreviewProps } from "./components/TransactionPreview";
+
+export { PriceChart, selectCandlesInRange } from "./components/PriceChart";
+export type { PriceChartProps, PriceChartRange } from "./components/PriceChart";
+
+export { VestingTimeline } from "./components/VestingTimeline";
+export type { VestingTimelineProps } from "./components/VestingTimeline";
 export { useFederationLookup } from "./hooks/useFederationLookup";
 export type { UseFederationLookupReturn } from "./hooks/useFederationLookup";
 export { resolveFederationAddress, reverseFederationLookup, isFederationAddress } from "./utils/federation";
