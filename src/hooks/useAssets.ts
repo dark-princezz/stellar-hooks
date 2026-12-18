@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export interface UseAssetsOptions {
   /** Filter by asset code */
@@ -102,7 +103,7 @@ export function useAssets(options: UseAssetsOptions = {}): UseAssetsReturn {
     dispatch({ type: "FETCH_START" });
 
     try {
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       let callBuilder = server.assets();
 
       if (assetCode) callBuilder = callBuilder.forCode(assetCode);

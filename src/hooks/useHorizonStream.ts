@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
 import { useHookActivityDebug } from "../devtools/useHookActivityDebug";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export type HorizonStreamResource = "accounts" | "operations" | "effects";
 
@@ -110,7 +111,7 @@ export function useHorizonStream<
     let closeStream: (() => void) | undefined;
 
     try {
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       let builder: any;
 
       if (resource === "accounts") {

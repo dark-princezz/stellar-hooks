@@ -6,6 +6,7 @@ import { useFreighter } from "./useFreighter";
 import { useTransactionCore } from "./useTransactionCore";
 import { unsafeAsXdrString } from "../types";
 import type { TransactionStatus, StellarTransactionError } from "../types";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export interface LiquidityPoolReserve {
   asset: string;
@@ -128,7 +129,7 @@ export function useLiquidityPool(
       throw new Error(`Failed to fetch liquidity pool: ${response.status}`);
     }
     return response.json() as Promise<LiquidityPoolRecord>;
-  }, [poolId, config.horizonUrl]);
+  }, [poolId, config.horizonUrl, config.horizonHeaders]);
 
   const state = useStellarQuery<LiquidityPoolRecord | null>(fetcher, {
     enabled: enabled && Boolean(poolId),
@@ -146,7 +147,7 @@ export function useLiquidityPool(
         throw new Error("poolId is required to deposit.");
       }
 
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const sourceAccount = await server.loadAccount(params.source ?? publicKey);
 
       const builder = new TransactionBuilder(sourceAccount, {
@@ -188,7 +189,7 @@ export function useLiquidityPool(
         throw new Error("poolId is required to withdraw.");
       }
 
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const sourceAccount = await server.loadAccount(params.source ?? publicKey);
 
       const builder = new TransactionBuilder(sourceAccount, {

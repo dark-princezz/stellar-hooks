@@ -15,6 +15,7 @@ import {
 import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { getCache, setCache } from "../utils";
+import { createRpcServer } from "../utils/serverFactory";
 
 export interface TokenMetadata {
   name: string;
@@ -113,7 +114,7 @@ export function useTokenMetadata({
       setIsLoading(true);
       setError(null);
       try {
-        const server = new rpc.Server(config.sorobanRpcUrl);
+        const server = createRpcServer(config);
         const [name, symbol, decimals] = await Promise.all([
           readMethod(server, config.networkPassphrase, contractId, "name"),
           readMethod(server, config.networkPassphrase, contractId, "symbol"),
@@ -133,7 +134,7 @@ export function useTokenMetadata({
         if (gen === generation.current) setIsLoading(false);
       }
     },
-    [contractId, config.network, config.sorobanRpcUrl, config.networkPassphrase, cacheTTL],
+    [contractId, config.network, config.sorobanRpcUrl, config.rpcHeaders, config.networkPassphrase, cacheTTL],
   );
 
   useEffect(() => {

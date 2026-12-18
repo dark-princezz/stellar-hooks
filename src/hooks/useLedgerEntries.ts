@@ -11,6 +11,7 @@ import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { getCache, setCache } from "../utils";
 import { useStellarQuery } from "./useStellarQuery";
+import { createRpcServer } from "../utils/serverFactory";
 
 // ─── Options & Types ──────────────────────────────────────────────────────────
 
@@ -87,13 +88,13 @@ export function useLedgerEntries(
       if (cached) return cached;
     }
 
-    const server = new rpc.Server(config.sorobanRpcUrl);
+    const server = createRpcServer(config);
     const result = await server.getLedgerEntries(...keysToFetch);
 
     const entries = result.entries ?? [];
     setCache(cacheKey, entries, cacheTTL);
     return entries;
-  }, [keysToFetch, config.sorobanRpcUrl, config.network, cacheTTL]);
+  }, [keysToFetch, config.sorobanRpcUrl, config.rpcHeaders, config.network, cacheTTL]);
 
   const state = useStellarQuery<rpc.Api.LedgerEntryResult[] | null>(fetch, {
     enabled: enabled && Boolean(keysToFetch && keysToFetch.length > 0),

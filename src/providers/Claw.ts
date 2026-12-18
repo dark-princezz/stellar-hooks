@@ -128,7 +128,7 @@ export function useAccountSubscription(
   const fetchAccount = useCallback(async (_signal?: AbortSignal): Promise<StellarAccountData | null> => {
     if (!publicKey) return null;
     validatePublicKey(publicKey);
-    const server = getHorizonServer(config.horizonUrl);
+    const server = getHorizonServer(config.horizonUrl, config.horizonHeaders);
     const rawAccount = await server.loadAccount(publicKey);
     return parseAccountResponse(rawAccount);
   }, [publicKey, config.horizonUrl]);

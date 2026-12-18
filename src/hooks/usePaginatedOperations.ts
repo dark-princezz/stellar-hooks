@@ -270,7 +270,7 @@ export function usePaginatedOperations(
       setError(null);
 
       try {
-        const server = getHorizonServer(config.horizonUrl);
+        const server = getHorizonServer(config.horizonUrl, config.horizonHeaders);
         let builder = server
           .operations()
           .limit(limit)

@@ -9,7 +9,7 @@
  * there, not from this internal path.
  */
 
-import type { Horizon, xdr, Contract } from "@stellar/stellar-sdk";
+import type { Horizon, xdr } from "@stellar/stellar-sdk";
 import type * as rpc from "@stellar/stellar-sdk/rpc";
 import type { CacheAdapter } from "../utils/cacheAdapter";
 import type { TransactionMiddleware } from "../middleware";
@@ -48,10 +48,32 @@ export interface PresetNetworkConfig {
   network: Exclude<StellarNetwork, "custom">;
   /** Horizon REST API endpoint URL for this network. */
   horizonUrl: string;
+  /**
+   * Ordered Horizon fallback URLs tried (primary first) when the primary
+   * Horizon endpoint fails or times out. Presets ship an empty list; supply
+   * your own via provider props for self-hosted mirrors.
+   */
+  horizonFallbackUrls?: readonly string[] | undefined;
   /** Soroban RPC endpoint URL for contract simulation and submission. */
   sorobanRpcUrl: string;
+  /**
+   * Ordered Soroban RPC fallback URLs tried (primary first) when the primary
+   * RPC endpoint fails or times out. Presets ship an empty list.
+   */
+  sorobanRpcFallbackUrls?: readonly string[] | undefined;
   /** Stellar network passphrase used when signing transactions. */
   networkPassphrase: string;
+  /**
+   * Optional custom headers forwarded on every Soroban RPC request (for example
+   * an `Authorization` header for an authenticated provider). Never persisted.
+   *
+   * SECURITY: values are visible to anyone using your app. Do not ship private
+   * API keys to browsers; point `sorobanRpcUrl` at a backend proxy instead.
+   * See docs/guides/rpc-custom-headers.md.
+   */
+  rpcHeaders?: RpcHeaders | undefined;
+  /** Optional custom headers forwarded on every Horizon request. Never persisted. */
+  horizonHeaders?: RpcHeaders | undefined;
 }
 
 /**
@@ -140,15 +162,36 @@ export interface CustomNetworkConfig {
    */
   horizonUrl: string;
   /**
+   * Ordered Horizon fallback URLs tried (primary first) when the primary
+   * Horizon endpoint fails or times out.
+   */
+  horizonFallbackUrls?: readonly string[] | undefined;
+  /**
    * Soroban RPC endpoint URL for contract simulation and submission.
    * @example "https://my-rpc.example.com"
    */
   sorobanRpcUrl: string;
   /**
+   * Ordered Soroban RPC fallback URLs tried (primary first) when the primary
+   * RPC endpoint fails or times out.
+   */
+  sorobanRpcFallbackUrls?: readonly string[] | undefined;
+  /**
    * Stellar network passphrase used when signing transactions.
    * @example "My Network ; 2024"
    */
   networkPassphrase: string;
+  /**
+   * Optional custom headers forwarded on every Soroban RPC request (for example
+   * an `Authorization` header for an authenticated provider). Never persisted.
+   *
+   * SECURITY: values are visible to anyone using your app. Do not ship private
+   * API keys to browsers; point `sorobanRpcUrl` at a backend proxy instead.
+   * See docs/guides/rpc-custom-headers.md.
+   */
+  rpcHeaders?: RpcHeaders | undefined;
+  /** Optional custom headers forwarded on every Horizon request. Never persisted. */
+  horizonHeaders?: RpcHeaders | undefined;
 }
 
 /**
@@ -210,19 +253,25 @@ export const NETWORK_CONFIGS: Record<Exclude<StellarNetwork, "custom">, NetworkC
   mainnet: {
     network: "mainnet",
     horizonUrl: "https://horizon.stellar.org",
+    horizonFallbackUrls: [],
     sorobanRpcUrl: "https://mainnet.sorobanrpc.com",
+    sorobanRpcFallbackUrls: [],
     networkPassphrase: "Public Global Stellar Network ; September 2015",
   },
   testnet: {
     network: "testnet",
     horizonUrl: "https://horizon-testnet.stellar.org",
+    horizonFallbackUrls: [],
     sorobanRpcUrl: "https://soroban-testnet.stellar.org",
+    sorobanRpcFallbackUrls: [],
     networkPassphrase: "Test SDF Network ; September 2015",
   },
   futurenet: {
     network: "futurenet",
     horizonUrl: "https://horizon-futurenet.stellar.org",
+    horizonFallbackUrls: [],
     sorobanRpcUrl: "https://rpc-futurenet.stellar.org",
+    sorobanRpcFallbackUrls: [],
     networkPassphrase: "Test SDF Future Network ; October 2022",
   },
 };
@@ -800,12 +849,16 @@ export interface StellarProviderProps {
    * network passphrase for your deployment.
    */
   customConfig?: CustomNetworkConfig;
+  /** Ordered Horizon fallback URLs tried when the primary Horizon endpoint fails or times out. */
+  horizonFallbackUrls?: readonly string[] | undefined;
+  /** Ordered Soroban RPC fallback URLs tried when the primary RPC endpoint fails or times out. */
+  sorobanRpcFallbackUrls?: readonly string[] | undefined;
   /** Optional custom cache adapter (e.g. React Query, SWR, or custom store). */
   cacheAdapter?: CacheAdapter | undefined;
   /** Optional list of outgoing transaction middleware functions */
-  middleware?: TransactionMiddleware[];
+  middleware?: TransactionMiddleware[] | undefined;
   /** Optional list of custom third-party wallet adapters or plugins */
-  walletAdapters?: CustomWalletAdapterInput[];
+  walletAdapters?: CustomWalletAdapterInput[] | undefined;
   /**
    * Optional pluggable storage adapter for persisted state (network selection, custom config).
    * Defaults to `localStorage`. Supply `createAsyncStorageAdapter(AsyncStorage)` for React Native,
@@ -847,14 +900,24 @@ export interface StellarHooksProviderProps {
   sorobanRpcUrl?: string | undefined;
   /** Optional custom network passphrase to override the network default or define custom. */
   networkPassphrase?: string | undefined;
+  /**
+   * Ordered Horizon fallback URLs tried (primary first) when the active Horizon
+   * endpoint fails or times out. Applies to both preset and custom networks.
+   */
+  horizonFallbackUrls?: readonly string[] | undefined;
+  /**
+   * Ordered Soroban RPC fallback URLs tried (primary first) when the active RPC
+   * endpoint fails or times out. Applies to both preset and custom networks.
+   */
+  sorobanRpcFallbackUrls?: readonly string[] | undefined;
   /** Backward compatible custom config object. */
   customConfig?: CustomNetworkConfig | undefined;
   /** Optional custom cache adapter (e.g. React Query, SWR, or custom store). */
   cacheAdapter?: CacheAdapter | undefined;
   /** Optional list of outgoing transaction middleware functions */
-  middleware?: TransactionMiddleware[];
+  middleware?: TransactionMiddleware[] | undefined;
   /** Optional list of custom third-party wallet adapters or plugins */
-  walletAdapters?: CustomWalletAdapterInput[];
+  walletAdapters?: CustomWalletAdapterInput[] | undefined;
   /**
    * Optional pluggable storage adapter for persisted state.
    * Defaults to `localStorage`. Supply `createAsyncStorageAdapter(AsyncStorage)` for React Native,
@@ -892,9 +955,9 @@ export interface StellarContextValue {
   /** Optional custom cache adapter for cross-hook caching & deduplication. */
   cacheAdapter?: CacheAdapter | undefined;
   /** Registered transaction middleware for outgoing transactions */
-  middleware?: TransactionMiddleware[];
+  middleware?: TransactionMiddleware[] | undefined;
   /** Custom third-party wallet adapters configured on the provider */
-  walletAdapters?: CustomWalletAdapterInput[];
+  walletAdapters?: CustomWalletAdapterInput[] | undefined;
 }
 
 

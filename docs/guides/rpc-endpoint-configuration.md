@@ -308,3 +308,6 @@ function ConfigMonitor() {
 - [Provider Setup](/api/provider) — `StellarProvider` and `StellarHooksProvider` props
 - [useNetwork](/hooks/use-network) — Runtime network switching
 - [useNetworkConfig](/hooks/use-network-config) — Read full network configuration
+## Authenticated Providers (Custom Headers)
+
+Need an API key or `Authorization` header for a private RPC/Horizon provider? Use the `rpcHeaders` / `horizonHeaders` props. Read [Custom Headers & API Keys for Private RPC Providers](./rpc-custom-headers.md) first: private keys belong in a backend proxy, not in a browser bundle.

@@ -37,7 +37,7 @@ export function useTransactionNotifications(options: UseTransactionNotifications
       seen.current.add(hash);
       const notification = new Notification(title, {
         body: body ? body(tx) : `Transaction ${hash.slice(0, 10)}... confirmed`,
-        icon,
+        ...(icon !== undefined && { icon }),
         tag: tag ?? hash,
       });
       void notification;

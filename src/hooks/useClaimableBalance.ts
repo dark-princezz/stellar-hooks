@@ -18,6 +18,7 @@ import { useTransactionCore } from "./useTransactionCore";
 import { useFreighter } from "./useFreighter";
 import { unsafeAsXdrString, type TransactionStatus, type StellarTransactionError } from "../types";
 import { validatePublicKey } from "../utils";
+import { createHorizonServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -301,7 +302,7 @@ export function useClaimableBalances(
 
     try {
       validatePublicKey(publicKey);
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const response = await server
         .claimableBalances()
         .claimant(publicKey)
@@ -343,7 +344,7 @@ export function useClaimableBalances(
           : new Error(String(err)),
       });
     }
-  }, [publicKey, config.horizonUrl]);
+  }, [publicKey, config.horizonUrl, config.horizonHeaders]);
 
   return { ...state, refetch, claim };
 }
@@ -387,7 +388,7 @@ export function useClaimBalance(
       }
 
       // 1. Load source account for sequence number
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const sourceAccount = await server.loadAccount(publicKey);
 
       // 2. Build the transaction
@@ -523,7 +524,7 @@ export function useCreateClaimableBalance(
       }
 
       // 1. Load source account for sequence number
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const sourceAccount = await server.loadAccount(publicKey);
 
       // 2. Resolve the asset

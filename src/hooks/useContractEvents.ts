@@ -9,6 +9,7 @@ import { useCallback, useEffect, useReducer, useRef } from "react";
 import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { validateContractId } from "../utils";
+import { createRpcServer } from "../utils/serverFactory";
 
 export interface UseContractEventsOptions {
   /** Soroban contract address (C...) */
@@ -86,7 +87,7 @@ export function useContractEvents(options: UseContractEventsOptions) {
     try {
       validateContractId(options.contractId);
       dispatch({ type: "LOADING" });
-      const server = new rpc.Server(config.sorobanRpcUrl);
+      const server = createRpcServer(config);
 
       const filter: rpc.Api.EventFilter = {
         type: options.type || "contract",
@@ -113,7 +114,7 @@ export function useContractEvents(options: UseContractEventsOptions) {
         dispatch({ type: "ERROR", payload: err instanceof Error ? err : new Error(String(err)) });
       }
     }
-  }, [config.sorobanRpcUrl, options.contractId, options.type, options.topics, options.startLedger, options.limit]);
+  }, [config.sorobanRpcUrl, config.rpcHeaders, options.contractId, options.type, options.topics, options.startLedger, options.limit]);
 
   useEffect(() => {
     if (mode === "stream") {

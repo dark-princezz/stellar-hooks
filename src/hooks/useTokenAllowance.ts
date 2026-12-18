@@ -17,6 +17,7 @@ import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { useSorobanRead } from "./useSorobanRead";
 import { DEFAULT_TOKEN_DECIMALS, formatTokenAmount } from "../utils/tokenAmount";
+import { createRpcServer } from "../utils/serverFactory";
 
 export interface UseTokenAllowanceOptions {
   /** SEP-41 token contract address (C...). */
@@ -143,7 +144,7 @@ export function useTokenAllowance({
     let cancelled = false;
     (async () => {
       try {
-        const server = new rpc.Server(config.sorobanRpcUrl);
+        const server = createRpcServer(config);
         const response = await server.getLedgerEntries(
           buildAllowanceKey(contractId as string, owner as string, spender as string),
         );
@@ -163,7 +164,7 @@ export function useTokenAllowance({
     return () => {
       cancelled = true;
     };
-  }, [ready, includeExpiration, amount, contractId, owner, spender, config.sorobanRpcUrl]);
+  }, [ready, includeExpiration, amount, contractId, owner, spender, config.sorobanRpcUrl, config.rpcHeaders]);
 
   return {
     allowance: amount,

@@ -29,6 +29,7 @@ import type {
 } from "../types";
 import { unsafeAsXdrString, asTxHash, unsafeAsTxHash } from "../types";
 import { sleep, backoff, validateContractId, warnDeprecated } from "../utils";
+import { createRpcServer } from "../utils/serverFactory";
 
 // ─── State ─────────────────────────────────────────────────────────────────────
 
@@ -252,7 +253,7 @@ export function useSorobanContract<TResult = unknown>(
     }
 
     let cancelled = false;
-    const server = sorobanRpcServer ?? new rpc.Server(config.sorobanRpcUrl);
+    const server = sorobanRpcServer ?? createRpcServer(config);
 
     server
       .getContractWasmByContractId(contractId)
@@ -277,7 +278,7 @@ export function useSorobanContract<TResult = unknown>(
     return () => {
       cancelled = true;
     };
-  }, [contractId, sorobanRpcServer, config.sorobanRpcUrl]);
+  }, [contractId, sorobanRpcServer, config.sorobanRpcUrl, config.rpcHeaders]);
 
   const estimateFromSimulation = useCallback(
     (
@@ -354,7 +355,7 @@ export function useSorobanContract<TResult = unknown>(
         });
 
         // rpc is the correct namespace in @stellar/stellar-sdk@13 (previously SorobanRpc)
-        const server = sorobanRpcServer ?? new rpc.Server(config.sorobanRpcUrl);
+        const server = sorobanRpcServer ?? createRpcServer(config);
         const contract = new Contract(contractId);
 
         // Convert plain JS values to ScVals if needed
@@ -526,7 +527,7 @@ export function useSorobanContract<TResult = unknown>(
 
       try {
         validateContractId(contractId);
-        const server = sorobanRpcServer ?? new rpc.Server(config.sorobanRpcUrl);
+        const server = sorobanRpcServer ?? createRpcServer(config);
         const contract = new Contract(contractId);
 
         // Convert plain JS values to ScVals if needed

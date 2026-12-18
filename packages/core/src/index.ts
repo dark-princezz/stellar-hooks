@@ -17,6 +17,7 @@
 export {
   NETWORK_CONFIGS,
   resolveNetworkConfig,
+  resolveEndpointList,
 } from "./network";
 
 export type {
@@ -24,6 +25,8 @@ export type {
   NetworkConfig,
   CustomNetworkConfig,
   PresetNetworkConfig,
+  EndpointKind,
+  EndpointConfigSource,
 } from "./network";
 
 // ─── RPC & account helpers ────────────────────────────────────────────────────

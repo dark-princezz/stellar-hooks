@@ -19,6 +19,7 @@ import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { useIpfsGateway } from "./useIpfsGateway";
 import type { UseIpfsGatewayOptions } from "./useIpfsGateway";
+import { createRpcServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -199,7 +200,7 @@ export function useNftMetadata(options: UseNftMetadataOptions): UseNftMetadataRe
 
       try {
         // ── 1. Read token_uri from contract ──────────────────────────────────
-        const server = new rpc.Server(config.sorobanRpcUrl);
+        const server = createRpcServer(config);
         const contract = new Contract(contractId);
         const targetAccount = accountAddress ?? DUMMY_ACCOUNT;
 
@@ -300,7 +301,7 @@ export function useNftMetadata(options: UseNftMetadataOptions): UseNftMetadataRe
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [contractId, tokenId, accountAddress, config.sorobanRpcUrl, config.networkPassphrase, fetchFromIpfs, resolveUrl],
+    [contractId, tokenId, accountAddress, config.sorobanRpcUrl, config.rpcHeaders, config.networkPassphrase, fetchFromIpfs, resolveUrl],
   );
 
   useEffect(() => {

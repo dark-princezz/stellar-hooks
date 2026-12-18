@@ -5,6 +5,7 @@ import { useFreighter } from "./useFreighter";
 import { useTransactionCore } from "./useTransactionCore";
 import { unsafeAsXdrString, type TransactionStatus, type StellarTransactionError } from "../types";
 import { validatePublicKey } from "../utils";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export interface UseStellarTransactionOptions {
   /** Target base fee in stroops. Default: 100 */
@@ -70,7 +71,7 @@ export function useStellarTransaction(options: UseStellarTransactionOptions = {}
   const submit = useCallback(async (operations: xdr.Operation[]) => {
     if (!publicKey) throw new Error("Freighter is not connected. Call connect() first.");
 
-    const server = new Horizon.Server(config.horizonUrl);
+    const server = createHorizonServer(config);
     const sourceAccount = await server.loadAccount(publicKey);
 
     const builder = new TransactionBuilder(sourceAccount, {
