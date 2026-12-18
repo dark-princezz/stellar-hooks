@@ -33,11 +33,13 @@ export function useHookActivityDebug({
   status,
   error,
 }: HookActivityDebugOptions): void {
-  const debugContext = useOptionalStellarHookDebugContext();
+  // Depend on these stable callbacks, not the whole context: its value changes with
+  // every update, so depending on it would make each update trigger another.
+  const { register, update, unregister } = useOptionalStellarHookDebugContext() ?? {};
   const idRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!isDevEnvironment() || !debugContext) {
+    if (!isDevEnvironment() || !register || !update) {
       return;
     }
 
@@ -48,22 +50,22 @@ export function useHookActivityDebug({
     };
 
     if (!idRef.current) {
-      idRef.current = debugContext.register(entry);
+      idRef.current = register(entry);
       return;
     }
 
-    debugContext.update(idRef.current, entry);
-  }, [debugContext, error, name, status]);
+    update(idRef.current, entry);
+  }, [register, update, error, name, status]);
 
   useEffect(
     () => () => {
-      if (!debugContext || !idRef.current) {
+      if (!unregister || !idRef.current) {
         return;
       }
 
-      debugContext.unregister(idRef.current);
+      unregister(idRef.current);
       idRef.current = null;
     },
-    [debugContext],
+    [unregister],
   );
 }

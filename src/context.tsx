@@ -22,7 +22,8 @@ import {
   resolveStorageItem,
 } from "./utils/storageAdapter";
 import type { StorageAdapter } from "./utils/storageAdapter";
-import { headersFingerprint, type RpcHeaders } from "./utils/rpcHeaders";
+import type { EndpointHealth } from "./utils/endpointSelection";
+import { useEndpointSelector } from "./utils/useEndpointSelector";
 
 const NETWORK_STORAGE_KEY = "stellar-hooks:network";
 const CUSTOM_CONFIG_STORAGE_KEY = "stellar-hooks:custom-config";
@@ -52,6 +53,25 @@ const StellarHookDebugContext = createContext<StellarHookDebugContextValue | nul
   null,
 );
 let hookActivityCounter = 0;
+
+export interface EndpointStatus {
+  /** The endpoint in use. */
+  url: string;
+  /** Latest check of every candidate, best first. Empty until the first check completes. */
+  endpoints: EndpointHealth[];
+}
+
+export interface EndpointHealthContextValue {
+  horizon: EndpointStatus;
+  sorobanRpc: EndpointStatus;
+  /** Check all candidates now, for example after a request failed. */
+  recheck: () => Promise<void>;
+}
+
+/** Kept apart from StellarContext, so routine checks do not re-render every hook. */
+export const EndpointHealthContext = createContext<EndpointHealthContextValue | null>(null);
+
+const NO_URLS: readonly string[] = [];
 
 /**
  * Keep a referentially stable header config across renders. Static maps are
@@ -92,8 +112,9 @@ export function StellarHooksProvider({
   middleware,
   walletAdapters,
   storageAdapter: storageAdapterProp,
-  rpcHeaders: rpcHeadersProp,
-  horizonHeaders: horizonHeadersProp,
+  horizonUrls = NO_URLS,
+  sorobanRpcUrls = NO_URLS,
+  endpointSelection,
   children,
 }: StellarHooksProviderProps) {
   const rpcHeaders = useStableHeaders(rpcHeadersProp ?? initialCustomConfig?.rpcHeaders);
@@ -183,7 +204,7 @@ export function StellarHooksProvider({
     }
   }, [storage]);
 
-  const config = useMemo<NetworkConfig>(() => {
+  const baseConfig = useMemo<NetworkConfig>(() => {
     const presetConfig = network !== "custom" ? NETWORK_CONFIGS[network as keyof typeof NETWORK_CONFIGS] : undefined;
     // Only attach header keys when configured, so default configs stay unchanged.
     const headerConfig = {
@@ -215,6 +236,47 @@ export function StellarHooksProvider({
       ...headerConfig,
     };
   }, [network, customHorizonUrl, customSorobanRpcUrl, customPassphrase, rpcHeaders, horizonHeaders]);
+
+  // The candidate lists belong to the network the provider was configured with.
+  const usesConfiguredNetwork = network === defaultNetwork;
+  const horizon = useEndpointSelector(
+    "horizon",
+    baseConfig.horizonUrl,
+    usesConfiguredNetwork ? horizonUrls : NO_URLS,
+    baseConfig.networkPassphrase,
+    endpointSelection,
+  );
+  const sorobanRpc = useEndpointSelector(
+    "sorobanRpc",
+    baseConfig.sorobanRpcUrl,
+    usesConfiguredNetwork ? sorobanRpcUrls : NO_URLS,
+    baseConfig.networkPassphrase,
+    endpointSelection,
+  );
+  const config = useMemo<NetworkConfig>(
+    () => ({ ...baseConfig, horizonUrl: horizon.url, sorobanRpcUrl: sorobanRpc.url }),
+    [baseConfig, horizon.url, sorobanRpc.url],
+  );
+
+  const recheckHorizon = horizon.recheck;
+  const recheckSorobanRpc = sorobanRpc.recheck;
+  const endpointHealth = useMemo<EndpointHealthContextValue>(
+    () => ({
+      horizon: { url: horizon.url, endpoints: horizon.endpoints },
+      sorobanRpc: { url: sorobanRpc.url, endpoints: sorobanRpc.endpoints },
+      recheck: async () => {
+        await Promise.all([recheckHorizon(), recheckSorobanRpc()]);
+      },
+    }),
+    [
+      horizon.url,
+      horizon.endpoints,
+      sorobanRpc.url,
+      sorobanRpc.endpoints,
+      recheckHorizon,
+      recheckSorobanRpc,
+    ],
+  );
 
   const value = useMemo<StellarContextInternalValue>(
     () => ({
@@ -294,9 +356,11 @@ export function StellarHooksProvider({
 
   return (
     <StellarContext.Provider value={value}>
-      <StellarHookDebugContext.Provider value={debugValue}>
-        {children}
-      </StellarHookDebugContext.Provider>
+      <EndpointHealthContext.Provider value={endpointHealth}>
+        <StellarHookDebugContext.Provider value={debugValue}>
+          {children}
+        </StellarHookDebugContext.Provider>
+      </EndpointHealthContext.Provider>
     </StellarContext.Provider>
   );
 }
@@ -310,8 +374,9 @@ export function StellarProvider({
   middleware,
   walletAdapters,
   storageAdapter,
-  rpcHeaders,
-  horizonHeaders,
+  horizonUrls,
+  sorobanRpcUrls,
+  endpointSelection,
   children,
 }: StellarProviderProps) {
   return (
@@ -324,8 +389,9 @@ export function StellarProvider({
       middleware={middleware}
       walletAdapters={walletAdapters}
       storageAdapter={storageAdapter}
-      rpcHeaders={rpcHeaders}
-      horizonHeaders={horizonHeaders}
+      horizonUrls={horizonUrls}
+      sorobanRpcUrls={sorobanRpcUrls}
+      endpointSelection={endpointSelection}
     >
       {children}
     </StellarHooksProvider>

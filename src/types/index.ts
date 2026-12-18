@@ -15,7 +15,7 @@ import type { CacheAdapter } from "../utils/cacheAdapter";
 import type { TransactionMiddleware } from "../middleware";
 import type { CustomWalletAdapterInput } from "../wallets/types";
 import type { StorageAdapter } from "../utils/storageAdapter";
-import type { RpcHeaders } from "../utils/rpcHeaders";
+import type { EndpointSelectionOptions } from "../utils/endpointSelection";
 
 // ─── Network ──────────────────────────────────────────────────────────────────
 
@@ -876,16 +876,14 @@ export interface StellarProviderProps {
    */
   storageAdapter?: StorageAdapter;
   /**
-   * Custom headers sent with every Soroban RPC request (static map or a
-   * synchronous factory). Use for authenticated providers or your own proxy's
-   * session token. Memoize factories; inline objects are compared by content.
-   *
-   * SECURITY: never put a private provider API key here in a browser app.
-   * See docs/guides/rpc-custom-headers.md for the backend proxy pattern.
+   * More Horizon endpoints for this network. The provider measures them together with
+   * the main URL and uses the fastest healthy one.
    */
-  rpcHeaders?: RpcHeaders | undefined;
-  /** Custom headers sent with every Horizon request. Same rules as `rpcHeaders`. */
-  horizonHeaders?: RpcHeaders | undefined;
+  horizonUrls?: readonly string[] | undefined;
+  /** More Soroban RPC endpoints for this network, selected the same way. */
+  sorobanRpcUrls?: readonly string[] | undefined;
+  /** Timing and thresholds for endpoint selection. */
+  endpointSelection?: EndpointSelectionOptions | undefined;
   children: React.ReactNode;
 }
 
@@ -927,16 +925,14 @@ export interface StellarHooksProviderProps {
    */
   storageAdapter?: StorageAdapter;
   /**
-   * Custom headers sent with every Soroban RPC request (static map or a
-   * synchronous factory). Use for authenticated providers or your own proxy's
-   * session token. Memoize factories; inline objects are compared by content.
-   *
-   * SECURITY: never put a private provider API key here in a browser app.
-   * See docs/guides/rpc-custom-headers.md for the backend proxy pattern.
+   * More Horizon endpoints for this network. The provider measures them together with
+   * the main URL and uses the fastest healthy one.
    */
-  rpcHeaders?: RpcHeaders | undefined;
-  /** Custom headers sent with every Horizon request. Same rules as `rpcHeaders`. */
-  horizonHeaders?: RpcHeaders | undefined;
+  horizonUrls?: readonly string[] | undefined;
+  /** More Soroban RPC endpoints for this network, selected the same way. */
+  sorobanRpcUrls?: readonly string[] | undefined;
+  /** Timing and thresholds for endpoint selection. */
+  endpointSelection?: EndpointSelectionOptions | undefined;
   children: React.ReactNode;
 }
 
