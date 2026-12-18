@@ -34,6 +34,8 @@ Here is how common EVM hooks map directly to their Stellar and Soroban equivalen
 | `useConnect()` | `useWalletKit()` / `useFreighter()` | Handles multi-wallet detection (Freighter, xBull, Albedo, Lobstr) and connection handshakes. |
 | `useSwitchChain()` | `useStellarNetwork()` / `switchNetwork()` | Dynamically switches between Testnet, Mainnet, Futurenet, or Custom networks at runtime without page reloads. |
 
+For a hook-by-hook breakdown, including the gaps and what is planned, see the [wagmi parity matrix](./wagmi-parity-matrix.md).
+
 ---
 
 ## Standardized Return Conventions

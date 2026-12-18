@@ -1,0 +1,58 @@
+{
+  "name": "@stellar-hooks/codegen",
+  "version": "0.1.0",
+  "description": "Generate typed stellar-hooks hooks from Soroban contract specs, with a config file, watch mode, and output plugins",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "stellar-hooks-codegen": "./bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts src/cli.ts --format cjs --dts --clean",
+    "dev": "tsup src/index.ts src/cli.ts --format cjs --dts --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "codegen",
+    "code-generator",
+    "stellar-hooks",
+    "react",
+    "hooks"
+  ],
+  "author": "stellar-hooks contributors",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dark-princezz/stellar-hooks.git",
+    "directory": "packages/codegen"
+  },
+  "peerDependencies": {
+    "@stellar/stellar-sdk": ">=13.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@stellar/stellar-sdk": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@stellar/stellar-sdk": "13.3.0",
+    "@types/node": "^25.9.1",
+    "tsup": "^8.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  },
+  "sideEffects": false
+}
