@@ -12,6 +12,10 @@
 
 `stellar-hooks` wires the [Stellar JS SDK v13](https://github.com/stellar/js-stellar-sdk) and the Freighter wallet API into a set of ergonomic React hooks so you can build Stellar dApps without copy-pasting the same boilerplate across repos.
 
+<p align="center">
+  <img src="docs/assets/demo.svg" alt="Animated storyboard: connect a wallet, send a payment, see it confirmed" width="720">
+</p>
+
 ## Try it in 30 seconds
 
 ```bash
