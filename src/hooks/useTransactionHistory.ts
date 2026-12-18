@@ -68,7 +68,7 @@ export function useTransactionHistory(
   options?: UseTransactionHistoryOptions
 ): UseTransactionHistoryReturn {
   const { config } = useStellarContext();
-  const server = getHorizonServer(config.horizonUrl);
+  const server = getHorizonServer(config.horizonUrl, config.horizonHeaders);
   const limit = options?.limit ?? DEFAULT_LIMIT;
   const order = options?.order ?? DEFAULT_ORDER;
   const includeFailed = options?.includeFailed ?? false;

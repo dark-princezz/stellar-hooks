@@ -21,6 +21,7 @@ import type {
   StellarContractId,
 } from "../types";
 import { validateContractId } from "../utils";
+import { createRpcServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -199,7 +200,7 @@ export function useSorobanSimulate(
       dispatch({ type: "START" });
 
       try {
-        const server = sorobanRpcServer ?? new rpc.Server(config.sorobanRpcUrl);
+        const server = sorobanRpcServer ?? createRpcServer(config);
         const contract = new Contract(contractId);
 
         const scArgs = args.map((a) =>

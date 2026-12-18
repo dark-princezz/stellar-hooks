@@ -12,6 +12,7 @@ import { useHookActivityDebug } from "../devtools/useHookActivityDebug";
 import { useStellarContext } from "../context";
 import { StellarHookError } from "../utils/errors";
 import { getCache, setCache } from "../utils";
+import { dedupeRequest } from "../utils/inflight";
 import type { CacheAdapter } from "../utils/cacheAdapter";
 import { logger } from "../utils/logger";
 
@@ -247,7 +248,14 @@ export function useStellarQuery<T>(
     dispatch({ type: "FETCH_START", hasData: stateRef.current.data !== null });
 
     try {
-      const result = await fetcherRef.current(signal);
+      // With a cache key, concurrent instances asking for the same key share
+      // one in-flight request instead of each hitting the network.
+      const result =
+        key && deduplicate
+          ? await dedupeRequest(key, (sharedSignal) => fetcherRef.current(sharedSignal), {
+              signal,
+            })
+          : await fetcherRef.current(signal);
       if (epoch !== networkEpochRef.current) return;
 
       // Populate the cache on success when a key is configured.

@@ -29,6 +29,7 @@ import { unsafeAsXdrString } from "../types";
 import { validatePublicKey } from "../utils";
 import type { WalletId } from "../wallets/types";
 import type { TransactionMiddleware } from "../middleware";
+import { createHorizonServer } from "../utils/serverFactory";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -169,7 +170,7 @@ export function useBatchTrustline(
       }
 
       // 1. Load source account from Horizon for sequence number
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const sourceAccount = await server.loadAccount(signerPublicKey);
 
       // 2. Base fee: default 100 stroops per operation

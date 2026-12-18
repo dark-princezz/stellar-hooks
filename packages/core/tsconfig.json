@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2020",
+    "lib": ["ES2020", "ES2022.Error"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "declaration": true,
@@ -10,6 +11,7 @@
     "noUncheckedIndexedAccess": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
+    "types": [],
     "outDir": "dist"
   },
   "include": ["src/**/*"],

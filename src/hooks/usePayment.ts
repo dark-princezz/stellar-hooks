@@ -21,6 +21,7 @@ import { useFreighter } from "./useFreighter";
 import type { TransactionStatus, StellarPublicKey, StellarAssetIssuer, StellarTransactionError, SignTransactionOptions } from "../types";
 import { unsafeAsXdrString } from "../types";
 import { validatePublicKey } from "../utils";
+import { createHorizonServer } from "../utils/serverFactory";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -184,7 +185,7 @@ export function usePayment(options: UsePaymentOptions): UsePaymentReturn {
     }
 
     // 1. Load the source account from Horizon to get the sequence number
-    const server = new Horizon.Server(config.horizonUrl);
+    const server = createHorizonServer(config);
     const sourceAccount = await server.loadAccount(publicKey);
 
     // 2. Resolve the asset

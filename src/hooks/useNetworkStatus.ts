@@ -48,8 +48,8 @@ export function useNetworkStatus(
 ): NetworkStatus {
   const { refetchInterval = 0 } = args;
   const { config, network } = useStellarContext();
-  const horizonServer = getHorizonServer(config.horizonUrl);
-  const rpcServer = getRpcServer(config.sorobanRpcUrl);
+  const horizonServer = getHorizonServer(config.horizonUrl, config.horizonHeaders);
+  const rpcServer = getRpcServer(config.sorobanRpcUrl, config.rpcHeaders);
 
   const [state, setState] = useState<
     Omit<NetworkStatus, "isLoading" | "refetch">

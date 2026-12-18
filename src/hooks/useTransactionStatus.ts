@@ -11,6 +11,7 @@ import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import type { StellarTxHash } from "../types";
 import { asTxHash } from "../types";
+import { createRpcServer, createHorizonServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -171,14 +172,14 @@ export function useTransactionStatus(
 
     try {
       if (mode === "soroban") {
-        const server = new rpc.Server(config.sorobanRpcUrl);
+        const server = createRpcServer(config);
         const response = await server.getTransaction(hash);
         const mapped = toOnChainStatus(response);
         const isComplete = mapped.status === "success" || mapped.status === "failed";
         dispatch({ type: "SET", payload: { ...mapped, isComplete, isLoading: false } });
         if (isComplete) onCompleteRef.current?.(mapped.status as "success" | "failed");
       } else {
-        const server = new Horizon.Server(config.horizonUrl);
+        const server = createHorizonServer(config);
         const tx = await server.transactions().transaction(hash).call();
         const status = tx.successful ? "success" : "failed";
         const ledger = Number(tx.ledger);

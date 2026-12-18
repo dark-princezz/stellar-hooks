@@ -3,7 +3,10 @@ import { UserRejectedError, isUserRejectionMessage } from "../utils/errors";
 
 export interface XBullSDK {
   connect(): Promise<string | { publicKey: string }>;
-  sign(opts: { xdr: string; network?: string } | string, opts?: { networkPassphrase?: string }): Promise<string | { signedXdr: string }>;
+  sign(
+    payload: { xdr: string; network?: string } | string,
+    options?: { networkPassphrase?: string },
+  ): Promise<string | { signedXdr: string }>;
   signMessage?(message: string, opts?: { accountToSign?: string }): Promise<string | { signedMessage: string }>;
   signAuthEntry?(entryPreimageXdr: string): Promise<string | { signedAuthEntry: string }>;
 }
@@ -56,12 +59,16 @@ export function createXBullAdapter(): WalletAdapter {
       const api = getXBullSDK();
       if (!api) throw new Error("xBull extension is not installed");
       try {
-        const result = await api.sign(
-          typeof api.sign.length === "number" && api.sign.length === 2
-            ? xdr
-            : { xdr, ...(opts?.networkPassphrase && { network: opts.networkPassphrase }) },
-          opts
-        );
+        const usesStringSignature =
+          typeof api.sign.length === "number" && api.sign.length === 2;
+        const payload = usesStringSignature
+          ? xdr
+          : { xdr, ...(opts?.networkPassphrase && { network: opts.networkPassphrase }) };
+        const result = usesStringSignature
+          ? await api.sign(payload, {
+              ...(opts?.networkPassphrase && { networkPassphrase: opts.networkPassphrase }),
+            })
+          : await api.sign(payload);
         const signedXdr = typeof result === "string" ? result : result?.signedXdr;
         if (!signedXdr) throw new Error("No signed transaction returned from xBull");
         return signedXdr;

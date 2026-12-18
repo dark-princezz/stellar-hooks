@@ -46,6 +46,35 @@ const { data } = useStellarAccount(publicKey, {
 })
 ```
 
+## In-flight request deduplication
+
+Concurrent hook instances that ask for the same data share a single in-flight
+request instead of each firing its own network call. When a `cacheKey` is set,
+`useStellarQuery` routes the fetch through the shared deduplicator, so two
+components rendering at the same time produce one request and both receive its
+result. Entries are removed as soon as the request settles.
+
+The primitive is exported too, so application code can dedupe its own requests:
+
+```ts
+import { dedupeRequest } from 'stellar-hooks'
+
+const feeStats = await dedupeRequest(
+  `fee-stats:${network}`,
+  async (signal) => {
+    const res = await fetch(`${horizonUrl}/fee_stats`, { signal })
+    return res.json()
+  },
+  { ttl: 2_000 }, // optional: reuse a successful result for a short window
+)
+```
+
+- `ttl` keeps a settled successful result for the given milliseconds so callers
+  arriving just after completion reuse it. Rejections are never kept.
+- `clearInFlight()` / `getInFlightCount()` are available for tests and devtools.
+- Pass a caller-scoped `AbortSignal` to reject only that caller while the shared
+  request keeps running for everyone else.
+
 ## Polling Strategies
 
 ### Polling Intervals

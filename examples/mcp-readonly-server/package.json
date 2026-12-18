@@ -1,0 +1,10 @@
+{
+  "name": "stellar-hooks-mcp-readonly-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Spike: read-only MCP server (stdio) for Stellar account and Soroban contract queries.",
+  "bin": { "stellar-readonly-mcp": "./server.mjs" },
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": { "@stellar/stellar-sdk": "^13.0.0" }
+}

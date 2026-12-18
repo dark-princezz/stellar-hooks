@@ -1,109 +1,129 @@
-import { useState, useCallback } from 'react';
-import { SorobanRpc, Server, xdr } from 'soroban-client';
-import { Contract } from 'stellar-sdk';
+/**
+ * @file useOracleHistory.ts
+ * @description Hook for paging through historical Soroban oracle contract
+ *   events (e.g. published price records) via Soroban RPC `getEvents`.
+ * @package stellar-hooks
+ * @license MIT
+ */
 
-interface OracleHistoryRecord {
+import { useCallback, useEffect, useState } from "react";
+import * as rpc from "@stellar/stellar-sdk/rpc";
+import { useStellarContext } from "../context";
+
+export interface OracleHistoryRecord {
+  /** Ledger sequence in which the event was emitted. */
   ledger: number;
-  price: string;
-  timestamp: number;
+  /** Raw XDR encoding of the event value, or an empty string when absent. */
+  valueXdr: string;
+  /** ISO timestamp of the ledger close, when provided by RPC. */
+  timestamp: string | null;
 }
 
-interface UseOracleHistoryOptions {
+export interface UseOracleHistoryOptions {
+  /** Soroban oracle contract address (C...) whose events to page through. */
   contractId: string;
+  /** Ledger sequence to start paging from. Defaults to the latest ledger. */
   startLedger?: number;
-  endLedger?: number;
+  /** Maximum number of records to fetch per page. Default: 100. */
   pageSize?: number;
+  /** Soroban RPC URL override. Defaults to the provider's RPC endpoint. */
   rpcUrl?: string;
+  /** Whether the hook should fetch automatically on mount. Default: true. */
+  enabled?: boolean;
+}
+
+export interface UseOracleHistoryReturn {
+  /** Records fetched so far, oldest-first across pages. */
+  records: OracleHistoryRecord[];
+  /** `true` while a page fetch is in flight. */
+  loading: boolean;
+  /** Most recent fetch error, or `null`. */
+  error: Error | null;
+  /** Fetch the next page of oracle events. */
+  fetchNextPage: () => Promise<void>;
+  /** Whether more pages are expected to be available. */
+  hasMore: boolean;
+}
+
+interface RawEventLike {
+  ledger?: number | string;
+  ledgerClosedAt?: string;
+  value?: { xdr?: string };
+}
+
+function toRecord(event: RawEventLike): OracleHistoryRecord {
+  return {
+    ledger: Number(event.ledger ?? 0),
+    valueXdr: event.value?.xdr ?? "",
+    timestamp: event.ledgerClosedAt ?? null,
+  };
 }
 
 /**
- * Hook to fetch historical price records from a Soroban oracle contract.
- * It pages through the contract's `price_history` method.
+ * Page through a Soroban oracle contract's emitted events via Soroban RPC.
  *
- * @param options - Oracle contract address and pagination options
+ * Records are mapped from `getEvents` responses; the raw event value XDR is
+ * preserved in `valueXdr` so consumers can decode the published price with the
+ * contract's own ABI.
  *
  * @example
  * ```tsx
- * const { records, loading, error, fetchPage, hasMore } = useOracleHistory({
+ * const { records, loading, fetchNextPage, hasMore } = useOracleHistory({
  *   contractId: "CA7QY...",
  *   pageSize: 50,
  * });
- *
- * return (
- *   <div>
- *     <h3>Oracle Price History</h3>
- *     {records.map(r => (
- *       <div key={r.ledger}>Ledger {r.ledger}: {r.price}</div>
- *     ))}
- *     {hasMore && <button onClick={fetchPage} disabled={loading}>Load More</button>}
- *   </div>
- * );
  * ```
- *
- * @see [Soroban Contracts Guide](/guide/soroban)
  */
 export function useOracleHistory({
   contractId,
   startLedger,
-  endLedger,
   pageSize = 100,
-  rpcUrl = 'https://rpc.stellar.org',
-}: UseOracleHistoryOptions) {
+  rpcUrl,
+  enabled = true,
+}: UseOracleHistoryOptions): UseOracleHistoryReturn {
+  const { config } = useStellarContext();
   const [records, setRecords] = useState<OracleHistoryRecord[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [cursor, setCursor] = useState<number | null>(startLedger ?? null);
-  const server = new Server(rpcUrl);
+  const [hasMore, setHasMore] = useState(true);
 
-  const fetchPage = useCallback(async () => {
-    if (loading) return;
+  const fetchNextPage = useCallback(async () => {
+    if (loading || !hasMore) return;
     setLoading(true);
     setError(null);
     try {
-      const args = [
-        contractId,
-        cursor ?? 0,
-        pageSize,
-        endLedger ?? 0,
-      ];
-      // Assuming the contract exposes a method `price_history` that returns
-      // an array of (ledger, price, timestamp) tuples.
-      const response = await server.callContractFunction('price_history', ...args);
-      // The response format depends on the contract; adapt as needed.
-      const fetched: OracleHistoryRecord[] = (response as any).map(
-        ([ledger, price, timestamp]: [number, string, number]) => ({
-          ledger,
-          price,
-          timestamp,
-        })
-      );
-      setRecords(prev => [...prev, ...fetched]);
-      if (fetched.length < pageSize) {
-        // No more data.
-        setCursor(null);
-      } else {
-        const lastLedger = fetched[fetched.length - 1].ledger;
-        setCursor(lastLedger + 1);
-      }
-    } catch (e) {
-      setError(e as Error);
+      const server = new rpc.Server(rpcUrl ?? config.sorobanRpcUrl);
+      const response = await server.getEvents({
+        ...(cursor !== null && { startLedger: cursor }),
+        limit: pageSize,
+        filters: [{ type: "contract", contractIds: [contractId] }],
+      });
+      const events = (response.events ?? []) as unknown as RawEventLike[];
+      const fetched = events.map(toRecord);
+      setRecords((prev) => [...prev, ...fetched]);
+      setHasMore(fetched.length >= pageSize);
+      setCursor(response.latestLedger > 0 ? response.latestLedger : null);
+    } catch (err) {
+      setError(err instanceof Error ? err : new Error(String(err)));
+      setHasMore(false);
     } finally {
       setLoading(false);
     }
-  }, [contractId, cursor, pageSize, endLedger, rpcUrl, loading]);
+  }, [contractId, config.sorobanRpcUrl, cursor, hasMore, loading, pageSize, rpcUrl]);
 
-  // Initial load
-  useCallback(() => {
-    if (records.length === 0 && cursor !== null) {
-      fetchPage();
-    }
-  }, [records, cursor, fetchPage])();
+  useEffect(() => {
+    if (!enabled) return;
+    void fetchNextPage();
+    // Fetch the first page once per contract.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contractId, enabled]);
 
   return {
     records,
     loading,
     error,
-    fetchNextPage: fetchPage,
-    hasMore: cursor !== null,
+    fetchNextPage,
+    hasMore,
   };
 }

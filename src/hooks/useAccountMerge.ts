@@ -7,7 +7,6 @@
 
 import { useCallback } from "react";
 import {
-  Horizon,
   Memo,
   Operation,
   TransactionBuilder,
@@ -17,6 +16,7 @@ import { useFreighter } from "./useFreighter";
 import { useTransactionCore } from "./useTransactionCore";
 import { unsafeAsXdrString, type TransactionStatus, type StellarTransactionError } from "../types";
 import { warnDeprecated } from "../utils/deprecation";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export interface UseAccountMergeOptions {
   /** Destination Stellar address that will receive the merged account's balance. */
@@ -113,7 +113,7 @@ export function useAccountMerge(
       throw new Error("Freighter is not connected. Call connect() first.");
     }
 
-    const server = new Horizon.Server(config.horizonUrl);
+    const server = createHorizonServer(config);
     const sourceAccount = await server.loadAccount(publicKey);
 
     const builder = new TransactionBuilder(sourceAccount, {
@@ -167,7 +167,7 @@ export function useAccountMerge(
       const effectiveTimeout = legacyOpts?.timeoutSeconds ?? timeoutSeconds;
       const effectiveMemo = legacyOpts?.memo ?? memo;
 
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const sourceAccount = await server.loadAccount(publicKey);
 
       const builder = new TransactionBuilder(sourceAccount, {

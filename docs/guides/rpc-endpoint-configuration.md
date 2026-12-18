@@ -76,6 +76,46 @@ function App() {
 
 When you override endpoints this way, the network automatically switches to `"custom"` internally.
 
+### Multiple Endpoints
+
+List more endpoints for the same network, and the provider uses the fastest healthy one:
+
+```tsx
+<StellarProvider
+  network="testnet"
+  horizonUrls={["https://horizon.example.com"]}
+  sorobanRpcUrls={["https://rpc.example.com"]}
+>
+  <MyApp />
+</StellarProvider>
+```
+
+The main URL is always a candidate and is used until the first check completes. An
+endpoint is skipped when it fails, times out, trails the others by too many ledgers,
+or serves a different network. If every check fails, the current endpoint is kept.
+
+Adjust the checks with `endpointSelection`:
+
+| Option | Default | Description |
+|---|---|---|
+| `checkInterval` | `30000` | Milliseconds between checks. `0` checks only on mount |
+| `timeout` | `5000` | Milliseconds before a check fails |
+| `maxLedgerLag` | `12` | Ledgers an endpoint may trail the newest one |
+| `switchThreshold` | `50` | Milliseconds faster another endpoint must be to replace a healthy one |
+
+Failover happens at the next check, when the browser comes back online, or when you
+call `recheck()`. A request that fails in between is not retried on another endpoint:
+
+```tsx
+import { useEndpointHealth } from "stellar-hooks";
+
+const { horizon, sorobanRpc, recheck } = useEndpointHealth();
+// horizon.url is the endpoint in use; horizon.endpoints lists the health of each one
+```
+
+The extra endpoints apply only to the network the provider was configured with, not to
+one chosen later with `switchNetwork`.
+
 ### Runtime Network Selection
 
 For apps that need to switch between networks at runtime (e.g., a development tool or wallet), use `useNetwork`:
@@ -268,3 +308,6 @@ function ConfigMonitor() {
 - [Provider Setup](/api/provider) — `StellarProvider` and `StellarHooksProvider` props
 - [useNetwork](/hooks/use-network) — Runtime network switching
 - [useNetworkConfig](/hooks/use-network-config) — Read full network configuration
+## Authenticated Providers (Custom Headers)
+
+Need an API key or `Authorization` header for a private RPC/Horizon provider? Use the `rpcHeaders` / `horizonHeaders` props. Read [Custom Headers & API Keys for Private RPC Providers](./rpc-custom-headers.md) first: private keys belong in a backend proxy, not in a browser bundle.

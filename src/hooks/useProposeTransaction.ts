@@ -1,8 +1,9 @@
 import { useCallback, useState } from "react";
-import { Horizon, Memo, TransactionBuilder, type Operation } from "@stellar/stellar-sdk";
+import { Memo, TransactionBuilder, type Operation } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
 import { useFreighter } from "./useFreighter";
 import { unsafeAsXdrString } from "../types";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export interface ProposeOptions {
   memo?: string;
@@ -56,7 +57,7 @@ export function useProposeTransaction(): UseProposeTransactionReturn {
         if (!publicKey) throw new Error("Freighter is not connected. Call connect() first.");
         const { memo, fee = 100, timeoutSeconds = DAY_SECONDS } = options;
 
-        const account = await new Horizon.Server(config.horizonUrl).loadAccount(publicKey);
+        const account = await createHorizonServer(config).loadAccount(publicKey);
         const builder = new TransactionBuilder(account, { fee: String(fee), networkPassphrase: config.networkPassphrase });
         operations.forEach((op) => builder.addOperation(op as unknown as Parameters<typeof builder.addOperation>[0]));
         builder.setTimeout(timeoutSeconds);

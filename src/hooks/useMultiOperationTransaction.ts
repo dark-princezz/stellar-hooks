@@ -25,6 +25,7 @@ import type {
 } from "../types";
 import { unsafeAsXdrString } from "../types";
 import { validatePublicKey } from "../utils";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export type MultiOperationBuilder = () => xdr.Operation | Promise<xdr.Operation>;
 export type MultiOperationInput = xdr.Operation | MultiOperationBuilder;
@@ -258,7 +259,7 @@ export function useMultiOperationTransaction(
         throw new Error("At least one operation is required.");
       }
 
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const sourceAccount = await server.loadAccount(publicKey);
 
       const builder = new TransactionBuilder(sourceAccount, {

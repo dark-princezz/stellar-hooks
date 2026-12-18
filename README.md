@@ -12,6 +12,10 @@
 
 `stellar-hooks` wires the [Stellar JS SDK v13](https://github.com/stellar/js-stellar-sdk) and the Freighter wallet API into a set of ergonomic React hooks so you can build Stellar dApps without copy-pasting the same boilerplate across repos.
 
+<p align="center">
+  <img src="docs/assets/demo.svg" alt="Animated storyboard: connect a wallet, send a payment, see it confirmed" width="720">
+</p>
+
 ## Try it in 30 seconds
 
 ```bash
@@ -791,6 +795,8 @@ Wrap your app (or the portion that needs Stellar) with `<StellarProvider>` to co
 |------|------|---------|-------------|
 | `network` | `StellarNetwork` | `"testnet"` | The network to connect to. One of `"testnet"`, `"mainnet"`, `"futurenet"`, or `"custom"`. |
 | `customConfig` | `CustomNetworkConfig` | — | Required when `network` is `"custom"`. Supplies Horizon URL, Soroban RPC URL, and the network passphrase for your deployment. |
+| `horizonFallbackUrls` | `string[]` | `[]` | Ordered Horizon fallback URLs tried (primary first) when the active Horizon endpoint fails or times out. |
+| `sorobanRpcFallbackUrls` | `string[]` | `[]` | Ordered Soroban RPC fallback URLs tried (primary first) when the active RPC endpoint fails or times out. |
 | `children` | `React.ReactNode` | — | The component tree that will have access to Stellar context. |
 
 ### Built-in network presets
@@ -851,7 +857,9 @@ Use this interface when connecting to a private or self-hosted Stellar network.
 |-------|------|-------------|
 | `network` | `"custom"` | Must be `"custom"`. |
 | `horizonUrl` | `string` | Horizon REST API base URL for this network. |
+| `horizonFallbackUrls` | `string[]` | Ordered Horizon fallback URLs tried (primary first) on failure or timeout. |
 | `sorobanRpcUrl` | `string` | Soroban RPC endpoint for contract simulation and submission. |
+| `sorobanRpcFallbackUrls` | `string[]` | Ordered Soroban RPC fallback URLs tried (primary first) on failure or timeout. |
 | `networkPassphrase` | `string` | Network passphrase used when signing transactions. |
 
 ### Network persistence
@@ -909,8 +917,9 @@ See [docs/guides/migration-guide.md](docs/guides/migration-guide.md) for a compr
 3. `npm run dev` — builds in watch mode
 4. Edit hooks in `src/hooks/`, types in `src/types/`
 5. Open a PR
-6. Run `npm run changeset` to create a changeset note for your change.
-7. If your PR includes code changes, run `npm run build` before opening the PR.
+6. Sign off every commit (DCO) — `git commit -s` adds the `Signed-off-by` trailer CI requires; see [CONTRIBUTING.md](CONTRIBUTING.md).
+7. Run `npm run changeset` to create a changeset note for your change.
+8. If your PR includes code changes, run `npm run build` before opening the PR.
 
 Please review our [Contributing Guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) for more details before opening a pull request.
 
@@ -994,6 +1003,9 @@ Track active development and upcoming features on our public **[GitHub Projects 
 - [x] `useStellarToml()` — SEP-1 `stellar.toml` fetching and parsing
 - [x] `useMultiSig()` — multi-sig signature collection and submission
 - [x] `useNetworkStatus()` / `useFeeStats()` — network health and fee statistics
+- [x] Ordered Horizon/RPC fallback endpoints with cooldown-tracked failover (#1330)
+- [x] Shared in-flight request deduplication across concurrent hook instances (#1332)
+- [x] Batch payout example with CSV parsing, chunking, and per-recipient status (#1334)
 - [x] React Query and SWR adapter packages
 - [x] Devtools hook-activity overlay
 

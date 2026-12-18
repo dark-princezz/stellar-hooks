@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
 import { validatePublicKey } from "../utils";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export interface UseStellarOffersOptions {
   enabled?: boolean;
@@ -90,7 +91,7 @@ export function useStellarOffers(
 
     try {
       validatePublicKey(publicKey);
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const response = await server.offers().forAccount(publicKey).call();
       if (id !== fetchIdRef.current) return;
       setOffers(response.records);
@@ -104,7 +105,7 @@ export function useStellarOffers(
         setIsLoading(false);
       }
     }
-  }, [publicKey, config.horizonUrl]);
+  }, [publicKey, config.horizonUrl, config.horizonHeaders]);
 
   useEffect(() => {
     if (!enabled || !publicKey) return;

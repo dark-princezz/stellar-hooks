@@ -95,6 +95,71 @@ Configure custom networks for your specific needs:
 </StellarProvider>
 ```
 
+## Ordered fallback endpoints (Horizon & Soroban RPC)
+
+Every network supports an ordered list of endpoints per kind: the primary URL
+first, then fallback URLs tried in order when the primary fails or times out.
+Failed endpoints are tracked and temporarily avoided for a cooldown window, so
+traffic keeps flowing to the next healthy endpoint instead of hammering a
+broken one.
+
+Configure fallbacks either per endpoint kind on the provider:
+
+```tsx
+import { StellarProvider } from 'stellar-hooks'
+
+<StellarProvider
+  network="testnet"
+  horizonFallbackUrls={['https://horizon-mirror-a.example.com', 'https://horizon-mirror-b.example.com']}
+  sorobanRpcFallbackUrls={['https://rpc-mirror-a.example.com']}
+>
+  <App />
+</StellarProvider>
+```
+
+or as part of a custom network configuration:
+
+```tsx
+<StellarProvider
+  network="custom"
+  customConfig={{
+    network: 'custom',
+    horizonUrl: 'https://my-horizon.example.com',
+    horizonFallbackUrls: ['https://my-horizon-backup.example.com'],
+    sorobanRpcUrl: 'https://my-rpc.example.com',
+    sorobanRpcFallbackUrls: ['https://my-rpc-backup.example.com'],
+    networkPassphrase: 'My Network ; 2024',
+  }}
+>
+  <App />
+</StellarProvider>
+```
+
+The built-in presets ship empty fallback lists — only the official SDF
+endpoints are used unless you opt in with your own mirrors.
+
+### How failover works
+
+- `resolveEndpointList(config, 'horizon' | 'sorobanRpc')` returns the ordered,
+  de-duplicated endpoint list for a network.
+- `withEndpointFailover({ endpoints, attempt, timeoutMs, cooldownMs })` runs a
+  request against the first healthy endpoint, advancing on failure or
+  per-endpoint timeout and skipping endpoints inside their cooldown window.
+- `useHorizonServer()` / `useSorobanServer()` return server instances bound to
+  the first healthy endpoint, so a failed primary automatically shifts custom
+  queries to the next fallback.
+
+```ts
+import { resolveEndpointList, withEndpointFailover } from 'stellar-hooks'
+
+const endpoints = resolveEndpointList(config, 'horizon')
+const feeStats = await withEndpointFailover({
+  endpoints,
+  attempt: (endpoint, signal) => fetch(`${endpoint}/fee_stats`, { signal }).then(r => r.json()),
+  timeoutMs: 10_000,
+})
+```
+
 ## Network-Specific Features
 
 ### Testnet

@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
 import { useHookActivityDebug } from "../devtools/useHookActivityDebug";
+import { createHorizonServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -284,7 +285,7 @@ export function useLedgerTime(options: UseLedgerTimeOptions = {}): UseLedgerTime
       });
 
     return () => abortController.abort();
-  }, [enabled, config.horizonUrl, seedEpoch, connectionEpoch, ingest]);
+  }, [enabled, config.horizonUrl, config.horizonHeaders, seedEpoch, connectionEpoch, ingest]);
 
   // Stream newly closed ledgers.
   useEffect(() => {
@@ -297,7 +298,7 @@ export function useLedgerTime(options: UseLedgerTimeOptions = {}): UseLedgerTime
     let closeStream: (() => void) | undefined;
 
     try {
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       closeStream = server
         .ledgers()
         .cursor("now")
@@ -338,7 +339,7 @@ export function useLedgerTime(options: UseLedgerTimeOptions = {}): UseLedgerTime
       }
       setIsConnected(false);
     };
-  }, [enabled, config.horizonUrl, connectionEpoch, ingest]);
+  }, [enabled, config.horizonUrl, config.horizonHeaders, connectionEpoch, ingest]);
 
   // Tick the estimated time forward between ledger closes.
   useEffect(() => {

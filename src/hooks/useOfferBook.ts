@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Horizon, Asset } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export interface UseOfferBookOptions {
   selling: Asset;
@@ -46,7 +47,7 @@ export function useOfferBook(options: UseOfferBookOptions) {
       try {
         if (!data) setIsLoading(true);
         
-        const server = new Horizon.Server(config.horizonUrl);
+        const server = createHorizonServer(config);
         const ob = await server.orderbook(options.selling, options.buying).limit(options.limit || 20).call();
         
         if (isMounted) {
@@ -74,7 +75,7 @@ export function useOfferBook(options: UseOfferBookOptions) {
     // background refetch. Including it would create an infinite loop, since
     // this effect calls setData on every successful fetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config.horizonUrl, sellingKey, buyingKey, options.limit, options.refetchInterval]);
+  }, [config.horizonUrl, config.horizonHeaders, sellingKey, buyingKey, options.limit, options.refetchInterval]);
 
   return { data, isLoading, error };
 }

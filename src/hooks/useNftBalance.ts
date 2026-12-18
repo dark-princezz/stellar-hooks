@@ -17,6 +17,7 @@ import {
 } from "@stellar/stellar-sdk/minimal";
 import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
+import { createRpcServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -162,7 +163,7 @@ export function useNftBalance(options: UseNftBalanceOptions): UseNftBalanceRetur
       dispatch({ type: "FETCH_START", isRefetch });
 
       try {
-        const server = new rpc.Server(config.sorobanRpcUrl);
+        const server = createRpcServer(config);
         const contract = new Contract(contractId);
         const targetOwner = owner ?? DUMMY_ACCOUNT;
 
@@ -245,7 +246,7 @@ export function useNftBalance(options: UseNftBalanceOptions): UseNftBalanceRetur
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [contractId, owner, tokenId, config.sorobanRpcUrl, config.networkPassphrase],
+    [contractId, owner, tokenId, config.sorobanRpcUrl, config.rpcHeaders, config.networkPassphrase],
   );
 
   // Auto-fetch on mount and when key dependencies change

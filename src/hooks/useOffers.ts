@@ -57,7 +57,7 @@ export function useOffers(
 
       try {
         validatePublicKey(publicKey);
-        const server = getHorizonServer(config.horizonUrl);
+        const server = getHorizonServer(config.horizonUrl, config.horizonHeaders);
         const query = server.offers().forAccount(publicKey).limit(limit);
         const response = cursor ? await query.cursor(cursor).call() : await query.call();
         if (id !== fetchIdRef.current) return;

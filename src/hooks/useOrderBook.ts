@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Asset, Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
+import { createHorizonServer } from "../utils/serverFactory";
 
 export interface OrderBookLevel {
   /** Price as a ratio {n}/{d} */
@@ -152,7 +153,7 @@ export function useOrderBook(
     setError(null);
 
     try {
-      const server = new Horizon.Server(config.horizonUrl);
+      const server = createHorizonServer(config);
       const ob = await server.orderbook(selling, buying).limit(limit).call();
       if (id !== fetchIdRef.current) return;
       setRaw(ob as unknown as OrderBookRecord);
@@ -166,7 +167,7 @@ export function useOrderBook(
         setIsLoading(false);
       }
     }
-  }, [sellingKey, buyingKey, limit, config.horizonUrl]);
+  }, [sellingKey, buyingKey, limit, config.horizonUrl, config.horizonHeaders]);
 
   useEffect(() => {
     if (!enabled) return;

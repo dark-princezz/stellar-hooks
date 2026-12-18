@@ -18,6 +18,7 @@ import {
 import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { getCache, setCache, validateContractId, validatePublicKey } from "../utils";
+import { createRpcServer } from "../utils/serverFactory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -181,7 +182,7 @@ export function useVotingPower(options: UseVotingPowerOptions): VotingPowerState
         validateContractId(contractId, "contractId");
         validatePublicKey(accountAddress, "accountAddress");
 
-        const server = new rpc.Server(config.sorobanRpcUrl);
+        const server = createRpcServer(config);
         const contract = new Contract(contractId);
 
         let accountObj: Account;
@@ -273,7 +274,7 @@ export function useVotingPower(options: UseVotingPowerOptions): VotingPowerState
         });
       }
     },
-    [contractId, accountAddress, ledger, config.sorobanRpcUrl, config.networkPassphrase, config.network, cacheTTL]
+    [contractId, accountAddress, ledger, config.sorobanRpcUrl, config.rpcHeaders, config.networkPassphrase, config.network, cacheTTL]
   );
 
   useEffect(() => {
