@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="stellar-hooks: React hooks for Stellar and Soroban">
+  <rect width="1280" height="640" fill="#0f172a"/>
+  <circle cx="1040" cy="320" r="220" fill="#4f46e5" opacity="0.25"/>
+  <g transform="translate(96,150) scale(2.5)">
+    <circle cx="32" cy="32" r="30" fill="#4f46e5"/>
+    <path d="M10 38 L54 22 M12 28 L52 44" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <circle cx="48" cy="18" r="4" fill="#fbbf24"/>
+  </g>
+  <text x="96" y="400" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="88" font-weight="800" fill="#f8fafc">stellar-hooks</text>
+  <text x="96" y="470" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="36" fill="#94a3b8">React hooks for Stellar and Soroban</text>
+  <text x="96" y="560" font-family="ui-monospace,Menlo,monospace" font-size="28" fill="#fbbf24">const { publicKey, connect } = useFreighter();</text>
+</svg>

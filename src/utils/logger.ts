@@ -83,8 +83,68 @@ export function disableDebugLogging(): void {
   setDebugLogging(false);
 }
 
+// ─── Redaction ────────────────────────────────────────────────────────────────
+
+export const REDACTED = "[REDACTED]";
+
+let redactionEnabled = true;
+
+/**
+ * Turn redaction of sensitive log payloads on or off. It is **on by default**; disable it only
+ * while debugging locally, since signatures and signed XDR can then appear in the console.
+ */
+export function setLogRedaction(enabled: boolean): void {
+  redactionEnabled = enabled;
+}
+
+/** Whether sensitive payloads are currently masked in log output. */
+export function isLogRedactionEnabled(): boolean {
+  return redactionEnabled;
+}
+
+const SENSITIVE_KEY = /sign(ature|ed)|xdr|secret|seed|private|mnemonic|payload|authorization|(auth|access|api)[-_]?token/i;
+/** Long base64 blobs are almost always XDR envelopes or signatures. */
+const BASE64_BLOB = /^[A-Za-z0-9+/_-]{80,}={0,2}$/;
+/** Stellar secret seeds. */
+const SECRET_SEED = /\bS[A-Z2-7]{55}\b/g;
+
+/**
+ * Return a copy of `value` with signatures, signed/unsigned XDR, secret seeds and similar payloads
+ * replaced by `[REDACTED]`. Keys such as `signature`, `signedXdr`, `xdr`, `secret`, `token` are masked
+ * wholesale; any other long base64 string is masked too.
+ */
+export function redactSensitive(value: unknown, seen: WeakSet<object> = new WeakSet()): unknown {
+  if (typeof value === "string") {
+    if (BASE64_BLOB.test(value)) return REDACTED;
+    return value.replace(SECRET_SEED, REDACTED);
+  }
+  if (value === null || typeof value !== "object") return value;
+  if (seen.has(value)) return "[Circular]";
+  seen.add(value);
+  if (Array.isArray(value)) return value.map((v) => redactSensitive(v, seen));
+  if (value instanceof Error) {
+    const err = new Error(String(redactSensitive(value.message, seen)));
+    err.name = value.name;
+    return err;
+  }
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    out[k] = SENSITIVE_KEY.test(k) && v != null ? REDACTED : redactSensitive(v, seen);
+  }
+  return out;
+}
+
+function safe(args: unknown[]): unknown[] {
+  return redactionEnabled ? args.map((a) => redactSensitive(a)) : args;
+}
+
+function safeText(text: string): string {
+  return redactionEnabled ? String(redactSensitive(text)) : text;
+}
+
 /**
  * Structured debug logger for hooks, RPC calls, retries, and state transitions.
+ * Signatures, signed XDR and similar payloads are masked unless `setLogRedaction(false)` is called.
  */
 export const logger = {
   isEnabled: isDebugLoggingEnabled,

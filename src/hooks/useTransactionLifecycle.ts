@@ -6,18 +6,18 @@
  */
 
 import { useCallback, useReducer } from "react";
-import { TransactionBuilder, Horizon } from "@stellar/stellar-sdk";
+import type { Reducer } from "react";
+import { Memo, TransactionBuilder, Horizon, xdr } from "@stellar/stellar-sdk";
 import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { useFreighter } from "./useFreighter";
 import { useHookActivityDebug } from "../devtools/useHookActivityDebug";
-import type { 
-  TransactionState, 
-  TransactionStatus, 
-  StellarXdrString, 
-  StellarTxHash, 
+import type {
+  TransactionState,
+  TransactionStatus,
+  StellarXdrString,
+  StellarTxHash,
   StellarTransactionError,
-  StellarPublicKey,
   OnBeforeSubmitCallback,
   OnAfterSubmitCallback,
 } from "../types";
@@ -107,7 +107,7 @@ export interface UseTransactionLifecycleReturn<TResult = unknown> extends Transa
    * For Soroban transactions, this performs simulation to estimate costs.
    * For classic transactions, this just builds the transaction.
    */
-  build: (operations: Horizon.Operation[]) => Promise<StellarXdrString>;
+  build: (operations: xdr.Operation[]) => Promise<StellarXdrString>;
   /**
    * Sign a transaction XDR using the connected wallet.
    */
@@ -119,7 +119,7 @@ export interface UseTransactionLifecycleReturn<TResult = unknown> extends Transa
   /**
    * Execute the full lifecycle: build -> simulate (if Soroban) -> sign -> submit -> poll.
    */
-  execute: (operations: Horizon.Operation[]) => Promise<void>;
+  execute: (operations: xdr.Operation[]) => Promise<void>;
   /** Reset state back to idle. */
   reset: () => void;
 }
@@ -296,7 +296,14 @@ export function useTransactionLifecycle<TResult = unknown>(
   const stellarContext = useStellarContext();
   const { config } = stellarContext;
   const { signTransaction: freighterSign, publicKey } = useFreighter();
-  const [state, dispatch] = useReducer(lifecycleReducer<TResult>, initialLifecycleState);
+  const lifecycleReducerFor: Reducer<
+    TransactionLifecycleState<TResult>,
+    LifecycleAction
+  > = lifecycleReducer;
+  const [state, dispatch] = useReducer(
+    lifecycleReducerFor,
+    initialLifecycleState as TransactionLifecycleState<TResult>,
+  );
 
   useHookActivityDebug({
     name: "useTransactionLifecycle",
@@ -305,7 +312,7 @@ export function useTransactionLifecycle<TResult = unknown>(
   });
 
   const build = useCallback(
-    async (operations: Horizon.Operation[]): Promise<StellarXdrString> => {
+    async (operations: xdr.Operation[]): Promise<StellarXdrString> => {
       if (!publicKey) {
         throw new Error("Freighter is not connected. Call connect() first.");
       }
@@ -332,7 +339,7 @@ export function useTransactionLifecycle<TResult = unknown>(
         }
 
         if (memo) {
-          builder.addMemo(Horizon.Memo.text(memo));
+          builder.addMemo(Memo.text(memo));
         }
 
         const builtTx = builder.build();
@@ -345,7 +352,10 @@ export function useTransactionLifecycle<TResult = unknown>(
           
           const simulation = await rpcServer.simulateTransaction(tx);
           dispatch({ type: "SIMULATION", payload: simulation });
-          dispatch({ type: "ESTIMATED_FEE", payload: simulation.estimatedResourceFee ?? null });
+          dispatch({
+            type: "ESTIMATED_FEE",
+            payload: (simulation as { minResourceFee?: string }).minResourceFee ?? null,
+          });
           dispatch({ type: "LIFECYCLE_STATUS", payload: "simulation_success" });
           onSimulationComplete?.(simulation);
         } else {
@@ -364,7 +374,7 @@ export function useTransactionLifecycle<TResult = unknown>(
         throw error;
       }
     },
-    [publicKey, config, fee, memo, timeoutSeconds, mode, onSuccess, onError, onSimulationComplete]
+    [publicKey, config, fee, memo, timeoutSeconds, mode, onError, onSimulationComplete]
   );
 
   const sign = useCallback(
@@ -372,7 +382,26 @@ export function useTransactionLifecycle<TResult = unknown>(
       dispatch({ type: "LIFECYCLE_STATUS", payload: "signing" });
 
       try {
-        const signedXdr = await freighterSign(xdr, { networkPassphrase: config.n  const submit = useCallback(
+        const signedXdr = await freighterSign(xdr, {
+          networkPassphrase: config.networkPassphrase,
+        });
+        dispatch({ type: "LIFECYCLE_STATUS", payload: "signing_success" });
+        return signedXdr;
+      } catch (err) {
+        const error: StellarTransactionError = {
+          type: "network",
+          message: err instanceof Error ? err.message : String(err),
+        };
+        dispatch({ type: "LIFECYCLE_STATUS", payload: "signing_failed" });
+        dispatch({ type: "ERROR", payload: error });
+        onError?.(error);
+        throw error;
+      }
+    },
+    [freighterSign, config.networkPassphrase, onError]
+  );
+
+  const submit = useCallback(
     async (signedXdr: StellarXdrString): Promise<void> => {
       if (onBeforeSubmit) {
         const shouldProceed = await onBeforeSubmit({ signedXdr, mode });
@@ -545,7 +574,7 @@ export function useTransactionLifecycle<TResult = unknown>(
   );
 
   const execute = useCallback(
-    async (operations: Horizon.Operation[]): Promise<void> => {
+    async (operations: xdr.Operation[]): Promise<void> => {
       const xdr = await build(operations);
       const signedXdr = await sign(xdr);
       await submit(signedXdr);

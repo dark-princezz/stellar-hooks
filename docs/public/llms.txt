@@ -1,0 +1,30 @@
+# stellar-hooks
+
+> React hooks for Stellar and Soroban. Wraps the Stellar JS SDK and wallet APIs (Freighter, Albedo, xBull, Rabet, WalletConnect) in hooks for accounts, balances, payments, DEX, Soroban contract reads/writes, multisig and more.
+
+Wrap your app in `<StellarProvider network="testnet">`, then call hooks. Read hooks poll and cache; write hooks (payment, contract call) simulate, ask the wallet to sign, submit and poll. Always import from `stellar-hooks`.
+
+## Docs
+
+- [README](https://github.com/dark-princezz/stellar-hooks/blob/main/README.md): install and quick start
+- [Hook reference](https://github.com/dark-princezz/stellar-hooks/blob/main/docs/HOOKS.md): every hook
+- [Hook pages](https://github.com/dark-princezz/stellar-hooks/tree/main/docs/hooks): one page per hook (`use-<name>.md`)
+- [Guides](https://github.com/dark-princezz/stellar-hooks/tree/main/docs/guide): provider, wallets, transactions, Soroban, caching, error handling, testing
+- [Examples](https://github.com/dark-princezz/stellar-hooks/tree/main/examples): runnable apps
+- [Contributing / agent conventions](https://github.com/dark-princezz/stellar-hooks/blob/main/AGENTS.md)
+
+## Main hooks
+
+- Wallets: `useFreighter`, `useAlbedo`, `useXBull`, `useRabet`, `useWallet`, `useWalletKit`, `useWalletConnect`, `useSignTransaction`
+- Accounts: `useStellarBalance`, `useStellarAccounts`, `useTrustline`, `useCreateAccount`, `useAccountMerge`, `useMultiSig`
+- Payments: `usePayment`, `usePathPayment`, `useWalletDeepLink`, `useInvoice`, `useRefund`
+- Transactions: `useTransaction`, `useTransactionPreview`, `useTransactionStatus`, `useTransactionHistory`, `useFeeBumpTransaction`
+- Soroban: `useSorobanContract` (write), `useSorobanRead` (simulate-only read), `useSorobanSimulate`, `useContractEvents`, `useSorobanTokenBalance`
+- Market data: `useOrderBook`, `useTradeHistory`, `usePriceHistory`, `useAssetStats`, `useStrictSendPaths`
+- Network: `useNetwork`, `useNetworkStatus`, `useFeeStats`, `useLedgerInfo`
+
+## Optional
+
+- [Changelog](https://github.com/dark-princezz/stellar-hooks/blob/main/CHANGELOG.md)
+- [Migration notes](https://github.com/dark-princezz/stellar-hooks/blob/main/MIGRATION.md)
+- [Troubleshooting](https://github.com/dark-princezz/stellar-hooks/blob/main/TROUBLESHOOTING.md)

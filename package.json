@@ -664,6 +664,50 @@
         "default": "./dist/hooks/useSorobanServer.js"
       }
     },
+    "./useFiatValueFromOracle": {
+      "types": "./dist/hooks/useFiatValueFromOracle.d.ts",
+      "import": {
+        "types": "./dist/hooks/useFiatValueFromOracle.d.mts",
+        "default": "./dist/hooks/useFiatValueFromOracle.mjs"
+      },
+      "require": {
+        "types": "./dist/hooks/useFiatValueFromOracle.d.ts",
+        "default": "./dist/hooks/useFiatValueFromOracle.js"
+      }
+    },
+    "./useIncomingPaymentWatcher": {
+      "types": "./dist/hooks/useIncomingPaymentWatcher.d.ts",
+      "import": {
+        "types": "./dist/hooks/useIncomingPaymentWatcher.d.mts",
+        "default": "./dist/hooks/useIncomingPaymentWatcher.mjs"
+      },
+      "require": {
+        "types": "./dist/hooks/useIncomingPaymentWatcher.d.ts",
+        "default": "./dist/hooks/useIncomingPaymentWatcher.js"
+      }
+    },
+    "./useOracleHistory": {
+      "types": "./dist/hooks/useOracleHistory.d.ts",
+      "import": {
+        "types": "./dist/hooks/useOracleHistory.d.mts",
+        "default": "./dist/hooks/useOracleHistory.mjs"
+      },
+      "require": {
+        "types": "./dist/hooks/useOracleHistory.d.ts",
+        "default": "./dist/hooks/useOracleHistory.js"
+      }
+    },
+    "./useTransactionNotifications": {
+      "types": "./dist/hooks/useTransactionNotifications.d.ts",
+      "import": {
+        "types": "./dist/hooks/useTransactionNotifications.d.mts",
+        "default": "./dist/hooks/useTransactionNotifications.mjs"
+      },
+      "require": {
+        "types": "./dist/hooks/useTransactionNotifications.d.ts",
+        "default": "./dist/hooks/useTransactionNotifications.js"
+      }
+    },
     "./useTokenBalance": {
       "types": "./dist/hooks/useTokenBalance.d.ts",
       "import": {
