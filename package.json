@@ -19,6 +19,7 @@
     "bench": "vitest bench --run",
     "bench:watch": "vitest bench",
     "test:templates": "node scripts/smoke-test-templates.mjs",
+    "test:codegen": "npm test --workspace @stellar-hooks/codegen",
     "check:links": "node scripts/check-links.mjs",
     "check:guide-versions": "node scripts/check-guide-versions.mjs",
     "check:circular": "node scripts/check-circular-deps.mjs",
