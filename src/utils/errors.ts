@@ -53,22 +53,73 @@ export enum ErrorCode {
 export type ErrorCodeType = `${ErrorCode}` | ErrorCode;
 
 /**
+ * Short, actionable suggested fixes for common transaction and wallet failures.
+ */
+export const SUGGESTED_FIXES: Partial<Record<ErrorCode, string>> = {
+  [ErrorCode.ACCOUNT_NOT_FOUND]:
+    "Fund this account (use Friendbot on testnet or send XLM on mainnet) before submitting transactions.",
+  [ErrorCode.SEQUENCE_MISMATCH]:
+    "Refresh the account sequence number from the network and rebuild/resign the transaction.",
+  [ErrorCode.INSUFFICIENT_BALANCE]:
+    "Add XLM to cover the transfer amount, required base reserve, and transaction fee.",
+  [ErrorCode.FEE_TOO_LOW]:
+    "Increase the transaction fee using current network fee stats and retry.",
+  [ErrorCode.TRANSACTION_TIMEOUT]:
+    "Check whether the transaction already landed on-chain before retrying with a higher fee or longer timeout.",
+  [ErrorCode.SIMULATION_ERROR]:
+    "Verify the contract ID, invocation arguments, and required signer authorizations, then re-simulate.",
+  [ErrorCode.SIMULATION_FAILED]:
+    "Verify the contract ID, invocation arguments, and required signer authorizations, then re-simulate.",
+  [ErrorCode.TX_SUBMIT_FAILED]:
+    "Inspect the transaction result code and retry after resolving any account or fee issues.",
+  [ErrorCode.WALLET_NOT_CONNECTED]:
+    "Connect your wallet first and retry the action.",
+  [ErrorCode.WALLET_NOT_INSTALLED]:
+    "Install the required wallet browser extension and reload the page.",
+  [ErrorCode.FREIGHTER_NOT_INSTALLED]:
+    "Install the Freighter browser extension and reload the page.",
+  [ErrorCode.USER_REJECTED]:
+    "Retry the action and approve the signing request in your wallet.",
+  [ErrorCode.RATE_LIMITED]:
+    "Wait a moment and retry with backoff, or switch to a dedicated RPC/Horizon endpoint.",
+  [ErrorCode.NETWORK_ERROR]:
+    "Check your internet connection and confirm the configured RPC/Horizon endpoint is reachable.",
+  [ErrorCode.RPC_ERROR]:
+    "Check the RPC endpoint status and retry the request.",
+};
+
+/**
+ * Returns a short suggested action for a given error code, if one is defined.
+ */
+export function getSuggestedFix(code?: ErrorCode | string): string | undefined {
+  if (!code) return undefined;
+  return SUGGESTED_FIXES[code as ErrorCode];
+}
+
+/**
  * Standardized error class thrown or returned by all hooks in the library.
- * Replaces raw generic Error objects to provide predictable shape: { message, code, cause, context }
+ * Replaces raw generic Error objects to provide predictable shape: { message, code, cause, context, suggestedFix }
  */
 export class StellarHookError extends Error {
   public code: ErrorCode | string | undefined;
   public context: Record<string, unknown> | undefined;
+  public suggestedFix: string | undefined;
 
   constructor(
     message: string,
-    options?: { code?: ErrorCode | string; cause?: unknown; context?: Record<string, unknown> }
+    options?: {
+      code?: ErrorCode | string;
+      cause?: unknown;
+      context?: Record<string, unknown>;
+      suggestedFix?: string;
+    }
   ) {
     super(message);
     
     this.name = 'StellarHookError';
     this.code = options?.code;
     this.context = options?.context;
+    this.suggestedFix = options?.suggestedFix ?? getSuggestedFix(options?.code);
 
     if (options?.cause !== undefined) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
