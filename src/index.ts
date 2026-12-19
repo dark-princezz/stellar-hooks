@@ -419,7 +419,11 @@ export type {
   UseStellarTomlOptions,
   UseStellarTomlReturn,
 } from "./hooks/useStellarToml";
-export type { AssetMetadata, UseAssetMetadataReturn } from "./hooks/useAssetMetadata";
+export type {
+  AssetMetadata,
+  UseAssetMetadataOptions,
+  UseAssetMetadataReturn,
+} from "./hooks/useAssetMetadata";
 
 export type { UseStellarOffersOptions, UseStellarOffersReturn } from "./hooks/useStellarOffers";
 export type { UseEffectsOptions, UseEffectsReturn } from "./hooks/useEffects";

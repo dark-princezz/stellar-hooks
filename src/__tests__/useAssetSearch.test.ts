@@ -104,13 +104,26 @@ describe("useAssetSearch", () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
+  it("does not fetch by default when enabled is omitted", async () => {
+    const { result } = renderHook(() => useAssetSearch());
+
+    await act(async () => {
+      await result.current.search("USDC");
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.results).toEqual([]);
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
   it("fetches and returns asset search results", async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
       json: async () => MOCK_SUCCESS_RESPONSE,
     });
 
-    const { result } = renderHook(() => useAssetSearch());
+    const { result } = renderHook(() => useAssetSearch({ enabled: true }));
 
     await act(async () => {
       await result.current.search("USDC");
@@ -148,7 +161,7 @@ describe("useAssetSearch", () => {
       json: async () => MOCK_EMPTY_RESPONSE,
     });
 
-    const { result } = renderHook(() => useAssetSearch());
+    const { result } = renderHook(() => useAssetSearch({ enabled: true }));
 
     await act(async () => {
       await result.current.search("NONEXISTENT");
@@ -167,7 +180,7 @@ describe("useAssetSearch", () => {
       statusText: "Too Many Requests",
     });
 
-    const { result } = renderHook(() => useAssetSearch());
+    const { result } = renderHook(() => useAssetSearch({ enabled: true }));
 
     await act(async () => {
       await result.current.search("USDC");
@@ -187,7 +200,7 @@ describe("useAssetSearch", () => {
       statusText: "Internal Server Error",
     });
 
-    const { result } = renderHook(() => useAssetSearch());
+    const { result } = renderHook(() => useAssetSearch({ enabled: true }));
 
     await act(async () => {
       await result.current.search("USDC");
@@ -203,7 +216,7 @@ describe("useAssetSearch", () => {
   it("handles network errors", async () => {
     mockFetch.mockRejectedValueOnce(new Error("Network error"));
 
-    const { result } = renderHook(() => useAssetSearch());
+    const { result } = renderHook(() => useAssetSearch({ enabled: true }));
 
     await act(async () => {
       await result.current.search("USDC");
@@ -224,7 +237,7 @@ describe("useAssetSearch", () => {
       json: async () => MOCK_SUCCESS_RESPONSE,
     });
 
-    const { result } = renderHook(() => useAssetSearch({ debounceMs: 300 }));
+    const { result } = renderHook(() => useAssetSearch({ enabled: true, debounceMs: 300 }));
 
     // Trigger multiple searches quickly
     act(() => {
@@ -285,7 +298,7 @@ describe("useAssetSearch", () => {
       });
     });
 
-    const { result } = renderHook(() => useAssetSearch({ debounceMs: 0 }));
+    const { result } = renderHook(() => useAssetSearch({ enabled: true, debounceMs: 0 }));
 
     await act(async () => {
       result.current.search("USDC");
@@ -305,7 +318,7 @@ describe("useAssetSearch", () => {
       json: async () => MOCK_SUCCESS_RESPONSE,
     });
 
-    const { result } = renderHook(() => useAssetSearch());
+    const { result } = renderHook(() => useAssetSearch({ enabled: true }));
 
     await act(async () => {
       await result.current.search("USDC");
@@ -325,7 +338,7 @@ describe("useAssetSearch", () => {
       json: async () => ({}),
     });
 
-    const { result } = renderHook(() => useAssetSearch());
+    const { result } = renderHook(() => useAssetSearch({ enabled: true }));
 
     await act(async () => {
       await result.current.search("USDC");
@@ -360,7 +373,7 @@ describe("useAssetSearch options (#947)", () => {
   });
 
   async function run(options: Parameters<typeof useAssetSearch>[0], query = "USDC") {
-    const { result } = renderHook(() => useAssetSearch(options));
+    const { result } = renderHook(() => useAssetSearch({ enabled: true, ...options }));
     await act(async () => {
       await result.current.search(query);
     });

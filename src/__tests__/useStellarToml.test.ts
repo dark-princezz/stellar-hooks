@@ -41,10 +41,22 @@ describe("useStellarToml", () => {
     expect(mockResolve).not.toHaveBeenCalled();
   });
 
-  it("fetches and parses a domain stellar.toml on mount", async () => {
+  it("does not fetch when enabled is not explicitly set", async () => {
+    const { result } = renderHook(() => useStellarToml("stellar.org"));
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.data).toBeNull();
+    expect(result.current.error).toBeNull();
+    expect(mockResolve).not.toHaveBeenCalled();
+  });
+
+  it("fetches and parses a domain stellar.toml on mount when enabled", async () => {
     mockResolve.mockResolvedValueOnce(SAMPLE_TOML);
 
-    const { result } = renderHook(() => useStellarToml("stellar.org"));
+    const { result } = renderHook(() =>
+      useStellarToml("stellar.org", { enabled: true }),
+    );
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -56,7 +68,9 @@ describe("useStellarToml", () => {
   it("serves cached data without refetching when cache is warm", async () => {
     setCache("stellar-toml-stellar.org", SAMPLE_TOML, 300000);
 
-    const { result } = renderHook(() => useStellarToml("stellar.org"));
+    const { result } = renderHook(() =>
+      useStellarToml("stellar.org", { enabled: true }),
+    );
 
     await waitFor(() => expect(result.current.data).toEqual(SAMPLE_TOML));
 
@@ -72,7 +86,9 @@ describe("useStellarToml", () => {
     };
     mockResolve.mockResolvedValueOnce(refreshed);
 
-    const { result } = renderHook(() => useStellarToml("stellar.org"));
+    const { result } = renderHook(() =>
+      useStellarToml("stellar.org", { enabled: true }),
+    );
 
     await waitFor(() => expect(result.current.data).toEqual(SAMPLE_TOML));
     expect(mockResolve).not.toHaveBeenCalled();
@@ -90,7 +106,9 @@ describe("useStellarToml", () => {
     const error = new Error("TOML not found");
     mockResolve.mockRejectedValueOnce(error);
 
-    const { result } = renderHook(() => useStellarToml("missing.example"));
+    const { result } = renderHook(() =>
+      useStellarToml("missing.example", { enabled: true }),
+    );
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -102,7 +120,8 @@ describe("useStellarToml", () => {
     mockResolve.mockResolvedValueOnce(SAMPLE_TOML);
 
     const { result, rerender } = renderHook(
-      ({ domain }: { domain: string | null }) => useStellarToml(domain),
+      ({ domain }: { domain: string | null }) =>
+        useStellarToml(domain, { enabled: true }),
       { initialProps: { domain: "clear-state.example" } },
     );
 
@@ -121,14 +140,14 @@ describe("useStellarToml", () => {
     mockResolve.mockResolvedValueOnce(SAMPLE_TOML);
 
     const { result } = renderHook(() =>
-      useStellarToml("custom.example", { cacheTTL: 60000 }),
+      useStellarToml("custom.example", { enabled: true, cacheTTL: 60000 }),
     );
 
     await waitFor(() => expect(result.current.data).toEqual(SAMPLE_TOML));
 
     mockResolve.mockClear();
     const { result: cached } = renderHook(() =>
-      useStellarToml("custom.example", { cacheTTL: 60000 }),
+      useStellarToml("custom.example", { enabled: true, cacheTTL: 60000 }),
     );
 
     await waitFor(() => expect(cached.current.data).toEqual(SAMPLE_TOML));
