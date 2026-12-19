@@ -166,6 +166,7 @@ Every hook listed below is implemented and exported from the package entry point
 | Hook | Description |
 |------|-------------|
 | [`useFreighter()`](#usefreighter) ↓ | Connect to the [Freighter](https://freighter.app) extension (`@stellar/freighter-api` v6); sign transactions, auth entries, and messages. Supports `signMessage()` and `autoConnect`. |
+| [`useSignMessage()`](docs/hooks/use-sign-message.md) | Sign an arbitrary message with the connected wallet, with capability checks and typed errors. |
 | `useFreighterAccounts()` | Track previously-seen Freighter addresses in `localStorage`; drive the permission dialog to switch between them. |
 | [`useWalletKit()`](#usewalletkit) ↓ | Detect installed Stellar wallets (Freighter, Lobstr, xBull) and expose a unified connect / sign interface. |
 | `useWalletsKit()` | Multi-wallet adapter via [`@creit-tech/stellar-wallets-kit`](https://github.com/Creit-Tech/Stellar-Wallets-Kit) (Freighter, xBull, Albedo, Lobstr, WalletConnect, …). |
@@ -218,6 +219,7 @@ Every hook listed below is implemented and exported from the package entry point
 | `usePayment()` | Build, sign, and submit a classic XLM / asset payment. See the [payment hook docs](docs/hooks/use-payment.md). |
 | `usePathPayment()` | Strict send / receive path payments. |
 | [`useTransaction()`](#usetransactionoptions) ↓ | Submit a pre-signed XDR and poll until confirmed (Soroban RPC or classic Horizon). |
+| [`useWaitForTransaction()`](docs/hooks/use-wait-for-transaction.md) | Wait for a submitted transaction hash to reach a final status; returns the result or a typed failure. |
 | `useTrade()` | Place, modify, and cancel Stellar DEX offers. |
 | `useTrustline()` | Add, remove, and modify trustlines. |
 | `useCreateAccount()` | Fund (via Friendbot) and create new accounts. |

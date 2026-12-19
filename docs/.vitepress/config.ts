@@ -107,7 +107,7 @@ export default defineConfig({
           items: [
             { text: 'useFreighter', link: '/hooks/use-freighter' },
             { text: 'useWallet', link: '/hooks/use-wallet' },
-            { text: 'useConnectors', link: '/hooks/use-connectors' },
+            { text: 'useSignMessage', link: '/hooks/use-sign-message' },
             { text: 'useWalletKit', link: '/hooks/use-wallet-kit' },
             { text: 'useFreighterAccounts', link: '/hooks/use-freighter-accounts' },
             { text: 'useAlbedo', link: '/hooks/use-albedo' },
@@ -133,6 +133,7 @@ export default defineConfig({
             { text: 'useRefund', link: '/hooks/use-refund' },
             { text: 'usePathPayment', link: '/hooks/use-path-payment' },
             { text: 'useTransaction', link: '/hooks/use-transaction' },
+            { text: 'useWaitForTransaction', link: '/hooks/use-wait-for-transaction' },
             { text: 'useMultiOperationTransaction', link: '/hooks/use-multi-operation-transaction' },
           ]
         },

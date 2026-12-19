@@ -12,7 +12,7 @@ The hook reference is automatically generated from source code JSDoc comments vi
 |------|-------------|
 | [useFreighter](/hooks/use-freighter) | Connect to Freighter wallet extension |
 | [useWallet](/hooks/use-wallet) | Unified multi-wallet interface |
-| [useConnectors](/hooks/use-connectors) | List wallet connectors and their ready state |
+| [useSignMessage](/hooks/use-sign-message) | Sign an arbitrary message with the connected wallet |
 | [useWalletKit](/hooks/use-wallet-kit) | Multi-wallet detection and management |
 | [useFreighterAccounts](/hooks/use-freighter-accounts) | Multi-account tracking and switching |
 | [useAlbedo](/hooks/use-albedo) | Albedo web wallet integration |
@@ -36,6 +36,7 @@ The hook reference is automatically generated from source code JSDoc comments vi
 | [usePayment](/hooks/use-payment) | Send payments |
 | [usePathPayment](/hooks/use-path-payment) | Path payments |
 | [useTransaction](/hooks/use-transaction) | Custom transaction building |
+| [useWaitForTransaction](/hooks/use-wait-for-transaction) | Wait for a submitted transaction to reach a final status |
 | [useMultiOperationTransaction](/hooks/use-multi-operation-transaction) | Multi-operation transactions |
 
 ## Soroban Hooks
