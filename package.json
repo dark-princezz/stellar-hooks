@@ -16,6 +16,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test:testnet": "vitest run tests/integration/testnet",
+    "bench": "vitest bench --run",
+    "bench:watch": "vitest bench",
     "test:templates": "node scripts/smoke-test-templates.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:guide-versions": "node scripts/check-guide-versions.mjs",
@@ -640,6 +642,17 @@
       "require": {
         "types": "./dist/hooks/useSequenceNumber.d.ts",
         "default": "./dist/hooks/useSequenceNumber.js"
+      }
+    },
+    "./useSessionKey": {
+      "types": "./dist/hooks/useSessionKey.d.ts",
+      "import": {
+        "types": "./dist/hooks/useSessionKey.d.mts",
+        "default": "./dist/hooks/useSessionKey.mjs"
+      },
+      "require": {
+        "types": "./dist/hooks/useSessionKey.d.ts",
+        "default": "./dist/hooks/useSessionKey.js"
       }
     },
     "./useSorobanContract": {

@@ -1225,3 +1225,48 @@ export type {
   UseRegulatedAssetApprovalOptions,
   UseRegulatedAssetApprovalReturn,
 } from "./hooks/useRegulatedAssetApproval";
+
+// Scoped temporary session keys (#1238, #1239, #1241)
+export { useSessionKey } from "./hooks/useSessionKey";
+export type {
+  AuthorizeSessionParams,
+  RevokeSessionParams,
+  CreateSessionOverrides,
+  UseSessionKeyOptions,
+  UseSessionKeyReturn,
+} from "./hooks/useSessionKey";
+export {
+  DEFAULT_SESSION_KEY_TTL_MS,
+  DEFAULT_SESSION_KEY_STORAGE_KEY,
+  SessionKeyScopeError,
+  normalizeSessionAssetKey,
+  parseSessionAmount,
+  validateSessionKeyScope,
+  createEmptySessionUsage,
+  toSessionKeyInfo,
+  inspectTransactionForScope,
+  checkSessionKeyScope,
+  checkInvocationScope,
+  applySessionKeyUsage,
+  encryptSessionPayload,
+  decryptSessionPayload,
+  saveSessionKeyRecord,
+  loadSessionKeyRecord,
+  removeSessionKeyRecord,
+  clearAllMemorySessionKeys,
+} from "./utils/sessionKey";
+export type {
+  SessionKeySpendLimit,
+  SessionKeyContractPermission,
+  SessionKeyScope,
+  SessionKeyUsage,
+  SessionKeyPersistenceMode,
+  SessionKeyPersistenceOptions,
+  SessionKeyInfo,
+  SessionKeyRecord,
+  SessionKeyScopeViolationCode,
+  SessionKeyScopeCheckResult,
+  SessionKeyInvocationCheck,
+  InspectedContractCall,
+  InspectedTransaction,
+} from "./utils/sessionKey";
