@@ -16,6 +16,9 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.test-d.ts", "examples/**/*.test.tsx"],
+    benchmark: {
+      include: ["benchmarks/**/*.bench.ts"],
+    },
     exclude: [
       "**/node_modules/**",
       "src/types/branded.test-d.ts",
