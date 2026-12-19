@@ -11,6 +11,15 @@ export { useStellarAccountQuery } from "./hooks/useStellarAccountQuery";
 export { useStellarBalanceQuery } from "./hooks/useStellarBalanceQuery";
 export { useLedgerEntryQuery } from "./hooks/useLedgerEntryQuery";
 
+// Query key factories
+export {
+  stellarAccountKeys,
+  stellarBalanceKeys,
+  ledgerEntryKeys,
+  freighterKeys,
+  stellarKeys,
+} from "./queryKeys";
+
 // Types
 export type {
   UseFreighterQueryOptions,

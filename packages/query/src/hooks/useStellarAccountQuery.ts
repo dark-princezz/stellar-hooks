@@ -10,6 +10,7 @@ import { Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext, parseAccountResponse } from "stellar-hooks";
 import type { StellarAccountData } from "stellar-hooks";
 import type { UseStellarAccountQueryOptions } from "../types";
+import { stellarAccountKeys } from "../queryKeys";
 
 /**
  * React Query adapter that fetches a Stellar account directly inside `queryFn`
@@ -32,7 +33,7 @@ export function useStellarAccountQuery(
   const horizonUrl = options?.horizonUrl ?? config.horizonUrl;
 
   return useQuery<StellarAccountData | null>({
-    queryKey: ["stellarAccount", publicKey, horizonUrl],
+    queryKey: stellarAccountKeys.detail(publicKey, horizonUrl),
     queryFn: async () => {
       if (!publicKey) return null;
       const server = new Horizon.Server(horizonUrl);

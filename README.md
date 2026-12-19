@@ -940,6 +940,11 @@ npm run docs:dev
 
 The docs site will be available at `http://localhost:5173` (or the port VitePress assigns).
 
+Two guides are worth knowing before you write wrappers by hand:
+
+- [Code Generation](docs/guides/codegen.md) — generate typed hooks from a contract spec, with a config file, watch mode and output plugins.
+- [wagmi Parity Matrix](docs/guides/wagmi-parity-matrix.md) — hook-by-hook mapping from wagmi, with what is available, partial or planned.
+
 ### WebAuthn / passkey compatibility
 
 Passkey smart accounts depend on browser WebAuthn support and an ES256-capable authenticator.
@@ -1010,6 +1015,7 @@ Track active development and upcoming features on our public **[GitHub Projects 
 - [x] Batch payout example with CSV parsing, chunking, and per-recipient status (#1334)
 - [x] React Query and SWR adapter packages
 - [x] Devtools hook-activity overlay
+- [x] `@stellar-hooks/codegen` — typed hook generation from contract specs, with a config file, watch mode and output plugins
 
 ### Planned by Milestone
 

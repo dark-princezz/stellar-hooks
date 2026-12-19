@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { useStellarBalanceQuery } from "../hooks/useStellarBalanceQuery";
+import { stellarBalanceKeys } from "../queryKeys";
 
 const mockConfig = {
   horizonUrl: "https://horizon-testnet.stellar.org",
@@ -52,6 +53,14 @@ describe("useStellarBalanceQuery", () => {
 
     expect(result._queryKey).toContain("USDC");
     expect(result._queryKey).toContain("GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN");
+    expect(result._queryKey).toEqual(
+      stellarBalanceKeys.detail(
+        PUBLIC_KEY,
+        mockConfig.horizonUrl,
+        "USDC",
+        "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      ),
+    );
   });
 
   it("is disabled when publicKey is null", () => {

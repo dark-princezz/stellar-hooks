@@ -77,9 +77,11 @@ export default defineConfig({
             { text: 'Caching & Performance', link: '/guide/caching' },
             { text: 'Logging', link: '/guide/logging' },
             { text: 'Testing', link: '/guide/testing' },
+            { text: 'Code Generation', link: '/guides/codegen' },
             { text: 'Svelte & SolidJS Prototypes', link: '/guides/framework-prototypes' },
             { text: 'Background Sync for Queued Transactions', link: '/guides/background-sync' },
             { text: 'PWA Wallet Deep-Link Returns', link: '/guides/pwa-deep-link-return' },
+            { text: 'Verifying Signed Messages', link: '/guides/verify-message' },
           ]
         },
         {
@@ -89,6 +91,7 @@ export default defineConfig({
             { text: 'Migration Guide', link: '/guide/migration' },
             { text: 'Migrating from freighter-api', link: '/guides/migrate-from-freighter-api' },
             { text: 'Migrating from Stellar Wallets Kit', link: '/guides/migrate-from-stellar-wallets-kit' },
+            { text: 'wagmi Parity Matrix', link: '/guides/wagmi-parity-matrix' },
             { text: 'Troubleshooting', link: '/guide/troubleshooting' },
             { text: 'Known Issues', link: '/guide/known-issues' },
             { text: 'Changelog', link: '/guide/changelog' },

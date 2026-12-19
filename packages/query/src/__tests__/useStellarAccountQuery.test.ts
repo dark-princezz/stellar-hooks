@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { useStellarAccountQuery } from "../hooks/useStellarAccountQuery";
+import { stellarAccountKeys } from "../queryKeys";
 
 const mockConfig = {
   horizonUrl: "https://horizon-testnet.stellar.org",
@@ -42,6 +43,9 @@ describe("useStellarAccountQuery", () => {
 
     expect(result._queryKey).toContain(PUBLIC_KEY);
     expect(result._queryKey[0]).toBe("stellarAccount");
+    expect(result._queryKey).toEqual(
+      stellarAccountKeys.detail(PUBLIC_KEY, mockConfig.horizonUrl),
+    );
   });
 
   it("is disabled when publicKey is null", () => {
