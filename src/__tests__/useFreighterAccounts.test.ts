@@ -227,4 +227,18 @@ describe("useFreighterAccounts", () => {
     );
     expect(result.current.known).toEqual([KEY_C]);
   });
+
+  it("keeps multiple hook instances in the same tab synchronized via useSyncExternalStore", () => {
+    const { result: first } = renderHook(() => useFreighterAccounts());
+    const { result: second } = renderHook(() => useFreighterAccounts());
+
+    act(() => first.current.remember(KEY_A));
+    expect(second.current.known).toEqual([KEY_A]);
+
+    act(() => second.current.remember(KEY_B));
+    expect(first.current.known).toEqual([KEY_B, KEY_A]);
+
+    act(() => first.current.clear());
+    expect(second.current.known).toEqual([]);
+  });
 });
