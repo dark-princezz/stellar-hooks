@@ -12,6 +12,7 @@ The hook reference is automatically generated from source code JSDoc comments vi
 |------|-------------|
 | [useFreighter](/hooks/use-freighter) | Connect to Freighter wallet extension |
 | [useWallet](/hooks/use-wallet) | Unified multi-wallet interface |
+| [useConnectors](/hooks/use-connectors) | List wallet connectors and their ready state |
 | [useWalletKit](/hooks/use-wallet-kit) | Multi-wallet detection and management |
 | [useFreighterAccounts](/hooks/use-freighter-accounts) | Multi-account tracking and switching |
 | [useAlbedo](/hooks/use-albedo) | Albedo web wallet integration |

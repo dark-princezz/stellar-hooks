@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { useLedgerEntryQuery } from "../hooks/useLedgerEntryQuery";
+import { ledgerEntryKeys } from "../queryKeys";
 
 const mockConfig = {
   horizonUrl: "https://horizon-testnet.stellar.org",
@@ -43,6 +44,9 @@ describe("useLedgerEntryQuery", () => {
 
     expect(result._queryKey[0]).toBe("ledgerEntry");
     expect(result._queryKey[1]).toBe("base64encodedkey==");
+    expect(result._queryKey).toEqual(
+      ledgerEntryKeys.detail("base64encodedkey==", mockConfig.sorobanRpcUrl),
+    );
   });
 
   it("is disabled when ledgerKey is null", () => {
