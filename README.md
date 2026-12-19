@@ -54,7 +54,7 @@ npm install stellar-hooks
 ```
 *(Note: `@stellar/stellar-sdk` and `@stellar/freighter-api` are bundled as direct dependencies, so you don't need to install them separately. See [`COMPATIBILITY.md`](COMPATIBILITY.md) for supported SDK versions and compatibility matrix).*
 
-### 2. Wrap Your App in `<StellarProvider>`
+### 2. Wrap Your App in `<StellarProvider>`.
 
 To enable network context for all child hooks, wrap your root application component with `StellarProvider`, specifying your target network (`"testnet"`, `"mainnet"`, or `"futurenet"`):
 
