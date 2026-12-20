@@ -50,8 +50,10 @@ export interface NftItem {
 
 export interface UseNftGalleryOptions {
   /**
-   * Set to `false` to pause fetching without unmounting the component.
-   * @default true
+   * Whether fetching is enabled. Defaults to `false` because resolving NFT
+   * metadata contacts each issuer's third-party `stellar.toml` server,
+   * revealing which addresses the user is viewing.
+   * @default false
    */
   enabled?: boolean;
   /**
@@ -162,7 +164,7 @@ export function useNftGallery(
   publicKey: string | null | undefined,
   options: UseNftGalleryOptions = {},
 ): UseNftGalleryReturn {
-  const { enabled = true, refetchInterval = 0, strictNftFilter = true } = options;
+  const { enabled = false, refetchInterval = 0, strictNftFilter = true } = options;
   const { config } = useStellarContext();
 
   const fetcher = useCallback(

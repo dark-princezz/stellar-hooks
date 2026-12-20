@@ -73,7 +73,7 @@ export interface UseNftMetadataOptions {
    * Lets callers supply custom gateways or a timeout override.
    */
   ipfsGateway?: UseIpfsGatewayOptions;
-  /** Enable automatic fetching on mount. Default: true */
+  /** Enable automatic fetching on mount. Default: false (contacts third-party HTTP/IPFS servers) */
   enabled?: boolean;
   /** Re-fetch interval in milliseconds. 0 = disabled. Default: 0 */
   refetchInterval?: number;
@@ -169,7 +169,7 @@ export function useNftMetadata(options: UseNftMetadataOptions): UseNftMetadataRe
     tokenId,
     accountAddress,
     ipfsGateway,
-    enabled = true,
+    enabled = false,
     refetchInterval = 0,
     onSuccess,
     onError,

@@ -36,7 +36,7 @@ export type {
 } from "./hooks/useClaimableBalances";
 
 export { useAssetMetadata } from "./hooks/useAssetMetadata";
-export type { AssetMetadata } from "./hooks/useAssetMetadata";
+export type { AssetMetadata, UseAssetMetadataSWROptions } from "./hooks/useAssetMetadata";
 
 // ─── Re-exports from stellar-hooks (convenience) ────────────────────────────
 // Mutation hooks don't benefit from SWR — re-export them directly so users

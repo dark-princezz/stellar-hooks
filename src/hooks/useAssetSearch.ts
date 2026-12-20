@@ -54,7 +54,7 @@ export interface StellarAssetInfo {
 export interface UseAssetSearchOptions {
   /** Debounce delay in ms before triggering a new search. Default: 300 */
   debounceMs?: number;
-  /** Whether the hook should fetch. Default: true */
+  /** Whether the hook should fetch from StellarExpert. Default: false */
   enabled?: boolean;
   /** StellarExpert network to search. Default: "public" */
   network?: "public" | "testnet";
@@ -99,7 +99,7 @@ export function useAssetSearch(
 ): UseAssetSearchReturn {
   const {
     debounceMs = 300,
-    enabled = true,
+    enabled = false,
     network = "public",
     limit,
     exactCode = false,

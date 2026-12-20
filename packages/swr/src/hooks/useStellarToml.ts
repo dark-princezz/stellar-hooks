@@ -15,7 +15,13 @@ export interface StellarTomlData {
   [key: string]: any;
 }
 
-export interface UseStellarTomlSWROptions extends SWRConfiguration<StellarTomlData> {}
+export interface UseStellarTomlSWROptions extends SWRConfiguration<StellarTomlData> {
+  /**
+   * Whether the lookup is enabled. Defaults to `false` because fetching
+   * `stellar.toml` contacts a third-party domain server.
+   */
+  enabled?: boolean;
+}
 
 /**
  * Fetches and parses a domain's stellar.toml file via the SEP-1 standard,
@@ -23,19 +29,21 @@ export interface UseStellarTomlSWROptions extends SWRConfiguration<StellarTomlDa
  *
  * @example
  * ```tsx
- * const { data: toml, isLoading } = useStellarToml("stellar.org");
+ * const { data: toml, isLoading } = useStellarToml("stellar.org", { enabled: true });
  * ```
  */
 export function useStellarToml(
   domain: string | null | undefined,
   options: UseStellarTomlSWROptions = {}
 ) {
+  const { enabled = false, ...swrOptions } = options;
+
   return useSWR<StellarTomlData>(
-    domain ? ["stellar-toml", domain] : null,
+    enabled && domain ? ["stellar-toml", domain] : null,
     async () => {
       const toml = await StellarToml.Resolver.resolve(domain!);
       return toml as StellarTomlData;
     },
-    options
+    swrOptions
   );
 }
