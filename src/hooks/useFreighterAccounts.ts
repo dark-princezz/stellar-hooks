@@ -8,7 +8,7 @@
  * @license MIT
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { requestAccess } from "@stellar/freighter-api";
 import { useFreighter } from "./useFreighter";
 import { asPublicKey } from "../types";
@@ -84,21 +84,39 @@ export interface UseFreighterAccountsReturn {
   find: (target: StellarPublicKey | null | undefined) => StellarPublicKey | null;
 }
 
-// ─── localStorage helpers ─────────────────────────────────────────────────────
+// ─── localStorage & external store helpers ────────────────────────────────────
 
-function readStored(storageKey: string, maxHistory: number): StellarPublicKey[] {
-  if (typeof window === "undefined" || !window.localStorage) return [];
+const EMPTY_ACCOUNTS: StellarPublicKey[] = [];
+const getServerSnapshot = (): StellarPublicKey[] => EMPTY_ACCOUNTS;
+
+interface AccountStoreEntry {
+  raw: string | null;
+  list: StellarPublicKey[];
+  listeners: Set<() => void>;
+}
+
+const accountStores = new Map<string, AccountStoreEntry>();
+let totalStoreListeners = 0;
+
+function readRawStored(storageKey: string): string | null {
+  if (typeof window === "undefined" || !window.localStorage) return null;
   try {
-    const raw = window.localStorage.getItem(storageKey);
-    if (!raw) return [];
+    return window.localStorage.getItem(storageKey);
+  } catch {
+    return null;
+  }
+}
+
+function parseStoredList(raw: string | null): StellarPublicKey[] {
+  if (!raw) return EMPTY_ACCOUNTS;
+  try {
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((k): k is string => typeof k === "string" && k.length > 0)
-      .slice(0, maxHistory) as StellarPublicKey[];
+    if (!Array.isArray(parsed)) return EMPTY_ACCOUNTS;
+    const valid = parsed.filter((k): k is string => typeof k === "string" && k.length > 0);
+    return valid.length > 0 ? (valid as StellarPublicKey[]) : EMPTY_ACCOUNTS;
   } catch {
     // Malformed JSON, storage disabled, etc. Treat as empty.
-    return [];
+    return EMPTY_ACCOUNTS;
   }
 }
 
@@ -109,6 +127,85 @@ function writeStored(storageKey: string, list: StellarPublicKey[]): void {
   } catch {
     // localStorage may be full or disabled (Safari private mode). Silent.
   }
+}
+
+function getOrCreateStore(storageKey: string): AccountStoreEntry {
+  let entry = accountStores.get(storageKey);
+  if (!entry) {
+    const raw = readRawStored(storageKey);
+    entry = {
+      raw,
+      list: parseStoredList(raw),
+      listeners: new Set(),
+    };
+    accountStores.set(storageKey, entry);
+  }
+  return entry;
+}
+
+function getAccountStoreSnapshot(storageKey: string): StellarPublicKey[] {
+  const entry = getOrCreateStore(storageKey);
+  const raw = readRawStored(storageKey);
+  if (raw !== entry.raw) {
+    entry.raw = raw;
+    entry.list = parseStoredList(raw);
+  }
+  return entry.list;
+}
+
+function updateAccountStore(
+  storageKey: string,
+  updater: (current: StellarPublicKey[]) => StellarPublicKey[] | null,
+): void {
+  const current = getAccountStoreSnapshot(storageKey);
+  const next = updater(current);
+  if (next === null) return;
+  writeStored(storageKey, next);
+  const entry = getOrCreateStore(storageKey);
+  entry.raw = readRawStored(storageKey) ?? JSON.stringify(next);
+  entry.list = next;
+  entry.listeners.forEach((listener) => listener());
+}
+
+function handleStorageEvent(e: StorageEvent): void {
+  if (e.key === null) {
+    accountStores.forEach((entry, key) => {
+      const raw = readRawStored(key);
+      if (raw !== entry.raw) {
+        entry.raw = raw;
+        entry.list = parseStoredList(raw);
+        entry.listeners.forEach((listener) => listener());
+      }
+    });
+    return;
+  }
+
+  const entry = accountStores.get(e.key);
+  if (!entry) return;
+  const raw = readRawStored(e.key);
+  if (raw !== entry.raw) {
+    entry.raw = raw;
+    entry.list = parseStoredList(raw);
+    entry.listeners.forEach((listener) => listener());
+  }
+}
+
+function subscribeAccountStore(storageKey: string, listener: () => void): () => void {
+  const entry = getOrCreateStore(storageKey);
+  entry.listeners.add(listener);
+  totalStoreListeners += 1;
+
+  if (totalStoreListeners === 1 && typeof window !== "undefined") {
+    window.addEventListener("storage", handleStorageEvent);
+  }
+
+  return () => {
+    entry.listeners.delete(listener);
+    totalStoreListeners = Math.max(0, totalStoreListeners - 1);
+    if (totalStoreListeners === 0 && typeof window !== "undefined") {
+      window.removeEventListener("storage", handleStorageEvent);
+    }
+  };
 }
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
@@ -173,8 +270,18 @@ export function useFreighterAccounts(
   const { maxHistory = DEFAULT_MAX_HISTORY, storageKey = DEFAULT_STORAGE_KEY } = options;
   const { publicKey: activeFromFreighter } = useFreighter();
 
-  const [known, setKnown] = useState<StellarPublicKey[]>(() =>
-    readStored(storageKey, maxHistory),
+  const subscribe = useCallback(
+    (listener: () => void) => subscribeAccountStore(storageKey, listener),
+    [storageKey],
+  );
+  const getSnapshot = useCallback(
+    () => getAccountStoreSnapshot(storageKey),
+    [storageKey],
+  );
+  const storedKnown = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const known = useMemo(
+    () => (storedKnown.length > maxHistory ? storedKnown.slice(0, maxHistory) : storedKnown),
+    [storedKnown, maxHistory],
   );
   const [isSwitching, setIsSwitching] = useState(false);
 
@@ -183,33 +290,18 @@ export function useFreighterAccounts(
   // detected / not connected).
   useEffect(() => {
     if (!activeFromFreighter) return;
-    setKnown((prev) => {
-      if (prev[0] === activeFromFreighter) return prev;
+    updateAccountStore(storageKey, (prev) => {
+      if (prev[0] === activeFromFreighter) return null;
       const filtered = prev.filter((k) => k !== activeFromFreighter);
-      const next = [activeFromFreighter, ...filtered].slice(0, maxHistory);
-      writeStored(storageKey, next);
-      return next;
+      return [activeFromFreighter, ...filtered].slice(0, maxHistory);
     });
   }, [activeFromFreighter, maxHistory, storageKey]);
 
-  // Multi-tab sync — react to other tabs updating the storage.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== storageKey) return;
-      setKnown(readStored(storageKey, maxHistory));
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, [storageKey, maxHistory]);
-
   const remember = useCallback(
     (pk: StellarPublicKey) => {
-      setKnown((prev) => {
+      updateAccountStore(storageKey, (prev) => {
         const filtered = prev.filter((k) => k !== pk);
-        const next = [pk, ...filtered].slice(0, maxHistory);
-        writeStored(storageKey, next);
-        return next;
+        return [pk, ...filtered].slice(0, maxHistory);
       });
     },
     [maxHistory, storageKey],
@@ -217,18 +309,13 @@ export function useFreighterAccounts(
 
   const forget = useCallback(
     (pk: StellarPublicKey) => {
-      setKnown((prev) => {
-        const next = prev.filter((k) => k !== pk);
-        writeStored(storageKey, next);
-        return next;
-      });
+      updateAccountStore(storageKey, (prev) => prev.filter((k) => k !== pk));
     },
     [storageKey],
   );
 
   const clear = useCallback(() => {
-    setKnown([]);
-    writeStored(storageKey, []);
+    updateAccountStore(storageKey, () => EMPTY_ACCOUNTS);
   }, [storageKey]);
 
   const switchAccount = useCallback(

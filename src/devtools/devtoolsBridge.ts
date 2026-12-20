@@ -25,6 +25,7 @@ declare global {
 }
 
 let subscribers: DevToolsSubscriber[] = [];
+const snapshotListeners = new Set<() => void>();
 let latestEntries: HookActivitySnapshot[] = [];
 
 /**
@@ -36,6 +37,13 @@ export function emitDevToolsActivity(entries: HookActivitySnapshot[]): void {
   for (const subscriber of subscribers) {
     try {
       subscriber(entries);
+    } catch {
+      // Ignore subscriber errors
+    }
+  }
+  for (const listener of snapshotListeners) {
+    try {
+      listener();
     } catch {
       // Ignore subscriber errors
     }
@@ -65,6 +73,25 @@ export function emitDevToolsActivity(entries: HookActivitySnapshot[]): void {
  */
 export function getDevToolsHookInstances(): HookActivitySnapshot[] {
   return [...latestEntries];
+}
+
+/**
+ * Returns the current referentially stable snapshot of hook activity entries
+ * for use with React's `useSyncExternalStore`.
+ */
+export function getDevToolsSnapshot(): HookActivitySnapshot[] {
+  return latestEntries;
+}
+
+/**
+ * Subscribes a parameterless listener to devtools snapshot changes for
+ * `useSyncExternalStore` without invoking the listener synchronously on subscribe.
+ */
+export function subscribeDevToolsSnapshot(listener: () => void): () => void {
+  snapshotListeners.add(listener);
+  return () => {
+    snapshotListeners.delete(listener);
+  };
 }
 
 /**

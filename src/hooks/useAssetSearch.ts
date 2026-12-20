@@ -5,7 +5,7 @@
  * @license MIT
  */
 
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { RateLimitedError } from "../utils/errors";
 
 export interface StellarAssetRating {
@@ -118,8 +118,10 @@ export function useAssetSearch(
   const search = (query: string): Promise<void> => {
     return new Promise<void>((resolve) => {
       if (!enabled || !query.trim()) {
-        setResults([]);
-        setError(null);
+        startTransition(() => {
+          setResults([]);
+          setError(null);
+        });
         resolve();
         return;
       }
@@ -185,8 +187,10 @@ export function useAssetSearch(
             transformedResults = transformedResults.filter((a) => (a.rating?.average ?? 0) >= minRating);
           }
 
-          setResults(transformedResults);
-          setLastFetchedAt(new Date());
+          startTransition(() => {
+            setResults(transformedResults);
+            setLastFetchedAt(new Date());
+          });
         } catch (err) {
           // Ignore abort errors (from cancellation)
           if (err instanceof Error && err.name === "AbortError") {

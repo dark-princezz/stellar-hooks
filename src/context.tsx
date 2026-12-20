@@ -5,7 +5,7 @@
  * @license MIT
  */
 
-import React, { createContext, useContext, useMemo, useState, useCallback, useEffect, useRef } from "react";
+import React, { createContext, useContext, useMemo, useState, useCallback, useEffect, useRef, startTransition } from "react";
 import type {
   HookActivitySnapshot,
   StellarContextValue,
@@ -196,17 +196,22 @@ export function StellarHooksProvider({
   }, [storage]);
 
   const switchNetwork = useCallback((newNetwork: StellarNetwork, newCustomConfig?: CustomNetworkConfig) => {
-    setNetwork(newNetwork);
-    setNetworkVersion((v) => v + 1); // Increment version to invalidate in-flight requests
-    setNetworkEpoch((e) => e + 1); // Increment epoch to invalidate in-flight query hooks
     storage.setItem(NETWORK_STORAGE_KEY, newNetwork);
-
     if (newNetwork === "custom" && newCustomConfig) {
-      setCustomHorizonUrl(newCustomConfig.horizonUrl);
-      setCustomSorobanRpcUrl(newCustomConfig.sorobanRpcUrl);
-      setCustomPassphrase(newCustomConfig.networkPassphrase);
       storage.setItem(CUSTOM_CONFIG_STORAGE_KEY, JSON.stringify(stripHeadersForStorage(newCustomConfig)));
     }
+
+    startTransition(() => {
+      setNetwork(newNetwork);
+      setNetworkVersion((v) => v + 1); // Increment version to invalidate in-flight requests
+      setNetworkEpoch((e) => e + 1); // Increment epoch to invalidate in-flight query hooks
+
+      if (newNetwork === "custom" && newCustomConfig) {
+        setCustomHorizonUrl(newCustomConfig.horizonUrl);
+        setCustomSorobanRpcUrl(newCustomConfig.sorobanRpcUrl);
+        setCustomPassphrase(newCustomConfig.networkPassphrase);
+      }
+    });
   }, [storage]);
 
   const baseConfig = useMemo<NetworkConfig>(() => {
@@ -309,11 +314,13 @@ export function StellarHooksProvider({
         updatedAt: new Date(),
       };
 
-      setHookEntries((previous) => {
-        const filtered = previous.filter((item) => item.id !== id);
-        return [snapshot, ...filtered].sort(
-          (left, right) => right.updatedAt.getTime() - left.updatedAt.getTime(),
-        );
+      startTransition(() => {
+        setHookEntries((previous) => {
+          const filtered = previous.filter((item) => item.id !== id);
+          return [snapshot, ...filtered].sort(
+            (left, right) => right.updatedAt.getTime() - left.updatedAt.getTime(),
+          );
+        });
       });
 
       return id;
@@ -323,26 +330,30 @@ export function StellarHooksProvider({
 
   const updateHookActivity = useCallback(
     (id: string, entry: Omit<HookActivityRegistration, "id">) => {
-      setHookEntries((previous) => {
-        const nextEntry: HookActivitySnapshot = {
-          id,
-          name: entry.name,
-          status: entry.status,
-          lastError: entry.lastError,
-          updatedAt: new Date(),
-        };
+      startTransition(() => {
+        setHookEntries((previous) => {
+          const nextEntry: HookActivitySnapshot = {
+            id,
+            name: entry.name,
+            status: entry.status,
+            lastError: entry.lastError,
+            updatedAt: new Date(),
+          };
 
-        const filtered = previous.filter((item) => item.id !== id);
-        return [nextEntry, ...filtered].sort(
-          (left, right) => right.updatedAt.getTime() - left.updatedAt.getTime(),
-        );
+          const filtered = previous.filter((item) => item.id !== id);
+          return [nextEntry, ...filtered].sort(
+            (left, right) => right.updatedAt.getTime() - left.updatedAt.getTime(),
+          );
+        });
       });
     },
     [],
   );
 
   const unregisterHookActivity = useCallback((id: string) => {
-    setHookEntries((previous) => previous.filter((entry) => entry.id !== id));
+    startTransition(() => {
+      setHookEntries((previous) => previous.filter((entry) => entry.id !== id));
+    });
   }, []);
 
   useEffect(() => {

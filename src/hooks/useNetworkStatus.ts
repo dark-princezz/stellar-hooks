@@ -5,7 +5,7 @@
  * @license MIT
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { useStellarContext } from "../context";
 import { getHorizonServer, getRpcServer } from "../utils/memoizedServers";
 import type { StellarNetwork } from "../types";
@@ -97,18 +97,18 @@ export function useNetworkStatus(
     }
 
     if (!cancelledRef.current) {
-      setState((prev) => ({
-        network,
-        isHorizonHealthy,
-        isRpcHealthy,
-        // Keep the last known ledger if this check couldn't reach Horizon.
-        ledger: ledger ?? prev.ledger,
-        horizonLatency,
-        rpcLatency,
-      }));
-    }
-    if (!cancelledRef.current) {
-      setIsLoading(false);
+      startTransition(() => {
+        setState((prev) => ({
+          network,
+          isHorizonHealthy,
+          isRpcHealthy,
+          // Keep the last known ledger if this check couldn't reach Horizon.
+          ledger: ledger ?? prev.ledger,
+          horizonLatency,
+          rpcLatency,
+        }));
+        setIsLoading(false);
+      });
     }
   }, [horizonServer, rpcServer, network]);
 
