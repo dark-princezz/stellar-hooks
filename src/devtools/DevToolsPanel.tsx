@@ -5,11 +5,19 @@
  * @license MIT
  */
 
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import React, { useState, useMemo, useCallback, useSyncExternalStore, useDeferredValue, useTransition } from "react";
 import type { HookActivitySnapshot } from "../types";
 import { useOptionalStellarHookDebugContext } from "../context";
-import { subscribeToDevToolsActivity, clearDevToolsActivity } from "./devtoolsBridge";
+import {
+  subscribeDevToolsSnapshot,
+  getDevToolsSnapshot,
+  clearDevToolsActivity,
+} from "./devtoolsBridge";
 import { safeJsonStringify } from "../utils/bigIntSerializer";
+
+const EMPTY_DEVTOOLS_ENTRIES: HookActivitySnapshot[] = [];
+const getEmptyDevToolsEntries = () => EMPTY_DEVTOOLS_ENTRIES;
+const noopSubscribe = () => () => {};
 
 export interface DevToolsPanelProps {
   /** Optional custom hook snapshots. If omitted, uses active context and devtools bridge. */
@@ -56,20 +64,17 @@ export function DevToolsPanel({
   onSelectInstance,
 }: DevToolsPanelProps): React.JSX.Element {
   const debugContext = useOptionalStellarHookDebugContext();
-  const [bridgeEntries, setBridgeEntries] = useState<HookActivitySnapshot[]>([]);
+  const bridgeEntries = useSyncExternalStore(
+    propEntries ? noopSubscribe : subscribeDevToolsSnapshot,
+    propEntries ? getEmptyDevToolsEntries : getDevToolsSnapshot,
+    getEmptyDevToolsEntries,
+  );
   const [searchQuery, setSearchQuery] = useState("");
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [, startTransition] = useTransition();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-
-  // Subscribe to devtools bridge if no explicit entries are provided
-  useEffect(() => {
-    if (propEntries) return;
-    const unsubscribe = subscribeToDevToolsActivity((latest) => {
-      setBridgeEntries(latest);
-    });
-    return unsubscribe;
-  }, [propEntries]);
 
   // Combine entries from props, context, or bridge
   const allEntries: HookActivitySnapshot[] = useMemo(() => {
@@ -98,15 +103,16 @@ export function DevToolsPanel({
     return counts;
   }, [allEntries]);
 
-  // Filter entries
+  // Filter entries using deferred search query so typing stays responsive
   const filteredEntries = useMemo(() => {
+    const query = deferredSearchQuery.toLowerCase();
     return allEntries.filter((entry) => {
       // Search filter
       const matchesSearch =
-        !searchQuery ||
-        entry.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        entry.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (entry.lastError && entry.lastError.toLowerCase().includes(searchQuery.toLowerCase()));
+        !query ||
+        entry.name.toLowerCase().includes(query) ||
+        entry.id.toLowerCase().includes(query) ||
+        (entry.lastError && entry.lastError.toLowerCase().includes(query));
 
       if (!matchesSearch) return false;
 
@@ -133,7 +139,7 @@ export function DevToolsPanel({
       }
       return true;
     });
-  }, [allEntries, searchQuery, statusFilter]);
+  }, [allEntries, deferredSearchQuery, statusFilter]);
 
   // Auto-select first entry if none selected
   const activeSelectedId = useMemo(() => {
@@ -305,7 +311,7 @@ export function DevToolsPanel({
             <button
               key={tab}
               type="button"
-              onClick={() => setStatusFilter(tab)}
+              onClick={() => startTransition(() => setStatusFilter(tab))}
               style={{
                 background: active ? theme.surface : "transparent",
                 color: active ? theme.accent : theme.textMuted,

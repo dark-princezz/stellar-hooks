@@ -1,5 +1,7 @@
+import { useMutation } from "@tanstack/react-query";
 import { describe, it, expect, vi } from "vitest";
 import { useFreighterQuery } from "../hooks/useFreighterQuery";
+import { freighterKeys } from "../queryKeys";
 
 const mockConnect = vi.fn();
 const mockWallet = {
@@ -21,12 +23,13 @@ vi.mock("stellar-hooks", () => ({
 }));
 
 vi.mock("@tanstack/react-query", () => ({
-  useMutation: vi.fn(({ mutationFn: _ }) => ({
+  useMutation: vi.fn(({ mutationFn: _, mutationKey }) => ({
     mutate: vi.fn(),
     isPending: false,
     isError: false,
     isSuccess: false,
     error: null,
+    _mutationKey: mutationKey,
   })),
 }));
 
@@ -44,6 +47,14 @@ describe("useFreighterQuery", () => {
       isConnected: false,
       publicKey: null,
     });
+  });
+
+  it("uses the exported mutation key factory", () => {
+    useFreighterQuery();
+
+    const calls = vi.mocked(useMutation).mock.calls;
+    const options = calls[calls.length - 1]?.[0];
+    expect(options?.mutationKey).toEqual(freighterKeys.connect());
   });
 
   it("exposes sign helpers on wallet", () => {

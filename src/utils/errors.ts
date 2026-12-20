@@ -504,18 +504,40 @@ export class RateLimitedError extends StellarHookError {
 export class SimulationError extends StellarHookError {
   /** RPC-level error code (e.g. `"host_error"`, `"txn_failed"`) when available. */
   public readonly errorCode: string | undefined;
+  /** Soroban diagnostic events returned with a failed simulation (#1376). */
+  public readonly diagnosticEvents: unknown[] | undefined;
 
   constructor(
     message: string,
-    options?: { cause?: unknown; errorCode?: string; context?: Record<string, unknown> }
+    options?: {
+      cause?: unknown;
+      errorCode?: string;
+      context?: Record<string, unknown>;
+      diagnosticEvents?: unknown[];
+      txHash?: string;
+      resultXdr?: string;
+    }
   ) {
     super(message, {
       code: ErrorCode.SIMULATION_ERROR,
       cause: options?.cause,
-      context: { ...options?.context, errorCode: options?.errorCode },
+      context: {
+        ...options?.context,
+        errorCode: options?.errorCode,
+        ...(options?.diagnosticEvents !== undefined
+          ? { diagnosticEvents: options.diagnosticEvents }
+          : {}),
+      },
+      txHash: options?.txHash,
+      resultXdr: options?.resultXdr,
     });
     this.name = "SimulationError";
     this.errorCode = options?.errorCode;
+    this.diagnosticEvents =
+      options?.diagnosticEvents ??
+      (Array.isArray(options?.context?.diagnosticEvents)
+        ? options.context.diagnosticEvents
+        : undefined);
     if (Error.captureStackTrace) {
       Error.captureStackTrace(this, SimulationError);
     }

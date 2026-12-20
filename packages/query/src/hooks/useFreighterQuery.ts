@@ -9,6 +9,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useFreighter } from "stellar-hooks";
 import type { UseFreighterQueryOptions, UseFreighterQueryReturn } from "../types";
+import { freighterKeys } from "../queryKeys";
 
 /**
  * React Query adapter for `useFreighter`.
@@ -41,6 +42,7 @@ export function useFreighterQuery(
   } = useFreighter();
 
   const { mutate, isPending, isError, isSuccess, error } = useMutation<void, Error, void>({
+    mutationKey: freighterKeys.connect(),
     mutationFn: () => freighterConnect(),
     ...options,
   });

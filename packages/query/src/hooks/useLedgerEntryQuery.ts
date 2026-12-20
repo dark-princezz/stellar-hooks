@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { rpc, xdr } from "@stellar/stellar-sdk";
 import { useStellarContext } from "stellar-hooks";
 import type { UseLedgerEntryQueryOptions } from "../types";
+import { ledgerEntryKeys } from "../queryKeys";
 
 /**
  * React Query adapter for reading a raw Soroban ledger entry by its XDR key.
@@ -43,7 +44,7 @@ export function useLedgerEntryQuery(
   const keyXdr = ledgerKey ? ledgerKey.toXDR("base64") : null;
 
   return useQuery<rpc.Api.LedgerEntryResult | null>({
-    queryKey: ["ledgerEntry", keyXdr, sorobanRpcUrl],
+    queryKey: ledgerEntryKeys.detail(keyXdr, sorobanRpcUrl),
     queryFn: async () => {
       if (!ledgerKey) return null;
       const server = new rpc.Server(sorobanRpcUrl);

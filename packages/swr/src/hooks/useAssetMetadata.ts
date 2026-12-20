@@ -18,6 +18,15 @@ export interface AssetMetadata {
   [key: string]: any;
 }
 
+export interface UseAssetMetadataSWROptions {
+  /**
+   * Whether the lookup is enabled. Defaults to `false` because resolving
+   * asset metadata contacts the issuer's third-party `stellar.toml` server,
+   * which reveals which asset addresses the user is viewing.
+   */
+  enabled?: boolean;
+}
+
 /**
  * Resolves asset issuer info via stellar.toml, powered by SWR.
  *
@@ -26,18 +35,21 @@ export interface AssetMetadata {
  *
  * @example
  * ```tsx
- * const { metadata, isLoading, error } = useAssetMetadata("USDC", "GISSUER...");
+ * const { metadata, isLoading, error } = useAssetMetadata("USDC", "GISSUER...", { enabled: true });
  * ```
  */
 export function useAssetMetadata(
   assetCode: string | null | undefined,
-  assetIssuer: string | null | undefined
+  assetIssuer: string | null | undefined,
+  options: UseAssetMetadataSWROptions = {}
 ) {
+  const { enabled = false } = options;
+
   const {
     data: accountData,
     isLoading: isAccountLoading,
     error: accountError,
-  } = useStellarAccount(assetIssuer, { enabled: !!assetIssuer });
+  } = useStellarAccount(assetIssuer, { enabled: Boolean(enabled && assetIssuer) });
 
   const homeDomain = accountData?.raw?.home_domain;
 
@@ -45,7 +57,7 @@ export function useAssetMetadata(
     data: tomlData,
     isLoading: isTomlLoading,
     error: tomlError,
-  } = useStellarToml(homeDomain);
+  } = useStellarToml(homeDomain, { enabled: Boolean(enabled && homeDomain) });
 
   const metadata = useMemo<AssetMetadata | null>(() => {
     if (!tomlData || !tomlData.CURRENCIES || !assetCode || !assetIssuer)

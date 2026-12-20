@@ -1,7 +1,8 @@
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { DevToolsPanel } from "./DevToolsPanel";
+import { emitDevToolsActivity, clearDevToolsActivity } from "./devtoolsBridge";
 import type { HookActivitySnapshot } from "../types";
 
 describe("DevToolsPanel", () => {
@@ -134,5 +135,23 @@ describe("DevToolsPanel", () => {
     expect(writeText).toHaveBeenCalledOnce();
     const json = writeText.mock.calls[0][0] as string;
     expect(() => JSON.parse(json)).not.toThrow();
+  });
+
+  it("subscribes to devtoolsBridge updates via useSyncExternalStore when entries prop is omitted", () => {
+    clearDevToolsActivity();
+    render(<DevToolsPanel />);
+    expect(screen.getByText("0 active")).toBeInTheDocument();
+
+    act(() => {
+      emitDevToolsActivity(sampleEntries);
+    });
+
+    expect(screen.getByText("3 active")).toBeInTheDocument();
+    expect(screen.getByText("useFreighter")).toBeInTheDocument();
+
+    act(() => {
+      clearDevToolsActivity();
+    });
+    expect(screen.getByText("0 active")).toBeInTheDocument();
   });
 });

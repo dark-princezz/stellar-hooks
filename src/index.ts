@@ -39,6 +39,12 @@ export type {
   SignAlbedoMessageOptions,
   UseAlbedoReturn,
 } from "./hooks/useAlbedo";
+export { useConnectors } from "./hooks/useConnectors";
+export type {
+  StellarConnector,
+  UseConnectorsOptions,
+  UseConnectorsReturn,
+} from "./hooks/useConnectors";
 export { useWallet } from "./hooks/useWallet";
 export type {
   UseWalletOptions,
@@ -413,7 +419,11 @@ export type {
   UseStellarTomlOptions,
   UseStellarTomlReturn,
 } from "./hooks/useStellarToml";
-export type { AssetMetadata, UseAssetMetadataReturn } from "./hooks/useAssetMetadata";
+export type {
+  AssetMetadata,
+  UseAssetMetadataOptions,
+  UseAssetMetadataReturn,
+} from "./hooks/useAssetMetadata";
 
 export type { UseStellarOffersOptions, UseStellarOffersReturn } from "./hooks/useStellarOffers";
 export type { UseEffectsOptions, UseEffectsReturn } from "./hooks/useEffects";
@@ -608,6 +618,22 @@ export {
   headersFingerprint,
 } from "./utils/rpcHeaders";
 export type { RpcHeaders, RpcHeaderMap, RpcHeadersFactory } from "./utils/rpcHeaders";
+
+// Typed config object for the provider
+export { createConfig, StellarConfigError } from "./utils/createConfig";
+export type { CreateConfigParameters, StellarConfig } from "./utils/createConfig";
+
+// Message signature verification (SEP-53 and raw)
+export {
+  verifyMessage,
+  messageSigningPayload,
+  SEP53_MESSAGE_PREFIX,
+} from "./utils/verifyMessage";
+export type {
+  VerifyMessageOptions,
+  VerifyMessageScheme,
+  VerifyMessageSignatureFormat,
+} from "./utils/verifyMessage";
 export {
   createRpcServer,
   createHorizonServer,
@@ -769,6 +795,22 @@ export type {
   UseSignTransactionOptions,
   UseSignTransactionReturn,
 } from "./hooks/useSignTransaction";
+
+export { useSignMessage } from "./hooks/useSignMessage";
+export type {
+  SignMessageOptions,
+  UseSignMessageOptions,
+  UseSignMessageReturn,
+} from "./hooks/useSignMessage";
+
+export { useWaitForTransaction } from "./hooks/useWaitForTransaction";
+export type {
+  TransactionFailure,
+  UseWaitForTransactionOptions,
+  UseWaitForTransactionReturn,
+  WaitForTransactionResult,
+  WaitForTransactionStatus,
+} from "./hooks/useWaitForTransaction";
 
 export { useAccountLiquidityPositions } from "./hooks/useAccountLiquidityPositions";
 export type {
@@ -1225,3 +1267,48 @@ export type {
   UseRegulatedAssetApprovalOptions,
   UseRegulatedAssetApprovalReturn,
 } from "./hooks/useRegulatedAssetApproval";
+
+// Scoped temporary session keys (#1238, #1239, #1241)
+export { useSessionKey } from "./hooks/useSessionKey";
+export type {
+  AuthorizeSessionParams,
+  RevokeSessionParams,
+  CreateSessionOverrides,
+  UseSessionKeyOptions,
+  UseSessionKeyReturn,
+} from "./hooks/useSessionKey";
+export {
+  DEFAULT_SESSION_KEY_TTL_MS,
+  DEFAULT_SESSION_KEY_STORAGE_KEY,
+  SessionKeyScopeError,
+  normalizeSessionAssetKey,
+  parseSessionAmount,
+  validateSessionKeyScope,
+  createEmptySessionUsage,
+  toSessionKeyInfo,
+  inspectTransactionForScope,
+  checkSessionKeyScope,
+  checkInvocationScope,
+  applySessionKeyUsage,
+  encryptSessionPayload,
+  decryptSessionPayload,
+  saveSessionKeyRecord,
+  loadSessionKeyRecord,
+  removeSessionKeyRecord,
+  clearAllMemorySessionKeys,
+} from "./utils/sessionKey";
+export type {
+  SessionKeySpendLimit,
+  SessionKeyContractPermission,
+  SessionKeyScope,
+  SessionKeyUsage,
+  SessionKeyPersistenceMode,
+  SessionKeyPersistenceOptions,
+  SessionKeyInfo,
+  SessionKeyRecord,
+  SessionKeyScopeViolationCode,
+  SessionKeyScopeCheckResult,
+  SessionKeyInvocationCheck,
+  InspectedContractCall,
+  InspectedTransaction,
+} from "./utils/sessionKey";

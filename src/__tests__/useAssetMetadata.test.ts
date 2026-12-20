@@ -197,6 +197,22 @@ describe("useAssetMetadata", () => {
     });
   });
 
+  it("disables account and stellar.toml lookups by default when enabled is omitted", () => {
+    setupAccountSuccess();
+    setupToml();
+    mockUseStellarAccount.mockClear();
+    mockUseStellarToml.mockClear();
+
+    renderHook(() => useAssetMetadata(MOCK_ASSET_CODE, MOCK_ISSUER));
+
+    expect(mockUseStellarAccount).toHaveBeenCalledWith(MOCK_ISSUER, {
+      enabled: false,
+    });
+    expect(mockUseStellarToml).toHaveBeenCalledWith(MOCK_HOME_DOMAIN, {
+      enabled: false,
+    });
+  });
+
   // ── Successful metadata resolution ───────────────────────────────────────
 
   it("resolves asset metadata when a matching CURRENCIES entry exists", async () => {
@@ -204,7 +220,7 @@ describe("useAssetMetadata", () => {
     setupTomlSuccess();
 
     const { result } = renderHook(() =>
-      useAssetMetadata(MOCK_ASSET_CODE, MOCK_ISSUER)
+      useAssetMetadata(MOCK_ASSET_CODE, MOCK_ISSUER, { enabled: true })
     );
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -395,10 +411,10 @@ describe("useAssetMetadata", () => {
     setupToml();
 
     const { result } = renderHook(() =>
-      useAssetMetadata(MOCK_ASSET_CODE, MOCK_ISSUER)
+      useAssetMetadata(MOCK_ASSET_CODE, MOCK_ISSUER, { enabled: true })
     );
 
-    expect(mockUseStellarToml).toHaveBeenCalledWith(undefined);
+    expect(mockUseStellarToml).toHaveBeenCalledWith(undefined, { enabled: false });
     expect(result.current.metadata).toBeNull();
   });
 

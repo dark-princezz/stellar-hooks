@@ -84,10 +84,14 @@ export interface UseWalletOptions {
  * Return type for the useWallet hook.
  */
 export interface UseWalletReturn {
+  /** All wallet connectors, sorted with installed wallets first */
+  wallets: WalletInfo[];
   /** Array of detected wallet IDs that are available in the current browser */
   availableWallets: WalletId[];
   /** Currently active wallet ID, or null if no wallet is connected */
   activeWallet: WalletId | null;
+  /** Metadata for the active wallet, or null if none is active */
+  activeWalletInfo: WalletInfo | null;
   /** Connected wallet's public key (G...), or null if not connected */
   publicKey: StellarPublicKey | null;
   /** Whether a wallet is currently connected */
@@ -98,6 +102,10 @@ export interface UseWalletReturn {
   isConnecting: boolean;
   /** True while a message signing operation is in progress */
   isSigningMessage: boolean;
+  /** True while a transaction signing operation is in progress */
+  isSigningTransaction: boolean;
+  /** True while an auth-entry signing operation is in progress */
+  isSigningAuthEntry: boolean;
   /** Any error that occurred during wallet operations */
   error: Error | null;
   /** Set the active wallet (does not automatically connect) */

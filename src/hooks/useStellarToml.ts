@@ -73,6 +73,11 @@ export interface StellarTomlData {
 }
 
 export interface UseStellarTomlOptions {
+  /**
+   * Whether the lookup is enabled. Defaults to `false` because fetching
+   * `stellar.toml` contacts a third-party domain server.
+   */
+  enabled?: boolean;
   /** Time-to-live for cache in milliseconds (default: 300000 = 5 minutes) */
   cacheTTL?: number;
   /** Allow resolving over plain HTTP instead of HTTPS (default: false) */
@@ -180,7 +185,7 @@ export function useStellarToml(
   domain: string | null | undefined,
   options: UseStellarTomlOptions = {},
 ): UseStellarTomlReturn {
-  const { cacheTTL = 300000, allowHttp, timeout } = options;
+  const { enabled = false, cacheTTL = 300000, allowHttp, timeout } = options;
   const [data, setData] = useState<StellarTomlData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
@@ -222,7 +227,7 @@ export function useStellarToml(
 
   useEffect(() => {
     cancelledRef.current = false;
-    if (domain) {
+    if (enabled && domain) {
       void refetch();
       return () => {
         cancelledRef.current = true;
@@ -236,7 +241,7 @@ export function useStellarToml(
     return () => {
       cancelledRef.current = true;
     };
-  }, [domain, refetch]);
+  }, [enabled, domain, refetch]);
 
   return {
     data,

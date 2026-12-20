@@ -5,7 +5,7 @@
  * @license MIT
  */
 
-import React, { createContext, useContext, useMemo, useState, useCallback, useEffect, useRef } from "react";
+import React, { createContext, useContext, useMemo, useState, useCallback, useEffect, useRef, startTransition } from "react";
 import type {
   HookActivitySnapshot,
   StellarContextValue,
@@ -24,6 +24,8 @@ import {
 import type { StorageAdapter } from "./utils/storageAdapter";
 import type { EndpointHealth } from "./utils/endpointSelection";
 import { useEndpointSelector } from "./utils/useEndpointSelector";
+import type { RpcHeaders } from "./utils/rpcHeaders";
+import { headersFingerprint } from "./utils/rpcHeaders";
 
 const NETWORK_STORAGE_KEY = "stellar-hooks:network";
 const CUSTOM_CONFIG_STORAGE_KEY = "stellar-hooks:custom-config";
@@ -101,20 +103,23 @@ function stripHeadersForStorage(config: CustomNetworkConfig): CustomNetworkConfi
  * Wrap your app (or the portion that needs Stellar) with this provider.
  */
 export function StellarHooksProvider({
-  network: initialNetwork,
-  horizonUrl: initialHorizonUrl,
-  sorobanRpcUrl: initialSorobanRpcUrl,
-  networkPassphrase: initialNetworkPassphrase,
-  horizonFallbackUrls: initialHorizonFallbackUrls,
-  sorobanRpcFallbackUrls: initialSorobanRpcFallbackUrls,
-  customConfig: initialCustomConfig,
-  cacheAdapter,
-  middleware,
-  walletAdapters,
-  storageAdapter: storageAdapterProp,
-  horizonUrls = NO_URLS,
-  sorobanRpcUrls = NO_URLS,
-  endpointSelection,
+  config: configProp,
+  network: initialNetwork = configProp?.network,
+  horizonUrl: initialHorizonUrl = configProp?.horizonUrl,
+  sorobanRpcUrl: initialSorobanRpcUrl = configProp?.sorobanRpcUrl,
+  networkPassphrase: initialNetworkPassphrase = configProp?.networkPassphrase,
+  horizonFallbackUrls: initialHorizonFallbackUrls = configProp?.horizonFallbackUrls,
+  sorobanRpcFallbackUrls: initialSorobanRpcFallbackUrls = configProp?.sorobanRpcFallbackUrls,
+  customConfig: initialCustomConfig = configProp?.customConfig,
+  cacheAdapter = configProp?.cacheAdapter,
+  middleware = configProp?.middleware,
+  walletAdapters = configProp?.walletAdapters,
+  storageAdapter: storageAdapterProp = configProp?.storageAdapter,
+  horizonUrls = configProp?.horizonUrls ?? NO_URLS,
+  sorobanRpcUrls = configProp?.sorobanRpcUrls ?? NO_URLS,
+  endpointSelection = configProp?.endpointSelection,
+  rpcHeaders: rpcHeadersProp = configProp?.rpcHeaders,
+  horizonHeaders: horizonHeadersProp = configProp?.horizonHeaders,
   children,
 }: StellarHooksProviderProps) {
   const rpcHeaders = useStableHeaders(rpcHeadersProp ?? initialCustomConfig?.rpcHeaders);
@@ -191,17 +196,22 @@ export function StellarHooksProvider({
   }, [storage]);
 
   const switchNetwork = useCallback((newNetwork: StellarNetwork, newCustomConfig?: CustomNetworkConfig) => {
-    setNetwork(newNetwork);
-    setNetworkVersion((v) => v + 1); // Increment version to invalidate in-flight requests
-    setNetworkEpoch((e) => e + 1); // Increment epoch to invalidate in-flight query hooks
     storage.setItem(NETWORK_STORAGE_KEY, newNetwork);
-
     if (newNetwork === "custom" && newCustomConfig) {
-      setCustomHorizonUrl(newCustomConfig.horizonUrl);
-      setCustomSorobanRpcUrl(newCustomConfig.sorobanRpcUrl);
-      setCustomPassphrase(newCustomConfig.networkPassphrase);
       storage.setItem(CUSTOM_CONFIG_STORAGE_KEY, JSON.stringify(stripHeadersForStorage(newCustomConfig)));
     }
+
+    startTransition(() => {
+      setNetwork(newNetwork);
+      setNetworkVersion((v) => v + 1); // Increment version to invalidate in-flight requests
+      setNetworkEpoch((e) => e + 1); // Increment epoch to invalidate in-flight query hooks
+
+      if (newNetwork === "custom" && newCustomConfig) {
+        setCustomHorizonUrl(newCustomConfig.horizonUrl);
+        setCustomSorobanRpcUrl(newCustomConfig.sorobanRpcUrl);
+        setCustomPassphrase(newCustomConfig.networkPassphrase);
+      }
+    });
   }, [storage]);
 
   const baseConfig = useMemo<NetworkConfig>(() => {
@@ -304,11 +314,13 @@ export function StellarHooksProvider({
         updatedAt: new Date(),
       };
 
-      setHookEntries((previous) => {
-        const filtered = previous.filter((item) => item.id !== id);
-        return [snapshot, ...filtered].sort(
-          (left, right) => right.updatedAt.getTime() - left.updatedAt.getTime(),
-        );
+      startTransition(() => {
+        setHookEntries((previous) => {
+          const filtered = previous.filter((item) => item.id !== id);
+          return [snapshot, ...filtered].sort(
+            (left, right) => right.updatedAt.getTime() - left.updatedAt.getTime(),
+          );
+        });
       });
 
       return id;
@@ -318,26 +330,30 @@ export function StellarHooksProvider({
 
   const updateHookActivity = useCallback(
     (id: string, entry: Omit<HookActivityRegistration, "id">) => {
-      setHookEntries((previous) => {
-        const nextEntry: HookActivitySnapshot = {
-          id,
-          name: entry.name,
-          status: entry.status,
-          lastError: entry.lastError,
-          updatedAt: new Date(),
-        };
+      startTransition(() => {
+        setHookEntries((previous) => {
+          const nextEntry: HookActivitySnapshot = {
+            id,
+            name: entry.name,
+            status: entry.status,
+            lastError: entry.lastError,
+            updatedAt: new Date(),
+          };
 
-        const filtered = previous.filter((item) => item.id !== id);
-        return [nextEntry, ...filtered].sort(
-          (left, right) => right.updatedAt.getTime() - left.updatedAt.getTime(),
-        );
+          const filtered = previous.filter((item) => item.id !== id);
+          return [nextEntry, ...filtered].sort(
+            (left, right) => right.updatedAt.getTime() - left.updatedAt.getTime(),
+          );
+        });
       });
     },
     [],
   );
 
   const unregisterHookActivity = useCallback((id: string) => {
-    setHookEntries((previous) => previous.filter((entry) => entry.id !== id));
+    startTransition(() => {
+      setHookEntries((previous) => previous.filter((entry) => entry.id !== id));
+    });
   }, []);
 
   useEffect(() => {
@@ -366,8 +382,11 @@ export function StellarHooksProvider({
 }
 
 export function StellarProvider({
-  network = "testnet",
+  config,
+  network = config?.network ?? "testnet",
   customConfig,
+  rpcHeaders,
+  horizonHeaders,
   horizonFallbackUrls,
   sorobanRpcFallbackUrls,
   cacheAdapter,
@@ -381,8 +400,11 @@ export function StellarProvider({
 }: StellarProviderProps) {
   return (
     <StellarHooksProvider
+      config={config}
       network={network}
       customConfig={customConfig}
+      rpcHeaders={rpcHeaders}
+      horizonHeaders={horizonHeaders}
       horizonFallbackUrls={horizonFallbackUrls}
       sorobanRpcFallbackUrls={sorobanRpcFallbackUrls}
       cacheAdapter={cacheAdapter}

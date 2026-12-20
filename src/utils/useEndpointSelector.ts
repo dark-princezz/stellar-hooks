@@ -5,7 +5,7 @@
  * @license MIT
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import {
   checkEndpoint,
   DEFAULT_ENDPOINT_SELECTION,
@@ -64,9 +64,11 @@ export function useEndpointSelector(
       );
       if (cancelled) return;
       const endpoints = rankEndpoints(results, maxLedgerLag);
-      setState((previous) => {
-        const current = previous.key === key ? previous.url : (urls[0] as string);
-        return { key, endpoints, url: selectEndpoint(endpoints, current, switchThreshold) };
+      startTransition(() => {
+        setState((previous) => {
+          const current = previous.key === key ? previous.url : (urls[0] as string);
+          return { key, endpoints, url: selectEndpoint(endpoints, current, switchThreshold) };
+        });
       });
     };
     const check = () => {

@@ -16,15 +16,21 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test:testnet": "vitest run tests/integration/testnet",
+    "bench": "vitest bench --run",
+    "bench:watch": "vitest bench",
     "test:templates": "node scripts/smoke-test-templates.mjs",
+    "test:codegen": "npm test --workspace @stellar-hooks/codegen",
     "check:links": "node scripts/check-links.mjs",
     "check:guide-versions": "node scripts/check-guide-versions.mjs",
     "check:circular": "node scripts/check-circular-deps.mjs",
     "check:snippets": "node scripts/check-snippets.mjs",
+    "check:generated": "node scripts/check-generated.mjs",
+    "generate": "node scripts/check-generated.mjs --write",
     "check:circular:warn": "node scripts/check-circular-deps.mjs --warn",
     "check:circular:graph": "node scripts/check-circular-deps.mjs --graph",
     "commitlint": "commitlint --edit",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check:pkg": "publint && attw --pack ."
   },
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -345,6 +351,17 @@
         "default": "./dist/hooks/useSignTransaction.js"
       }
     },
+    "./useSignMessage": {
+      "types": "./dist/hooks/useSignMessage.d.ts",
+      "import": {
+        "types": "./dist/hooks/useSignMessage.d.mts",
+        "default": "./dist/hooks/useSignMessage.mjs"
+      },
+      "require": {
+        "types": "./dist/hooks/useSignMessage.d.ts",
+        "default": "./dist/hooks/useSignMessage.js"
+      }
+    },
     "./useTransactionStatus": {
       "types": "./dist/hooks/useTransactionStatus.d.ts",
       "import": {
@@ -354,6 +371,17 @@
       "require": {
         "types": "./dist/hooks/useTransactionStatus.d.ts",
         "default": "./dist/hooks/useTransactionStatus.js"
+      }
+    },
+    "./useWaitForTransaction": {
+      "types": "./dist/hooks/useWaitForTransaction.d.ts",
+      "import": {
+        "types": "./dist/hooks/useWaitForTransaction.d.mts",
+        "default": "./dist/hooks/useWaitForTransaction.mjs"
+      },
+      "require": {
+        "types": "./dist/hooks/useWaitForTransaction.d.ts",
+        "default": "./dist/hooks/useWaitForTransaction.js"
       }
     },
     "./useWallet": {
@@ -640,6 +668,17 @@
       "require": {
         "types": "./dist/hooks/useSequenceNumber.d.ts",
         "default": "./dist/hooks/useSequenceNumber.js"
+      }
+    },
+    "./useSessionKey": {
+      "types": "./dist/hooks/useSessionKey.d.ts",
+      "import": {
+        "types": "./dist/hooks/useSessionKey.d.mts",
+        "default": "./dist/hooks/useSessionKey.mjs"
+      },
+      "require": {
+        "types": "./dist/hooks/useSessionKey.d.ts",
+        "default": "./dist/hooks/useSessionKey.js"
       }
     },
     "./useSorobanContract": {
@@ -1109,10 +1148,18 @@
   "peerDependencies": {
     "@walletconnect/sign-client": ">=2.0.0",
     "react": ">=18.0.0",
-    "react-dom": ">=18.0.0"
+    "react-dom": ">=18.0.0",
+    "@stellar/freighter-api": "*",
+    "@creit.tech/stellar-wallets-kit": "*"
   },
   "peerDependenciesMeta": {
     "@walletconnect/sign-client": {
+      "optional": true
+    },
+    "@stellar/freighter-api": {
+      "optional": true
+    },
+    "@creit.tech/stellar-wallets-kit": {
       "optional": true
     }
   },
@@ -1167,7 +1214,9 @@
     "typescript": "^5.4.0",
     "vite": "^5.0.0",
     "vitepress": "^1.5.0",
-    "vitest": "^1.6.0"
+    "vitest": "^1.6.0",
+    "publint": "^0.2.0",
+    "@arethewrongways/cli": "^0.17.0"
   },
   "lint-staged": {
     "*.{ts,tsx}": "eslint --fix"
