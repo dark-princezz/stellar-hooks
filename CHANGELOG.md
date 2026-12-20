@@ -10,6 +10,10 @@ For breaking changes and migration steps, see [MIGRATION.md](MIGRATION.md).
 ## [Unreleased]
 
 ### Added
+- `useKycStatus()` — read a customer's SEP-12 KYC status from an anchor and surface which fields are still required ([#983](https://github.com/dark-princezz/stellar-hooks/issues/983))
+- `useAnchorTransactionStatus()` — poll a SEP-24 anchor transaction until it reaches a terminal status, with configurable interval and stop-on-unmount cleanup ([#982](https://github.com/dark-princezz/stellar-hooks/issues/982))
+- `useAnchorWithdraw()` — start a SEP-24 interactive withdrawal and build the payment to the anchor once it reports the required memo and account ([#981](https://github.com/dark-princezz/stellar-hooks/issues/981))
+- `useAnchorDeposit()` — start a SEP-24 interactive deposit and return the interactive URL plus the resulting transaction id ([#980](https://github.com/dark-princezz/stellar-hooks/issues/980))
 - `horizonUrls`, `sorobanRpcUrls` and `endpointSelection` provider props, and `useEndpointHealth()` — use the fastest healthy endpoint and fail over when it goes down or stalls ([#1331](https://github.com/dark-princezz/stellar-hooks/issues/1331))
 - `useNotificationPermission()` — wrap the browser Notification permission flow with explicit granted/denied/default state ([#951](https://github.com/dark-princezz/stellar-hooks/issues/951))
 - `useTokenAllowance()` — read a SEP-41 spender allowance including its expiration ledger ([#967](https://github.com/dark-princezz/stellar-hooks/issues/967))
