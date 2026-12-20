@@ -53,115 +53,57 @@ export enum ErrorCode {
 export type ErrorCodeType = `${ErrorCode}` | ErrorCode;
 
 /**
- * Typed enum for common Horizon transaction result codes (#1377).
+ * Short, actionable suggested fixes for common transaction and wallet failures.
  */
-export enum TransactionResultCode {
-  TX_SUCCESS = "tx_success",
-  TX_FAILED = "tx_failed",
-  TX_TOO_EARLY = "tx_too_early",
-  TX_TOO_LATE = "tx_too_late",
-  TX_MISSING_OPERATION = "tx_missing_operation",
-  TX_BAD_SEQ = "tx_bad_seq",
-  TX_BAD_AUTH = "tx_bad_auth",
-  TX_INSUFFICIENT_BALANCE = "tx_insufficient_balance",
-  TX_NO_SOURCE_ACCOUNT = "tx_no_source_account",
-  TX_INSUFFICIENT_FEE = "tx_insufficient_fee",
-  TX_BAD_AUTH_EXTRA = "tx_bad_auth_extra",
-  TX_INTERNAL_ERROR = "tx_internal_error",
-  TX_NOT_SUPPORTED = "tx_not_supported",
-  TX_FEE_BUMP_INNER_FAILED = "tx_fee_bump_inner_failed",
-}
-
-/**
- * Typed enum for common Horizon operation result codes (#1377).
- */
-export enum OperationResultCode {
-  OP_SUCCESS = "op_success",
-  OP_BAD_AUTH = "op_bad_auth",
-  OP_NO_ACCOUNT = "op_no_account",
-  OP_NOT_SUPPORTED = "op_not_supported",
-  OP_TOO_MANY_SUBENTRIES = "op_too_many_subentries",
-  OP_EXCEEDED_WORK_LIMIT = "op_exceeded_work_limit",
-  OP_UNDERFUNDED = "op_underfunded",
-  OP_LOW_RESERVE = "op_low_reserve",
-  OP_SRC_NO_TRUST = "op_src_no_trust",
-  OP_SRC_NOT_AUTHORIZED = "op_src_not_authorized",
-  OP_NO_DESTINATION = "op_no_destination",
-  OP_NO_TRUST = "op_no_trust",
-  OP_NOT_AUTHORIZED = "op_not_authorized",
-  OP_LINE_FULL = "op_line_full",
-  OP_NO_ISSUER = "op_no_issuer",
-  OP_OVER_SOURCE_MAX = "op_over_source_max",
-  OP_UNDER_DEST_MIN = "op_under_dest_min",
-  OP_CROSS_SELF = "op_cross_self",
-  OP_BUY_NO_TRUST = "op_buy_no_trust",
-  OP_SELL_NO_TRUST = "op_sell_no_trust",
-  OP_OFFER_NOT_FOUND = "op_offer_not_found",
-  OP_MALFORMED = "op_malformed",
-  OP_ALREADY_EXISTS = "op_already_exists",
-}
-
-/**
- * Plain-language messages for Horizon transaction and operation result codes (#1375).
- */
-export const RESULT_CODE_MESSAGES: Record<string, string> = {
-  [TransactionResultCode.TX_SUCCESS]: "The transaction succeeded.",
-  [TransactionResultCode.TX_FAILED]: "One or more operations in the transaction failed.",
-  [TransactionResultCode.TX_TOO_EARLY]: "The transaction time bounds are in the future.",
-  [TransactionResultCode.TX_TOO_LATE]: "The transaction time bounds have expired.",
-  [TransactionResultCode.TX_MISSING_OPERATION]: "The transaction contains no operations.",
-  [TransactionResultCode.TX_BAD_SEQ]: "The sequence number does not match the source account's current sequence number.",
-  [TransactionResultCode.TX_BAD_AUTH]: "Too few valid signatures were provided for this transaction.",
-  [TransactionResultCode.TX_INSUFFICIENT_BALANCE]: "The source account does not have enough balance to pay the transaction fee.",
-  [TransactionResultCode.TX_NO_SOURCE_ACCOUNT]: "The source account does not exist on the network.",
-  [TransactionResultCode.TX_INSUFFICIENT_FEE]: "The transaction fee is lower than the current network minimum.",
-  [TransactionResultCode.TX_BAD_AUTH_EXTRA]: "Unused signatures were attached to the transaction.",
-  [TransactionResultCode.TX_INTERNAL_ERROR]: "An unknown internal error occurred on the network.",
-  [TransactionResultCode.TX_NOT_SUPPORTED]: "This transaction type is not supported by the current protocol version.",
-  [TransactionResultCode.TX_FEE_BUMP_INNER_FAILED]: "The inner transaction wrapped by the fee bump failed.",
-  [OperationResultCode.OP_SUCCESS]: "The operation succeeded.",
-  [OperationResultCode.OP_BAD_AUTH]: "The operation is missing required signatures.",
-  [OperationResultCode.OP_NO_ACCOUNT]: "The source account for this operation does not exist.",
-  [OperationResultCode.OP_NOT_SUPPORTED]: "This operation is not supported.",
-  [OperationResultCode.OP_TOO_MANY_SUBENTRIES]: "The account has reached its maximum number of subentries.",
-  [OperationResultCode.OP_EXCEEDED_WORK_LIMIT]: "The operation exceeded the network work limit.",
-  [OperationResultCode.OP_UNDERFUNDED]: "The source account does not have enough funds for this operation.",
-  [OperationResultCode.OP_LOW_RESERVE]: "This operation would drop the account below the required minimum reserve.",
-  [OperationResultCode.OP_SRC_NO_TRUST]: "The source account does not have a trustline for this asset.",
-  [OperationResultCode.OP_SRC_NOT_AUTHORIZED]: "The source account is not authorized to send this asset.",
-  [OperationResultCode.OP_NO_DESTINATION]: "The destination account does not exist.",
-  [OperationResultCode.OP_NO_TRUST]: "The destination account does not have a trustline for this asset.",
-  [OperationResultCode.OP_NOT_AUTHORIZED]: "The destination account is not authorized to hold this asset.",
-  [OperationResultCode.OP_LINE_FULL]: "The destination trustline limit would be exceeded.",
-  [OperationResultCode.OP_NO_ISSUER]: "The asset issuer account does not exist.",
-  [OperationResultCode.OP_OVER_SOURCE_MAX]: "The required source amount exceeded your maximum.",
-  [OperationResultCode.OP_UNDER_DEST_MIN]: "The received destination amount fell below your minimum.",
-  [OperationResultCode.OP_CROSS_SELF]: "The offer would cross an existing offer from the same account.",
-  [OperationResultCode.OP_BUY_NO_TRUST]: "The account lacks a trustline for the asset being bought.",
-  [OperationResultCode.OP_SELL_NO_TRUST]: "The account lacks a trustline for the asset being sold.",
-  [OperationResultCode.OP_OFFER_NOT_FOUND]: "The referenced offer could not be found.",
-  [OperationResultCode.OP_MALFORMED]: "The operation parameters are malformed.",
-  [OperationResultCode.OP_ALREADY_EXISTS]: "The resource created by this operation already exists.",
+export const SUGGESTED_FIXES: Partial<Record<ErrorCode, string>> = {
+  [ErrorCode.ACCOUNT_NOT_FOUND]:
+    "Fund this account (use Friendbot on testnet or send XLM on mainnet) before submitting transactions.",
+  [ErrorCode.SEQUENCE_MISMATCH]:
+    "Refresh the account sequence number from the network and rebuild/resign the transaction.",
+  [ErrorCode.INSUFFICIENT_BALANCE]:
+    "Add XLM to cover the transfer amount, required base reserve, and transaction fee.",
+  [ErrorCode.FEE_TOO_LOW]:
+    "Increase the transaction fee using current network fee stats and retry.",
+  [ErrorCode.TRANSACTION_TIMEOUT]:
+    "Check whether the transaction already landed on-chain before retrying with a higher fee or longer timeout.",
+  [ErrorCode.SIMULATION_ERROR]:
+    "Verify the contract ID, invocation arguments, and required signer authorizations, then re-simulate.",
+  [ErrorCode.SIMULATION_FAILED]:
+    "Verify the contract ID, invocation arguments, and required signer authorizations, then re-simulate.",
+  [ErrorCode.TX_SUBMIT_FAILED]:
+    "Inspect the transaction result code and retry after resolving any account or fee issues.",
+  [ErrorCode.WALLET_NOT_CONNECTED]:
+    "Connect your wallet first and retry the action.",
+  [ErrorCode.WALLET_NOT_INSTALLED]:
+    "Install the required wallet browser extension and reload the page.",
+  [ErrorCode.FREIGHTER_NOT_INSTALLED]:
+    "Install the Freighter browser extension and reload the page.",
+  [ErrorCode.USER_REJECTED]:
+    "Retry the action and approve the signing request in your wallet.",
+  [ErrorCode.RATE_LIMITED]:
+    "Wait a moment and retry with backoff, or switch to a dedicated RPC/Horizon endpoint.",
+  [ErrorCode.NETWORK_ERROR]:
+    "Check your internet connection and confirm the configured RPC/Horizon endpoint is reachable.",
+  [ErrorCode.RPC_ERROR]:
+    "Check the RPC endpoint status and retry the request.",
 };
 
 /**
- * Translates a Horizon transaction or operation result code into a readable message (#1375).
+ * Returns a short suggested action for a given error code, if one is defined.
  */
-export function getResultCodeMessage(resultCode: string): string {
-  return RESULT_CODE_MESSAGES[resultCode] ?? `Unknown Stellar result code: ${resultCode}`;
+export function getSuggestedFix(code?: ErrorCode | string): string | undefined {
+  if (!code) return undefined;
+  return SUGGESTED_FIXES[code as ErrorCode];
 }
 
 /**
  * Standardized error class thrown or returned by all hooks in the library.
- * Replaces raw generic Error objects to provide predictable shape: { message, code, cause, context, txHash, resultXdr }
+ * Replaces raw generic Error objects to provide predictable shape: { message, code, cause, context, suggestedFix }
  */
 export class StellarHookError extends Error {
   public code: ErrorCode | string | undefined;
   public context: Record<string, unknown> | undefined;
-  /** Optional transaction hash for support and debugging (#1379). */
-  public txHash: string | undefined;
-  /** Optional base64-encoded result XDR for support and debugging (#1379). */
-  public resultXdr: string | undefined;
+  public suggestedFix: string | undefined;
 
   constructor(
     message: string,
@@ -169,8 +111,7 @@ export class StellarHookError extends Error {
       code?: ErrorCode | string;
       cause?: unknown;
       context?: Record<string, unknown>;
-      txHash?: string;
-      resultXdr?: string;
+      suggestedFix?: string;
     }
   ) {
     super(message);
@@ -178,8 +119,7 @@ export class StellarHookError extends Error {
     this.name = 'StellarHookError';
     this.code = options?.code;
     this.context = options?.context;
-    this.txHash = options?.txHash ?? (typeof options?.context?.txHash === "string" ? options.context.txHash : undefined);
-    this.resultXdr = options?.resultXdr ?? (typeof options?.context?.resultXdr === "string" ? options.context.resultXdr : undefined);
+    this.suggestedFix = options?.suggestedFix ?? getSuggestedFix(options?.code);
 
     if (options?.cause !== undefined) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
