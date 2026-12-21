@@ -316,6 +316,9 @@ export type {
 export { useAssets } from "./hooks/useAssets";
 export type { UseAssetsOptions, UseAssetsReturn } from "./hooks/useAssets";
 
+export { useTokenGate } from "./hooks/useTokenGate";
+export type { TokenGateStatus, UseTokenGateOptions, UseTokenGateReturn } from "./hooks/useTokenGate";
+
 export { useAssetBalance } from "./hooks/useAssetBalance";
 export type { AssetDescriptor, UseAssetBalanceOptions, UseAssetBalanceReturn } from "./hooks/useAssetBalance";
 
@@ -1010,6 +1013,9 @@ export type {
 
 
 // UI Components (#995, #996, #997)
+export { Gate } from "./components/Gate";
+export type { GateProps } from "./components/Gate";
+
 export { FormattedBalance } from "./components/FormattedBalance";
 export type { FormattedBalanceProps } from "./components/FormattedBalance";
 

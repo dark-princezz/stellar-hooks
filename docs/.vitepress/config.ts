@@ -122,6 +122,8 @@ export default defineConfig({
             { text: 'useStellarAccounts', link: '/hooks/use-stellar-accounts' },
             { text: 'useStellarBalance', link: '/hooks/use-stellar-balance' },
             { text: 'useAssetBalance', link: '/hooks/use-asset-balance' },
+            { text: 'useTokenGate', link: '/hooks/use-token-gate' },
+            { text: 'Gate', link: '/hooks/gate' },
             { text: 'useAssetMetadata', link: '/hooks/use-asset-metadata' },
           ]
         },
