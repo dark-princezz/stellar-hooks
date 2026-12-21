@@ -1,7 +1,8 @@
 name: E2E (mock wallet, testnet)
 
-# Runs the main example-app flows in a real browser with the mocked wallet (tests/e2e-mock). The offline wallet
-# tests run on pull requests; the scheduled run also runs the flows that hit the public testnet through Friendbot.
+# Runs the main example-app flows in Chromium, Firefox and WebKit with the mocked wallet (tests/e2e-mock). Each
+# browser is its own job so results are reported per browser. The offline wallet tests run on pull requests; the
+# scheduled run also runs the flows that hit the public testnet through Friendbot.
 on:
   pull_request:
     paths:
@@ -18,9 +19,13 @@ permissions:
 
 jobs:
   e2e:
-    name: ${{ github.event_name == 'pull_request' && 'Mock wallet (offline)' || 'Mock wallet + testnet' }}
+    name: ${{ github.event_name == 'pull_request' && 'Mock wallet (offline)' || 'Mock wallet + testnet' }} (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,22 +38,22 @@ jobs:
       - name: Install the example app
         run: npm install --prefix examples/e2e-test-app
       - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Run offline wallet tests
         if: ${{ github.event_name == 'pull_request' }}
-        run: npx playwright test -c playwright.mock.config.ts wallet.mock.spec.ts
+        run: npx playwright test -c playwright.mock.config.ts --project=${{ matrix.browser }}-mock-wallet wallet.mock.spec.ts
       - name: Run all tests including testnet flows
         if: ${{ github.event_name != 'pull_request' }}
-        run: npm run test:e2e:mock
+        run: npx playwright test -c playwright.mock.config.ts --project=${{ matrix.browser }}-mock-wallet
       - name: Upload report
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-mock-report
+          name: e2e-mock-report-${{ matrix.browser }}
           path: |
             playwright-report/
             test-results/
           if-no-files-found: ignore
       - name: Report scheduled failure
         if: ${{ failure() && github.event_name == 'schedule' }}
-        run: echo "::error::Scheduled testnet end-to-end run failed; see the e2e-mock-report artifact."
+        run: echo "::error::Scheduled testnet end-to-end run failed; see the e2e-mock-report-${{ matrix.browser }} artifact."

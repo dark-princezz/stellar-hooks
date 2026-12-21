@@ -6,6 +6,7 @@ import { defineConfig, devices } from "@playwright/test";
  *
  *   npx playwright test -c playwright.mock.config.ts                       # everything
  *   npx playwright test -c playwright.mock.config.ts wallet.mock.spec.ts   # offline wallet tests only
+ *   npx playwright test -c playwright.mock.config.ts --project=firefox-mock-wallet   # a single browser
  */
 export default defineConfig({
   testDir: "./tests/e2e-mock",
@@ -19,7 +20,12 @@ export default defineConfig({
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
-  projects: [{ name: "chromium-mock-wallet", use: { ...devices["Desktop Chrome"] } }],
+  // One project per browser so results are reported per browser. Select one with `--project=<name>`.
+  projects: [
+    { name: "chromium-mock-wallet", use: { ...devices["Desktop Chrome"] } },
+    { name: "firefox-mock-wallet", use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit-mock-wallet", use: { ...devices["Desktop Safari"] } },
+  ],
   webServer: {
     command: "npm run dev --prefix examples/e2e-test-app",
     url: "http://localhost:3000",
