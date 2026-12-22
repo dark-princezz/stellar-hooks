@@ -76,6 +76,7 @@ export default defineConfig({
             { text: 'Transaction Building', link: '/guide/transactions' },
             { text: 'Caching & Performance', link: '/guide/caching' },
             { text: 'Logging', link: '/guide/logging' },
+            { text: 'Tracing Setup', link: '/guides/tracing-setup' },
             { text: 'Testing', link: '/guide/testing' },
             { text: 'Code Generation', link: '/guides/codegen' },
             { text: 'Svelte & SolidJS Prototypes', link: '/guides/framework-prototypes' },
