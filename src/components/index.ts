@@ -25,3 +25,6 @@ export type { PriceChartProps, PriceChartRange } from "./PriceChart";
 
 export { VestingTimeline } from "./VestingTimeline";
 export type { VestingTimelineProps } from "./VestingTimeline";
+
+export { Gate } from "./Gate";
+export type { GateProps } from "./Gate";

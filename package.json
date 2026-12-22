@@ -780,6 +780,17 @@
         "default": "./dist/hooks/useTokenTransfer.js"
       }
     },
+    "./useTokenGate": {
+      "types": "./dist/hooks/useTokenGate.d.ts",
+      "import": {
+        "types": "./dist/hooks/useTokenGate.d.mts",
+        "default": "./dist/hooks/useTokenGate.mjs"
+      },
+      "require": {
+        "types": "./dist/hooks/useTokenGate.d.ts",
+        "default": "./dist/hooks/useTokenGate.js"
+      }
+    },
     "./useTokenAllowance": {
       "types": "./dist/hooks/useTokenAllowance.d.ts",
       "import": {
