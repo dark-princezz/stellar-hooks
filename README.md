@@ -929,6 +929,8 @@ See also: [Contributors](CONTRIBUTORS.md) · [Bounty Program](BOUNTIES.md) · [C
 
 ## Documentation
 
+- [Tracing setup (OpenTelemetry + local collector)](docs/tracing.md)
+
 Full documentation with live examples is available at **[https://spiffamani.github.io/stellar-hooks/](https://spiffamani.github.io/stellar-hooks/)**
 
 To preview the documentation site locally:

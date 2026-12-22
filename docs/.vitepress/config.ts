@@ -76,6 +76,7 @@ export default defineConfig({
             { text: 'Transaction Building', link: '/guide/transactions' },
             { text: 'Caching & Performance', link: '/guide/caching' },
             { text: 'Logging', link: '/guide/logging' },
+            { text: 'Tracing Setup', link: '/guides/tracing-setup' },
             { text: 'Testing', link: '/guide/testing' },
             { text: 'Code Generation', link: '/guides/codegen' },
             { text: 'Svelte & SolidJS Prototypes', link: '/guides/framework-prototypes' },
@@ -122,6 +123,8 @@ export default defineConfig({
             { text: 'useStellarAccounts', link: '/hooks/use-stellar-accounts' },
             { text: 'useStellarBalance', link: '/hooks/use-stellar-balance' },
             { text: 'useAssetBalance', link: '/hooks/use-asset-balance' },
+            { text: 'useTokenGate', link: '/hooks/use-token-gate' },
+            { text: 'Gate', link: '/hooks/gate' },
             { text: 'useAssetMetadata', link: '/hooks/use-asset-metadata' },
           ]
         },
