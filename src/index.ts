@@ -626,6 +626,15 @@ export type { RpcHeaders, RpcHeaderMap, RpcHeadersFactory } from "./utils/rpcHea
 export { createConfig, StellarConfigError } from "./utils/createConfig";
 export type { CreateConfigParameters, StellarConfig } from "./utils/createConfig";
 
+// Multi-network client support — coexist testnet and mainnet in one app
+export { createNetworkClient } from "./utils/createNetworkClient";
+export type { NetworkClient } from "./utils/createNetworkClient";
+export {
+  NetworkClientProvider,
+  useNetworkClient,
+} from "./providers/NetworkClientProvider";
+export type { NetworkClientProviderProps } from "./types";
+
 // Message signature verification (SEP-53 and raw)
 export {
   verifyMessage,

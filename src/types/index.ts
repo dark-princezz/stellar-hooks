@@ -882,6 +882,52 @@ export interface StellarConfig extends CreateConfigParameters {
   network: StellarNetwork;
 }
 
+// ─── Multi-network client ──────────────────────────────────────────────────────
+
+/**
+ * A named, immutable configuration object for one Stellar network.
+ *
+ * Create one per network with {@link createNetworkClient} and pass them to
+ * `<NetworkClientProvider>`.  Each client gets its own React context so hooks
+ * inside a `<NetworkClientProvider client={…}>` subtree automatically use
+ * that network, while sibling subtrees with different clients use their own.
+ *
+ * @example
+ * ```tsx
+ * const mainnet = createNetworkClient({ network: "mainnet" });
+ * const testnet = createNetworkClient({ network: "testnet" });
+ *
+ * // Show testnet and mainnet data side by side:
+ * <NetworkClientProvider client={mainnet}>
+ *   <MainnetBalance />
+ * </NetworkClientProvider>
+ * <NetworkClientProvider client={testnet}>
+ *   <TestnetBalance />
+ * </NetworkClientProvider>
+ * ```
+ */
+export interface NetworkClient {
+  /**
+   * Stable key that uniquely identifies this client instance. Composed from
+   * the network name and a monotonically increasing counter so two clients for
+   * the same network are still distinct.
+   */
+  readonly clientKey: string;
+  /** Resolved network identifier. */
+  readonly network: StellarNetwork;
+  /** The full validated config object used to seed the provider. */
+  readonly config: StellarConfig;
+}
+
+/**
+ * Props for `<NetworkClientProvider>`.
+ */
+export interface NetworkClientProviderProps {
+  /** The network client to use for this provider subtree. */
+  client: NetworkClient;
+  children: React.ReactNode;
+}
+
 /**
  * Props for the `StellarProvider` component.
  * Configures the Stellar network context for all child hooks.
