@@ -24,6 +24,7 @@ import type {
 import { asTxHash } from "../types";
 import { sleep, backoff } from "../utils";
 import { createHookLogger } from "../utils/logger";
+import { markTransactionStageStart, markTransactionStageEnd } from "../utils/performance";
 import {
   type TransactionMiddleware,
   type TransactionMiddlewareContext,
@@ -161,6 +162,28 @@ export function useTransactionCore(
 
       log.stateTransition(state.status, "submitting");
       dispatch({ type: "STATUS", payload: "submitting" });
+      const submitStartMark = markTransactionStageStart("submit");
+      let submitEnded = false;
+      let confirmStartMark: string | null = null;
+      let confirmEnded = false;
+
+      const endSubmit = () => {
+        if (!submitEnded) {
+          markTransactionStageEnd("submit", submitStartMark);
+          submitEnded = true;
+        }
+      };
+      const startConfirm = () => {
+        if (confirmStartMark === null && !confirmEnded) {
+          confirmStartMark = markTransactionStageStart("confirm");
+        }
+      };
+      const endConfirm = () => {
+        if (!confirmEnded) {
+          markTransactionStageEnd("confirm", confirmStartMark);
+          confirmEnded = true;
+        }
+      };
 
       const pipeline = new TransactionPipeline([
         ...getRegisteredTransactionMiddleware(),
@@ -185,6 +208,7 @@ export function useTransactionCore(
             const sendResult = await server.sendTransaction(tx);
 
             if (sendResult.status === "ERROR") {
+              endSubmit();
               const error: StellarTransactionError = {
                 type: "network",
                 message: `Submission failed: ${JSON.stringify(sendResult.errorResult)}`,
@@ -196,9 +220,11 @@ export function useTransactionCore(
               return;
             }
 
+            endSubmit();
             const txHash = sendResult.hash;
             log.stateTransition("submitting", "polling", { txHash });
             dispatch({ type: "STATUS", payload: "polling" });
+            startConfirm();
 
             const deadline = Date.now() + timeoutSeconds * 1000;
             let attempt = 0;
@@ -236,6 +262,7 @@ export function useTransactionCore(
               }
 
               if (getResult.status === rpc.Api.GetTransactionStatus.SUCCESS) {
+                endConfirm();
                 log.stateTransition("polling", "success", { hash: txHash });
                 dispatch({ type: "SUCCESS", hash: asTxHash(txHash) });
                 await onAfterSubmit?.({ signedXdr, mode, hash: txHash, isSuccess: true });
@@ -244,6 +271,7 @@ export function useTransactionCore(
               }
 
               if (getResult.status === rpc.Api.GetTransactionStatus.FAILED) {
+                endConfirm();
                 const error: StellarTransactionError = {
                   type: "transaction",
                   resultCode: "unknown",
@@ -257,6 +285,7 @@ export function useTransactionCore(
               }
             }
 
+            endConfirm();
             const timeoutError: StellarTransactionError = {
               type: "timeout",
               message: `Transaction polling timed out after ${timeoutSeconds}s: ${txHash}`,
@@ -270,6 +299,7 @@ export function useTransactionCore(
             const tx = TransactionBuilder.fromXDR(signedXdr, config.networkPassphrase);
 
             const result = await server.submitTransaction(tx as Parameters<typeof server.submitTransaction>[0]);
+            endSubmit();
             log.stateTransition("submitting", "success", { hash: result.hash });
             dispatch({ type: "SUCCESS", hash: asTxHash(result.hash) });
             await onAfterSubmit?.({ signedXdr, mode, hash: result.hash, isSuccess: true });
@@ -277,6 +307,11 @@ export function useTransactionCore(
           }
         });
       } catch (err) {
+        if (!submitEnded) {
+          endSubmit();
+        } else if (confirmStartMark !== null) {
+          endConfirm();
+        }
         let error: StellarTransactionError;
         const message = err instanceof Error ? err.message : String(err);
 

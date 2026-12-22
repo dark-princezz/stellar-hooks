@@ -24,6 +24,7 @@ import type {
 import { asTxHash, unsafeAsXdrString } from "../types";
 import { sleep, backoff } from "../utils";
 import { createHookLogger } from "../utils/logger";
+import { markTransactionStageStart, markTransactionStageEnd } from "../utils/performance";
 import {
   type TransactionMiddleware,
   type TransactionMiddlewareContext,
@@ -322,6 +323,7 @@ export function useTransactionLifecycle<TResult = unknown>(
       }
 
       dispatch({ type: "LIFECYCLE_STATUS", payload: "simulating" });
+      const buildStartMark = markTransactionStageStart("build");
 
       try {
         // Load the source account to obtain the current sequence number
@@ -362,8 +364,10 @@ export function useTransactionLifecycle<TResult = unknown>(
           dispatch({ type: "LIFECYCLE_STATUS", payload: "simulation_success" });
         }
 
+        markTransactionStageEnd("build", buildStartMark);
         return xdr;
       } catch (err) {
+        markTransactionStageEnd("build", buildStartMark);
         const error: StellarTransactionError = {
           type: "network",
           message: err instanceof Error ? err.message : String(err),
@@ -380,14 +384,17 @@ export function useTransactionLifecycle<TResult = unknown>(
   const sign = useCallback(
     async (xdr: StellarXdrString): Promise<StellarXdrString> => {
       dispatch({ type: "LIFECYCLE_STATUS", payload: "signing" });
+      const signStartMark = markTransactionStageStart("sign");
 
       try {
         const signedXdr = await freighterSign(xdr, {
           networkPassphrase: config.networkPassphrase,
         });
+        markTransactionStageEnd("sign", signStartMark);
         dispatch({ type: "LIFECYCLE_STATUS", payload: "signing_success" });
         return signedXdr;
       } catch (err) {
+        markTransactionStageEnd("sign", signStartMark);
         const error: StellarTransactionError = {
           type: "network",
           message: err instanceof Error ? err.message : String(err),
@@ -413,6 +420,28 @@ export function useTransactionLifecycle<TResult = unknown>(
 
       const log = createHookLogger("useTransactionLifecycle");
       dispatch({ type: "LIFECYCLE_STATUS", payload: "submitting" });
+      const submitStartMark = markTransactionStageStart("submit");
+      let submitEnded = false;
+      let confirmStartMark: string | null = null;
+      let confirmEnded = false;
+
+      const endSubmit = () => {
+        if (!submitEnded) {
+          markTransactionStageEnd("submit", submitStartMark);
+          submitEnded = true;
+        }
+      };
+      const startConfirm = () => {
+        if (confirmStartMark === null && !confirmEnded) {
+          confirmStartMark = markTransactionStageStart("confirm");
+        }
+      };
+      const endConfirm = () => {
+        if (!confirmEnded) {
+          markTransactionStageEnd("confirm", confirmStartMark);
+          confirmEnded = true;
+        }
+      };
 
       const pipeline = new TransactionPipeline([
         ...getRegisteredTransactionMiddleware(),
@@ -436,6 +465,7 @@ export function useTransactionLifecycle<TResult = unknown>(
             const sendResult = await rpcServer.sendTransaction(tx);
 
             if (sendResult.status === "ERROR") {
+              endSubmit();
               const error: StellarTransactionError = {
                 type: "network",
                 message: `Submission failed: ${JSON.stringify(sendResult.errorResult)}`,
@@ -447,8 +477,10 @@ export function useTransactionLifecycle<TResult = unknown>(
               return;
             }
 
+            endSubmit();
             dispatch({ type: "LIFECYCLE_STATUS", payload: "submitting_success" });
             dispatch({ type: "LIFECYCLE_STATUS", payload: "polling" });
+            startConfirm();
 
             const txHash = sendResult.hash;
             const deadline = Date.now() + timeoutSeconds * 1000;
@@ -486,6 +518,7 @@ export function useTransactionLifecycle<TResult = unknown>(
               }
 
               if (getResult.status === rpc.Api.GetTransactionStatus.SUCCESS) {
+                endConfirm();
                 log.stateTransition("polling", "success", { hash: txHash });
                 dispatch({ type: "SUCCESS", hash: asTxHash(txHash) });
                 await onAfterSubmit?.({ signedXdr, mode, hash: txHash, isSuccess: true });
@@ -494,6 +527,7 @@ export function useTransactionLifecycle<TResult = unknown>(
               }
 
               if (getResult.status === rpc.Api.GetTransactionStatus.FAILED) {
+                endConfirm();
                 const error: StellarTransactionError = {
                   type: "transaction",
                   resultCode: "unknown",
@@ -506,6 +540,7 @@ export function useTransactionLifecycle<TResult = unknown>(
               }
             }
 
+            endConfirm();
             const timeoutError: StellarTransactionError = {
               type: "timeout",
               message: `Transaction polling timed out after ${timeoutSeconds}s: ${txHash}`,
@@ -520,6 +555,7 @@ export function useTransactionLifecycle<TResult = unknown>(
             const result = await horizonServer.submitTransaction(
               tx as Parameters<typeof horizonServer.submitTransaction>[0],
             );
+            endSubmit();
             dispatch({ type: "LIFECYCLE_STATUS", payload: "submitting_success" });
             dispatch({ type: "SUCCESS", hash: asTxHash(result.hash) });
             await onAfterSubmit?.({ signedXdr, mode, hash: result.hash, isSuccess: true });
@@ -527,6 +563,11 @@ export function useTransactionLifecycle<TResult = unknown>(
           }
         });
       } catch (err) {
+        if (!submitEnded) {
+          endSubmit();
+        } else if (confirmStartMark !== null) {
+          endConfirm();
+        }
         let error: StellarTransactionError;
         const message = err instanceof Error ? err.message : String(err);
 
