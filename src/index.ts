@@ -1013,8 +1013,15 @@ export type {
 
 
 // UI Components (#995, #996, #997)
-export { Gate } from "./components/Gate";
-export type { GateProps } from "./components/Gate";
+export { verifyGateEligibility } from "./utils/server/verifyGateEligibility";
+export type {
+  GateAsset,
+  GateReason,
+  GateEligibilityResult,
+  VerifyGateEligibilityInput,
+} from "./utils/server/verifyGateEligibility";
+export { createGateCache, DEFAULT_GATE_CACHE_TTL_MS } from "./utils/gateCache";
+export type { GateCache, GateCacheOptions } from "./utils/gateCache";
 
 export { FormattedBalance } from "./components/FormattedBalance";
 export type { FormattedBalanceProps } from "./components/FormattedBalance";
