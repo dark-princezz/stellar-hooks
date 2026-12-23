@@ -8,6 +8,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check lockfile sources
+        run: npm run check:lockfile
+      - name: Test lockfile source checker
+        run: npm run test:lockfile
       - run: npm ci
       - run: npm run build
       - run: npm run check:pkg
