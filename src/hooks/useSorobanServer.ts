@@ -6,10 +6,11 @@
  * @license MIT
  */
 
-import { useMemo } from "react";
 import { rpc } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
 import { createRpcServer } from "../utils/serverFactory";
+import type { StellarNetwork } from "../types";
+import { resolveNetworkConfig } from "../utils/resolveNetworkConfig";
 
 /**
  * Return a configured Soroban RPC server instance for custom queries.
@@ -19,18 +20,21 @@ import { createRpcServer } from "../utils/serverFactory";
  * are temporarily avoided through the shared endpoint pool, so a fresh server
  * instance points at the next fallback while the primary cools down.
  *
- * @returns Configured Soroban RPC Server instance for the current network
+ * @param network - Optional preset network override. `"custom"` uses the
+ *   provider's custom config when the provider is on that network.
+ * @returns Configured Soroban RPC Server instance
  *
  * @example
  * ```tsx
- * const server = useSorobanServer();
+ * const server = useSorobanServer("mainnet");
  *
  * async function getLedgerInfo() {
  *   return server.getLatestLedger();
  * }
  * ```
  */
-export function useSorobanServer(): rpc.Server {
-  const { config } = useStellarContext();
+export function useSorobanServer(network?: StellarNetwork): rpc.Server {
+  const { config: activeConfig } = useStellarContext();
+  const config = resolveNetworkConfig(activeConfig, network);
   return createRpcServer(config);
 }

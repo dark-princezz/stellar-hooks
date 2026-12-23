@@ -9,10 +9,13 @@ import { startTransition, useCallback, useEffect, useRef, useState } from "react
 import { useStellarContext } from "../context";
 import { getHorizonServer, getRpcServer } from "../utils/memoizedServers";
 import type { StellarNetwork } from "../types";
+import { resolveNetworkConfig } from "../utils/resolveNetworkConfig";
 
 export interface UseNetworkStatusArgs {
   /** Poll interval in ms. 0 (default) disables polling — status is fetched once. */
   refetchInterval?: number;
+  /** Check a preset network without changing the provider's active network. */
+  network?: StellarNetwork;
 }
 
 export interface NetworkStatus {
@@ -39,6 +42,7 @@ export interface NetworkStatus {
  * ```tsx
  * const { network, isHorizonHealthy, isRpcHealthy, ledger } = useNetworkStatus({
  *   refetchInterval: 10000,
+ *   network: "mainnet",
  * });
  * console.log(`Connected to ${network}, latest ledger: ${ledger}`);
  * ```
@@ -46,15 +50,17 @@ export interface NetworkStatus {
 export function useNetworkStatus(
   args: UseNetworkStatusArgs = {},
 ): NetworkStatus {
-  const { refetchInterval = 0 } = args;
-  const { config, network } = useStellarContext();
+  const { refetchInterval = 0, network } = args;
+  const { config: activeConfig } = useStellarContext();
+  const config = resolveNetworkConfig(activeConfig, network);
+  const activeNetwork = config.network;
   const horizonServer = getHorizonServer(config.horizonUrl, config.horizonHeaders);
   const rpcServer = getRpcServer(config.sorobanRpcUrl, config.rpcHeaders);
 
   const [state, setState] = useState<
     Omit<NetworkStatus, "isLoading" | "refetch">
   >({
-    network,
+    network: activeNetwork,
     isHorizonHealthy: false,
     isRpcHealthy: false,
     ledger: 0,
@@ -99,7 +105,7 @@ export function useNetworkStatus(
     if (!cancelledRef.current) {
       startTransition(() => {
         setState((prev) => ({
-          network,
+          network: activeNetwork,
           isHorizonHealthy,
           isRpcHealthy,
           // Keep the last known ledger if this check couldn't reach Horizon.
@@ -110,7 +116,7 @@ export function useNetworkStatus(
         setIsLoading(false);
       });
     }
-  }, [horizonServer, rpcServer, network]);
+  }, [horizonServer, rpcServer, activeNetwork]);
 
   useEffect(() => {
     cancelledRef.current = false;
@@ -123,7 +129,7 @@ export function useNetworkStatus(
       cancelledRef.current = true;
       clearInterval(id);
     };
-  }, [check, refetchInterval, network]);
+  }, [check, refetchInterval, activeNetwork]);
 
   return { ...state, isLoading, refetch: check };
 }

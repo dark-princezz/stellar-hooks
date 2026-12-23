@@ -10,6 +10,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { useStellarAccount } from "../hooks/useStellarAccount";
 import { Horizon } from "@stellar/stellar-sdk";
 import { MOCK_ACCOUNT_ID } from "../mocks/handlers";
+import { getHorizonServer } from "../utils/memoizedServers";
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 
@@ -104,6 +105,21 @@ describe("useStellarAccount", () => {
     expect(result.current.data?.balances).toHaveLength(3);
     expect(result.current.data?.balances.find(b => b.assetCode === "USDC")).toBeDefined();
     expect(result.current.data?.balances.find(b => b.assetCode === "STELLAR")).toBeDefined();
+  });
+
+  it("uses the requested preset network without changing the provider config", async () => {
+    mockLoadAccount.mockResolvedValueOnce(XLM_ONLY_RESPONSE);
+
+    const { result } = renderHook(() =>
+      useStellarAccount(MOCK_ACCOUNT_ID, { network: "mainnet" }),
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(getHorizonServer).toHaveBeenCalledWith(
+      "https://horizon.stellar.org",
+      undefined,
+    );
   });
 
   it("handles null publicKey by resetting state", async () => {

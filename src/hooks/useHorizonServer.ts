@@ -6,10 +6,11 @@
  * @license MIT
  */
 
-import { useMemo } from "react";
 import { Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
 import { createHorizonServer } from "../utils/serverFactory";
+import type { StellarNetwork } from "../types";
+import { resolveNetworkConfig } from "../utils/resolveNetworkConfig";
 
 /**
  * Return a configured Horizon server instance for custom queries.
@@ -24,18 +25,21 @@ import { createHorizonServer } from "../utils/serverFactory";
  * {@link resolveEndpointList} when you need per-request failover for custom
  * Horizon calls.
  *
- * @returns Configured Horizon.Server instance for the current network
+ * @param network - Optional preset network override. `"custom"` uses the
+ *   provider's custom config when the provider is on that network.
+ * @returns Configured Horizon.Server instance
  *
  * @example
  * ```tsx
- * const server = useHorizonServer();
+ * const server = useHorizonServer("mainnet");
  *
  * async function loadAccountOffers(publicKey: string) {
  *   return server.offers().forAccount(publicKey).call();
  * }
  * ```
  */
-export function useHorizonServer(): Horizon.Server {
-  const { config } = useStellarContext();
+export function useHorizonServer(network?: StellarNetwork): Horizon.Server {
+  const { config: activeConfig } = useStellarContext();
+  const config = resolveNetworkConfig(activeConfig, network);
   return createHorizonServer(config);
 }

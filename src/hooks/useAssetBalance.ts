@@ -14,6 +14,7 @@ import { parseAccountResponse, validatePublicKey } from "../utils";
 
 import { formatAssetAmount, type FormatAssetAmountOptions } from "../utils/formatAmount";
 import { createHorizonServer } from "../utils/serverFactory";
+import { resolveNetworkConfig } from "../utils/resolveNetworkConfig";
 
 export type AssetDescriptor = { code: string; issuer: string } | "native";
 
@@ -64,7 +65,8 @@ export function useAssetBalance(
   options?: UseAssetBalanceOptions
 ): UseAssetBalanceReturn {
   const { stream = false, ...accountOptions } = options ?? {};
-  const { config } = useStellarContext();
+  const { config: activeConfig } = useStellarContext();
+  const config = resolveNetworkConfig(activeConfig, accountOptions.network);
   const { data, isLoading, error, refetch } = useStellarAccount(publicKey, accountOptions);
 
   const [streamedBalance, setStreamedBalance] = useState<StellarBalance | null>(null);

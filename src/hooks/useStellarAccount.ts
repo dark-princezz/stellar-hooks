@@ -8,13 +8,16 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { getHorizonServer } from "../utils/memoizedServers";
 import { useStellarContext } from "../context";
-import type { StellarAccountData, StellarPublicKey } from "../types";
+import type { StellarAccountData, StellarNetwork, StellarPublicKey } from "../types";
 import { parseAccountResponse, validatePublicKey } from "../utils";
 import { useStellarQuery } from "./useStellarQuery";
+import { resolveNetworkConfig } from "../utils/resolveNetworkConfig";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface UseStellarAccountOptions {
+  /** Read from this preset network without changing the provider's active network. */
+  network?: StellarNetwork;
   /** Whether the query is enabled. Defaults to true. */
   enabled?: boolean;
   /** Polling interval in milliseconds. If 0, polling is disabled. Defaults to 0. */
@@ -81,6 +84,7 @@ export interface UseStellarAccountReturn {
  * @param options.debounceDelay - Delay before initial fetch for rapid publicKey changes (default: 0)
  * @param options.cacheKey - Storage key for module-level in-memory cache (default: none)
  * @param options.cacheTtl - Time-to-live for cached entries in milliseconds (default: 5000)
+ * @param options.network - Optional preset network override for this read
  *
  * @returns Object containing account data and query state
  * @returns {StellarAccountData|null} returns.account - The parsed account data
@@ -95,7 +99,7 @@ export interface UseStellarAccountReturn {
  * ```tsx
  * const { account, isLoading, error, refetch, lastFetchedAt } = useStellarAccount(
  *   "GAAZI4...",
- *   { refetchInterval: 10_000 },
+ *   { refetchInterval: 10_000, network: "mainnet" },
  * );
  *
  * if (isLoading) return <Spinner />;
@@ -115,8 +119,17 @@ export function useStellarAccount(
   publicKey: StellarPublicKey | null | undefined,
   options: UseStellarAccountOptions = {},
 ): UseStellarAccountReturn {
-  const { enabled = true, refetchInterval = 0, deduplicate = true, debounceDelay = 0, cacheKey, cacheTtl } = options;
-  const { config } = useStellarContext();
+  const {
+    enabled = true,
+    refetchInterval = 0,
+    deduplicate = true,
+    debounceDelay = 0,
+    cacheKey,
+    cacheTtl,
+    network,
+  } = options;
+  const { config: activeConfig } = useStellarContext();
+  const config = resolveNetworkConfig(activeConfig, network);
 
   const fetchAccount = useCallback(async (_signal?: AbortSignal): Promise<StellarAccountData | null> => {
     if (!publicKey) return null;
@@ -124,7 +137,7 @@ export function useStellarAccount(
     const server = getHorizonServer(config.horizonUrl, config.horizonHeaders);
     const rawAccount = await server.loadAccount(publicKey);
     return parseAccountResponse(rawAccount);
-  }, [publicKey, config.horizonUrl]);
+  }, [publicKey, config.horizonUrl, config.horizonHeaders]);
 
   const state = useStellarQuery<StellarAccountData | null>(fetchAccount, {
     enabled: enabled && Boolean(publicKey),
@@ -133,7 +146,9 @@ export function useStellarAccount(
     initialData: null,
     debugLabel: "useStellarAccount",
     debounceDelay,
-    ...(cacheKey !== undefined && { cacheKey }),
+    ...(cacheKey !== undefined && {
+      cacheKey: network === undefined ? cacheKey : `${network}:${config.horizonUrl}:${cacheKey}`,
+    }),
     ...(cacheTtl !== undefined && { cacheTtl }),
   });
 
