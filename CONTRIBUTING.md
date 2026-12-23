@@ -62,8 +62,9 @@ need an ADR.
 1. Open a GitHub issue (using the feature request template) with the `rfc`
    label (see [`.github/TRIAGE.md`](.github/TRIAGE.md)) to discuss the problem
    and scope before writing implementation code.
-2. Add a Markdown file under `docs/guides/` named `<topic>-adr.md`. Follow the
-   structure of
+2. Copy the [ADR template](docs/adr-template.md) into a Markdown file under
+   `docs/guides/` named `<topic>-adr.md`, replacing its placeholders. For a
+   completed example, see
    [`docs/guides/monorepo-split-adr.md`](docs/guides/monorepo-split-adr.md):
    - Title: `# ADR: <Title>`
    - Verification note: `> **Last verified:** stellar-hooks vX.Y.Z (YYYY-MM-DD)`
