@@ -10,8 +10,12 @@ import { Horizon } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
 import { validatePublicKey } from "../utils";
 import { createHorizonServer } from "../utils/serverFactory";
+import { resolveNetworkConfig } from "../utils/resolveNetworkConfig";
+import type { StellarNetwork } from "../types";
 
 export interface UseStellarOffersOptions {
+  /** Read from this preset network without changing the provider's active network. */
+  network?: StellarNetwork;
   enabled?: boolean;
   refetchInterval?: number;
 }
@@ -43,6 +47,7 @@ export interface UseStellarOffersReturn {
  *
  * @param publicKey - Stellar account public key (G...) to fetch offers for
  * @param options - Configuration options for the query
+ * @param options.network - Optional preset network override for this read
  * @param options.enabled - Whether the hook should fetch (default: true)
  * @param options.refetchInterval - Polling interval in milliseconds, 0 = disabled (default: 0)
  *
@@ -70,8 +75,9 @@ export function useStellarOffers(
   publicKey: string | null | undefined,
   options?: UseStellarOffersOptions
 ): UseStellarOffersReturn {
-  const { enabled = true, refetchInterval = 0 } = options || {};
-  const { config } = useStellarContext();
+  const { enabled = true, refetchInterval = 0, network } = options || {};
+  const { config: activeConfig } = useStellarContext();
+  const config = resolveNetworkConfig(activeConfig, network);
 
   const [offers, setOffers] = useState<Horizon.ServerApi.OfferRecord[]>([]);
   const [isLoading, setIsLoading] = useState(false);

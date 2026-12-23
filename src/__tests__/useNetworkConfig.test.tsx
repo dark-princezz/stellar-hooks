@@ -21,6 +21,14 @@ describe("useNetworkConfig", () => {
     expect(result.current).toEqual(NETWORK_CONFIGS.mainnet);
   });
 
+  it("uses a per-call preset override without changing the provider network", () => {
+    const { result } = renderHook(() => useNetworkConfig("mainnet"), {
+      wrapper: wrapper({ network: "testnet" }),
+    });
+
+    expect(result.current).toEqual(NETWORK_CONFIGS.mainnet);
+  });
+
   it("returns the configured values for custom networks", () => {
     const customConfig = {
       network: "custom" as const,
@@ -40,5 +48,13 @@ describe("useNetworkConfig", () => {
     expect(() => renderHook(() => useNetworkConfig())).toThrow(
       "[stellar-hooks] useNetworkConfig must be used inside <StellarProvider>."
     );
+  });
+
+  it("rejects a custom override when the provider has no custom config", () => {
+    expect(() =>
+      renderHook(() => useNetworkConfig("custom"), {
+        wrapper: wrapper({ network: "testnet" }),
+      }),
+    ).toThrow("A custom network override requires the active provider");
   });
 });

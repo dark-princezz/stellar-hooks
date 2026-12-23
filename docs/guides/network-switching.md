@@ -51,6 +51,26 @@ Switching that way has three effects:
 
 > Note: `useNetwork` configures the **app**. It does not change what the **freighter wallet** is connected to — that is a separate, wallet-side setting.
 
+## Reading another preset network in one hook
+
+These read hooks can target a preset network for an individual call without
+changing the provider's active network. For example, an app configured for
+testnet can display a mainnet account balance alongside its testnet UI:
+
+```tsx
+const { account } = useStellarAccount(publicKey, { network: "mainnet" });
+const mainnetServer = useHorizonServer("mainnet");
+```
+
+This override is supported by `useStellarAccount` (and its
+`useStellarBalance` / `useAssetBalance` wrappers), `useStellarOffers`,
+`useNetworkStatus`, `useNetworkConfig`, `useHorizonServer`, and
+`useSorobanServer`. Without an override, hooks continue to use the provider
+configuration. The override selects built-in presets; `"custom"` only refers to
+the provider's active custom configuration and cannot select a second custom
+network. This is a read-routing convenience, not a way to switch the wallet or
+change the app's transaction network.
+
 ## How a wallet/app mismatch is detected
 
 The wallet reports which network it is connected to. `useFreighter` reads that and compares the wallet's **network passphrase** to the **app's configured passphrase** (`config.networkPassphrase`):
