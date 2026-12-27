@@ -26,6 +26,7 @@ import type { EndpointHealth } from "./utils/endpointSelection";
 import { useEndpointSelector } from "./utils/useEndpointSelector";
 import type { RpcHeaders } from "./utils/rpcHeaders";
 import { headersFingerprint } from "./utils/rpcHeaders";
+import { configureTracing, getTracingConfig } from "./utils/tracing";
 
 const NETWORK_STORAGE_KEY = "stellar-hooks:network";
 const CUSTOM_CONFIG_STORAGE_KEY = "stellar-hooks:custom-config";
@@ -118,10 +119,23 @@ export function StellarHooksProvider({
   horizonUrls = configProp?.horizonUrls ?? NO_URLS,
   sorobanRpcUrls = configProp?.sorobanRpcUrls ?? NO_URLS,
   endpointSelection = configProp?.endpointSelection,
+  tracing = configProp?.tracing,
   rpcHeaders: rpcHeadersProp = configProp?.rpcHeaders,
   horizonHeaders: horizonHeadersProp = configProp?.horizonHeaders,
   children,
 }: StellarHooksProviderProps) {
+  if (tracing) configureTracing(tracing);
+
+  useEffect(() => {
+    if (!tracing) return;
+    configureTracing(tracing);
+    return () => {
+      if (getTracingConfig()?.tracer === tracing.tracer) {
+        configureTracing(undefined);
+      }
+    };
+  }, [tracing]);
+
   const rpcHeaders = useStableHeaders(rpcHeadersProp ?? initialCustomConfig?.rpcHeaders);
   const horizonHeaders = useStableHeaders(horizonHeadersProp ?? initialCustomConfig?.horizonHeaders);
 
@@ -396,6 +410,7 @@ export function StellarProvider({
   horizonUrls,
   sorobanRpcUrls,
   endpointSelection,
+  tracing,
   children,
 }: StellarProviderProps) {
   return (
@@ -414,6 +429,7 @@ export function StellarProvider({
       horizonUrls={horizonUrls}
       sorobanRpcUrls={sorobanRpcUrls}
       endpointSelection={endpointSelection}
+      tracing={tracing}
     >
       {children}
     </StellarHooksProvider>

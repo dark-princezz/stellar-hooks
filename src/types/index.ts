@@ -17,6 +17,7 @@ import type { CustomWalletAdapterInput } from "../wallets/types";
 import type { StorageAdapter } from "../utils/storageAdapter";
 import type { EndpointSelectionOptions } from "../utils/endpointSelection";
 import type { RpcHeaders } from "../utils/rpcHeaders";
+import type { TracingConfig } from "../utils/tracing";
 
 // ─── Network ──────────────────────────────────────────────────────────────────
 
@@ -984,6 +985,8 @@ export interface StellarProviderProps {
   sorobanRpcUrls?: readonly string[] | undefined;
   /** Timing and thresholds for endpoint selection. */
   endpointSelection?: EndpointSelectionOptions | undefined;
+  /** Optional OpenTelemetry-compatible tracing configuration. Disabled by default. */
+  tracing?: TracingConfig | undefined;
   children: React.ReactNode;
 }
 
@@ -1042,6 +1045,8 @@ export interface StellarHooksProviderProps {
   sorobanRpcUrls?: readonly string[] | undefined;
   /** Timing and thresholds for endpoint selection. */
   endpointSelection?: EndpointSelectionOptions | undefined;
+  /** Optional OpenTelemetry-compatible tracing configuration. Disabled by default. */
+  tracing?: TracingConfig | undefined;
   children: React.ReactNode;
 }
 

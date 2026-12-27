@@ -608,6 +608,23 @@ export {
   REDACTED,
 } from "./utils/logger";
 
+// Opt-in OpenTelemetry-compatible tracing
+export {
+  SPAN_NAMES,
+  SPAN_STATUS_UNSET,
+  SPAN_STATUS_OK,
+  SPAN_STATUS_ERROR,
+  configureTracing,
+  getTracingConfig,
+} from "./utils/tracing";
+export type {
+  SpanAttributeValue,
+  SpanAttributes,
+  TracingSpan,
+  Tracer,
+  TracingConfig,
+} from "./utils/tracing";
+
 // Custom RPC / Horizon headers (authenticated providers, proxies)
 export {
   DEFAULT_RPC_HEADERS,

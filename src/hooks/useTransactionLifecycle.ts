@@ -25,6 +25,7 @@ import { asTxHash, unsafeAsXdrString } from "../types";
 import { sleep, backoff } from "../utils";
 import { createHookLogger } from "../utils/logger";
 import { markTransactionStageStart, markTransactionStageEnd } from "../utils/performance";
+import { SPAN_NAMES, endSpanError, endSpanOk, startSpan, type TracingSpan } from "../utils/tracing";
 import {
   type TransactionMiddleware,
   type TransactionMiddlewareContext,
@@ -324,6 +325,7 @@ export function useTransactionLifecycle<TResult = unknown>(
 
       dispatch({ type: "LIFECYCLE_STATUS", payload: "simulating" });
       const buildStartMark = markTransactionStageStart("build");
+      const buildSpan = startSpan(SPAN_NAMES.txBuild, { "stellar_hooks.mode": mode });
 
       try {
         // Load the source account to obtain the current sequence number
@@ -365,9 +367,11 @@ export function useTransactionLifecycle<TResult = unknown>(
         }
 
         markTransactionStageEnd("build", buildStartMark);
+        endSpanOk(buildSpan);
         return xdr;
       } catch (err) {
         markTransactionStageEnd("build", buildStartMark);
+        endSpanError(buildSpan, err);
         const error: StellarTransactionError = {
           type: "network",
           message: err instanceof Error ? err.message : String(err),
@@ -385,16 +389,19 @@ export function useTransactionLifecycle<TResult = unknown>(
     async (xdr: StellarXdrString): Promise<StellarXdrString> => {
       dispatch({ type: "LIFECYCLE_STATUS", payload: "signing" });
       const signStartMark = markTransactionStageStart("sign");
+      const signSpan = startSpan(SPAN_NAMES.txSign, { "stellar_hooks.mode": mode });
 
       try {
         const signedXdr = await freighterSign(xdr, {
           networkPassphrase: config.networkPassphrase,
         });
         markTransactionStageEnd("sign", signStartMark);
+        endSpanOk(signSpan);
         dispatch({ type: "LIFECYCLE_STATUS", payload: "signing_success" });
         return signedXdr;
       } catch (err) {
         markTransactionStageEnd("sign", signStartMark);
+        endSpanError(signSpan, err);
         const error: StellarTransactionError = {
           type: "network",
           message: err instanceof Error ? err.message : String(err),
@@ -421,24 +428,39 @@ export function useTransactionLifecycle<TResult = unknown>(
       const log = createHookLogger("useTransactionLifecycle");
       dispatch({ type: "LIFECYCLE_STATUS", payload: "submitting" });
       const submitStartMark = markTransactionStageStart("submit");
+      let submitSpan: TracingSpan | null = startSpan(SPAN_NAMES.txSubmit, {
+        "stellar_hooks.mode": mode,
+      });
       let submitEnded = false;
       let confirmStartMark: string | null = null;
       let confirmEnded = false;
+      let confirmSpan: TracingSpan | null = null;
 
-      const endSubmit = () => {
+      const endSubmit = (error?: unknown) => {
         if (!submitEnded) {
           markTransactionStageEnd("submit", submitStartMark);
+          if (submitSpan) {
+            if (error !== undefined) endSpanError(submitSpan, error);
+            else endSpanOk(submitSpan);
+            submitSpan = null;
+          }
           submitEnded = true;
         }
       };
       const startConfirm = () => {
         if (confirmStartMark === null && !confirmEnded) {
           confirmStartMark = markTransactionStageStart("confirm");
+          confirmSpan = startSpan(SPAN_NAMES.txConfirm, { "stellar_hooks.mode": mode });
         }
       };
-      const endConfirm = () => {
+      const endConfirm = (error?: unknown) => {
         if (!confirmEnded) {
           markTransactionStageEnd("confirm", confirmStartMark);
+          if (confirmSpan) {
+            if (error !== undefined) endSpanError(confirmSpan, error);
+            else endSpanOk(confirmSpan);
+            confirmSpan = null;
+          }
           confirmEnded = true;
         }
       };
@@ -465,11 +487,11 @@ export function useTransactionLifecycle<TResult = unknown>(
             const sendResult = await rpcServer.sendTransaction(tx);
 
             if (sendResult.status === "ERROR") {
-              endSubmit();
               const error: StellarTransactionError = {
                 type: "network",
                 message: `Submission failed: ${JSON.stringify(sendResult.errorResult)}`,
               };
+              endSubmit(error);
               dispatch({ type: "LIFECYCLE_STATUS", payload: "submitting_failed" });
               dispatch({ type: "ERROR", payload: error });
               await onAfterSubmit?.({ signedXdr, mode, error, isSuccess: false });
@@ -527,12 +549,12 @@ export function useTransactionLifecycle<TResult = unknown>(
               }
 
               if (getResult.status === rpc.Api.GetTransactionStatus.FAILED) {
-                endConfirm();
                 const error: StellarTransactionError = {
                   type: "transaction",
                   resultCode: "unknown",
                   message: `Transaction failed on-chain`,
                 };
+                endConfirm(error);
                 dispatch({ type: "ERROR", payload: error });
                 await onAfterSubmit?.({ signedXdr, mode, error, isSuccess: false });
                 onError?.(error);
@@ -540,11 +562,11 @@ export function useTransactionLifecycle<TResult = unknown>(
               }
             }
 
-            endConfirm();
             const timeoutError: StellarTransactionError = {
               type: "timeout",
               message: `Transaction polling timed out after ${timeoutSeconds}s: ${txHash}`,
             };
+            endConfirm(timeoutError);
             dispatch({ type: "ERROR", payload: timeoutError });
             await onAfterSubmit?.({ signedXdr, mode, error: timeoutError, isSuccess: false });
             onError?.(timeoutError);
@@ -564,9 +586,9 @@ export function useTransactionLifecycle<TResult = unknown>(
         });
       } catch (err) {
         if (!submitEnded) {
-          endSubmit();
+          endSubmit(err);
         } else if (confirmStartMark !== null) {
-          endConfirm();
+          endConfirm(err);
         }
         let error: StellarTransactionError;
         const message = err instanceof Error ? err.message : String(err);
