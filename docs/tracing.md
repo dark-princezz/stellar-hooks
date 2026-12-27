@@ -8,12 +8,12 @@ OpenTelemetry Collector (OTLP/HTTP) and view them in Jaeger/Tempo/etc.
 
 ## What gets traced
 
-When you pass a `tracer` to hook options (or to core helpers), the library creates spans for
-high-value operations such as:
+Once you opt in with `configureTracing({ tracer })` or the `tracing` prop on `StellarProvider`,
+the library creates spans for high-value operations such as:
 
-- wallet connect / sign flows (Freighter / WalletConnect / Wallet Kit adapters)
-- Soroban contract simulation, send, and read calls
-- Horizon / RPC request helpers
+- Horizon and Soroban RPC network requests (via the SDK HTTP clients)
+- `useStellarQuery` data fetches
+- transaction lifecycle stages (`build`, `sign`, `submit`, `confirm`)
 
 Spans include useful attributes (network, operation name, durations/error flags) so you can
 correlate UI actions with RPC/Horizon calls.
@@ -65,18 +65,20 @@ provider.register();
 export const tracer = provider.getTracer('stellar-hooks-demo');
 ```
 
-Then pass the tracer to hooks/components that accept it:
+Then enable spans globally (or on a provider):
 
-```ts
-import { useSorobanContract } from 'stellar-hooks';
+```tsx
+import { configureTracing, StellarProvider } from 'stellar-hooks';
 import { tracer } from './tracing';
 
-const contract = useSorobanContract({
-  contractId: 'C...',
-  network: 'testnet',
-  tracer, // enables spans for simulate/send/read
-});
+configureTracing({ tracer });
+// or: <StellarProvider network="testnet" tracing={{ tracer }}><App /></StellarProvider>
 ```
+
+Spans are disabled by default; omitting both options leaves hook behavior unchanged and requires
+no OpenTelemetry packages at runtime. Only safe metadata (endpoint kind, HTTP method, origin,
+JSON-RPC method, status codes, hook label, and transaction mode) is attached — no keys, headers,
+XDR, account addresses, or transaction payloads.
 
 ## 3) Run a local collector (working example)
 

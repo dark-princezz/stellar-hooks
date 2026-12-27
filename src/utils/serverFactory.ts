@@ -25,6 +25,16 @@ import {
   type RpcHeaders,
 } from "./rpcHeaders";
 import { logger } from "./logger";
+import {
+  SPAN_NAMES,
+  endSpanError,
+  endSpanOk,
+  safeRequestOrigin,
+  safeRpcMethod,
+  startSpan,
+  type SpanAttributes,
+  type TracingSpan,
+} from "./tracing";
 
 /** The slice of a network config needed to build a Soroban RPC server. */
 export interface RpcServerConfig {
@@ -49,13 +59,26 @@ export type EndpointKind = "rpc" | "horizon";
 interface InterceptableClient {
   interceptors: {
     request: { use: (fulfilled: (config: InterceptedRequest) => InterceptedRequest) => number };
+    response?: {
+      use: (
+        fulfilled: (response: InterceptedResponse) => InterceptedResponse,
+        rejected?: (error: unknown) => Promise<never> | never,
+      ) => number;
+    };
   };
 }
 
 interface InterceptedRequest {
   url?: string;
   baseURL?: string;
+  method?: string;
   headers?: unknown;
+  data?: unknown;
+}
+
+interface InterceptedResponse {
+  status?: number;
+  config?: InterceptedRequest;
 }
 
 const endpointHeaders: Record<EndpointKind, Map<string, RpcHeaders>> = {
@@ -63,6 +86,7 @@ const endpointHeaders: Record<EndpointKind, Map<string, RpcHeaders>> = {
   horizon: new Map(),
 };
 const installedClients = new WeakSet<object>();
+const activeRequestSpans = new WeakMap<object, TracingSpan>();
 
 /** Normalize an endpoint URL for prefix matching (no trailing slash, no query/hash). */
 function normalizeEndpoint(url: string): string | null {
@@ -123,16 +147,69 @@ function headersForRequest(kind: EndpointKind, config: InterceptedRequest): Reco
   return kind === "rpc" ? buildRpcRequestHeaders(configured) : buildHorizonRequestHeaders(configured);
 }
 
+function buildRequestAttributes(kind: EndpointKind, config: InterceptedRequest): SpanAttributes {
+  const attributes: SpanAttributes = { "stellar_hooks.endpoint": kind };
+  const method = typeof config.method === "string" ? config.method.toUpperCase() : undefined;
+  if (method && method.length <= 10 && /^[A-Z]+$/.test(method)) {
+    attributes["http.method"] = method;
+  }
+  const origin = safeRequestOrigin(config.url, config.baseURL);
+  if (origin) attributes["http.url"] = origin;
+  if (kind === "rpc") {
+    const rpcMethod = safeRpcMethod(config.data);
+    if (rpcMethod) attributes["rpc.method"] = rpcMethod;
+  }
+  return attributes;
+}
+
+function finishRequestSpan(config: unknown, status?: number, error?: unknown): void {
+  if (!config || typeof config !== "object") return;
+  const span = activeRequestSpans.get(config);
+  if (!span) return;
+  activeRequestSpans.delete(config);
+  if (typeof status === "number") {
+    span.setAttribute?.("http.status_code", status);
+  }
+  if (error !== undefined) {
+    endSpanError(span, error);
+  } else if (typeof status === "number" && status >= 400) {
+    endSpanError(span, new Error(`HTTP ${status}`));
+  } else {
+    endSpanOk(span);
+  }
+}
+
 function installInterceptor(kind: EndpointKind, client: unknown): void {
   if (!client || typeof client !== "object" || installedClients.has(client)) return;
-  const request = (client as Partial<InterceptableClient>).interceptors?.request;
+  const interceptors = (client as Partial<InterceptableClient>).interceptors;
+  const request = interceptors?.request;
   if (!request || typeof request.use !== "function") return;
   installedClients.add(client);
   request.use((config) => {
     const headers = headersForRequest(kind, config);
     if (headers) applyHeaders(config, headers);
+    const span = startSpan(
+      kind === "rpc" ? SPAN_NAMES.rpcRequest : SPAN_NAMES.horizonRequest,
+      buildRequestAttributes(kind, config),
+    );
+    if (span) activeRequestSpans.set(config, span);
     return config;
   });
+
+  const response = interceptors?.response;
+  if (response && typeof response.use === "function") {
+    response.use(
+      (res) => {
+        finishRequestSpan(res?.config, res?.status);
+        return res;
+      },
+      (err) => {
+        const candidate = err as { config?: unknown; response?: { status?: number } } | null;
+        finishRequestSpan(candidate?.config, candidate?.response?.status, err);
+        return Promise.reject(err);
+      },
+    );
+  }
 }
 
 function sdkClient(kind: EndpointKind): unknown {

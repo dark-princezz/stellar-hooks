@@ -25,6 +25,7 @@ import { asTxHash } from "../types";
 import { sleep, backoff } from "../utils";
 import { createHookLogger } from "../utils/logger";
 import { markTransactionStageStart, markTransactionStageEnd } from "../utils/performance";
+import { SPAN_NAMES, endSpanError, endSpanOk, startSpan, type TracingSpan } from "../utils/tracing";
 import {
   type TransactionMiddleware,
   type TransactionMiddlewareContext,
@@ -163,24 +164,39 @@ export function useTransactionCore(
       log.stateTransition(state.status, "submitting");
       dispatch({ type: "STATUS", payload: "submitting" });
       const submitStartMark = markTransactionStageStart("submit");
+      let submitSpan: TracingSpan | null = startSpan(SPAN_NAMES.txSubmit, {
+        "stellar_hooks.mode": mode,
+      });
       let submitEnded = false;
       let confirmStartMark: string | null = null;
       let confirmEnded = false;
+      let confirmSpan: TracingSpan | null = null;
 
-      const endSubmit = () => {
+      const endSubmit = (error?: unknown) => {
         if (!submitEnded) {
           markTransactionStageEnd("submit", submitStartMark);
+          if (submitSpan) {
+            if (error !== undefined) endSpanError(submitSpan, error);
+            else endSpanOk(submitSpan);
+            submitSpan = null;
+          }
           submitEnded = true;
         }
       };
       const startConfirm = () => {
         if (confirmStartMark === null && !confirmEnded) {
           confirmStartMark = markTransactionStageStart("confirm");
+          confirmSpan = startSpan(SPAN_NAMES.txConfirm, { "stellar_hooks.mode": mode });
         }
       };
-      const endConfirm = () => {
+      const endConfirm = (error?: unknown) => {
         if (!confirmEnded) {
           markTransactionStageEnd("confirm", confirmStartMark);
+          if (confirmSpan) {
+            if (error !== undefined) endSpanError(confirmSpan, error);
+            else endSpanOk(confirmSpan);
+            confirmSpan = null;
+          }
           confirmEnded = true;
         }
       };
@@ -208,11 +224,11 @@ export function useTransactionCore(
             const sendResult = await server.sendTransaction(tx);
 
             if (sendResult.status === "ERROR") {
-              endSubmit();
               const error: StellarTransactionError = {
                 type: "network",
                 message: `Submission failed: ${JSON.stringify(sendResult.errorResult)}`,
               };
+              endSubmit(error);
               log.error("Submission failed", { error });
               dispatch({ type: "ERROR", payload: error });
               await onAfterSubmit?.({ signedXdr, mode, error, isSuccess: false });
@@ -271,12 +287,12 @@ export function useTransactionCore(
               }
 
               if (getResult.status === rpc.Api.GetTransactionStatus.FAILED) {
-                endConfirm();
                 const error: StellarTransactionError = {
                   type: "transaction",
                   resultCode: "unknown",
                   message: `Transaction failed on-chain`,
                 };
+                endConfirm(error);
                 log.error("Transaction failed on-chain", { txHash, error });
                 dispatch({ type: "ERROR", payload: error });
                 await onAfterSubmit?.({ signedXdr, mode, error, isSuccess: false });
@@ -285,11 +301,11 @@ export function useTransactionCore(
               }
             }
 
-            endConfirm();
             const timeoutError: StellarTransactionError = {
               type: "timeout",
               message: `Transaction polling timed out after ${timeoutSeconds}s: ${txHash}`,
             };
+            endConfirm(timeoutError);
             log.error("Transaction polling timed out", { txHash, error: timeoutError });
             dispatch({ type: "ERROR", payload: timeoutError });
             await onAfterSubmit?.({ signedXdr, mode, error: timeoutError, isSuccess: false });
@@ -308,9 +324,9 @@ export function useTransactionCore(
         });
       } catch (err) {
         if (!submitEnded) {
-          endSubmit();
+          endSubmit(err);
         } else if (confirmStartMark !== null) {
-          endConfirm();
+          endConfirm(err);
         }
         let error: StellarTransactionError;
         const message = err instanceof Error ? err.message : String(err);
