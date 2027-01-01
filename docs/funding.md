@@ -7,7 +7,7 @@ stellar-hooks is an open source project under the MIT license. This page says ho
 - **Maintainer time** is volunteered. There is no company behind the project and no paid staff.
 - **Infrastructure** (CI, the nightly testnet and futurenet runs, documentation hosting) runs on free tiers
   of the services the repository already uses.
-- **Bounties** on selected `good first issue` items are paid through Algora; see [BOUNTIES.md](../BOUNTIES.md).
+- **Bounties** on selected `good first issue` items are paid through Algora.
 - Direct sponsorship is available through the repository's **Sponsor** button
   ([`.github/FUNDING.yml`](../.github/FUNDING.yml)).
 

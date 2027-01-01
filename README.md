@@ -924,7 +924,7 @@ See [docs/guides/migration-guide.md](docs/guides/migration-guide.md) for a compr
 
 Please review our [Contributing Guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) for more details before opening a pull request.
 
-See also: [Contributors](CONTRIBUTORS.md) · [Bounty Program](BOUNTIES.md) · [Community Updates](COMMUNITY.md)
+See also: [Community Updates](COMMUNITY.md)
 
 ## Documentation
 
@@ -1312,7 +1312,7 @@ Passing `null` or `undefined` as the domain keeps the hook idle and clears any p
 ## Sponsors
 
 stellar-hooks is open source and maintained in spare time. Sponsorship pays for maintenance, testnet and CI
-costs, and the bounties on [`good first issue`](BOUNTIES.md) items.
+costs, and the bounties on `good first issue` items.
 
 Thank you to everyone who sponsors the project. There are no sponsors listed yet; yours would be the first.
 
@@ -1320,7 +1320,7 @@ Thank you to everyone who sponsors the project. There are no sponsors listed yet
 
 - Sponsor the maintainers through the **Sponsor** button on the repository (configured in
   [`.github/FUNDING.yml`](.github/FUNDING.yml)).
-- Fund a bounty on an open issue; see [BOUNTIES.md](BOUNTIES.md).
+- Fund a bounty on an open issue.
 - Contribute code, docs or bug reports; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 How funding is used is described in [docs/funding.md](docs/funding.md). Companies that rely on stellar-hooks and
