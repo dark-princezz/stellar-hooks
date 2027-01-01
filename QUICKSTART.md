@@ -216,7 +216,7 @@ Once you've completed the quick start, explore:
 - **Account Data**: Use `useStellarAccount` to fetch account balances and info
 - **Soroban Contracts**: Use `useSorobanContract` to interact with smart contracts
 - **Other Transactions**: Explore `useTrustline`, `useManageData`, `useOfferBook`, etc.
-- **Wallet Options**: Try `useWalletConnect` or `useWalletsKit` for alternative wallet support
+- **Wallet Options**: Try `useWalletConnect` or `useWalletKit` for alternative wallet support
 
 ## Troubleshooting
 

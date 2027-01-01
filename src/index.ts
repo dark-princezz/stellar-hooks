@@ -240,7 +240,6 @@ export type {
 } from "./hooks/useClaimableBalance";
 
 export { useSorobanTokenBalance } from "./hooks/useSorobanTokenBalance";
-export { useWalletsKit } from "./hooks/useWalletsKit";
 export { useWalletKit } from "./hooks/useWalletKit";
 export type { UseWalletKitReturn } from "./hooks/useWalletKit";
 export { useWalletConnect } from "./hooks/useWalletConnect";
@@ -404,9 +403,6 @@ export type {
   StellarContextValue,
   HookActivitySnapshot,
   // Wallets Kit
-  WalletsKitOptions,
-  WalletsKitState,
-  UseWalletsKitReturn,
   // WalletConnect
   WalletConnectChain,
   WalletConnectOptions,

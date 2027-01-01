@@ -14,7 +14,7 @@ This document provides a comprehensive guide for developers migrating from **Wag
 | :--- | :--- | :--- |
 | **Provider / Context** | `<WagmiProvider config={config}>` | `<StellarProvider network="mainnet" \| "testnet">` |
 | **Account Identity** | 20-byte Hex Address (`0x...`) | 56-character Strkey (`G...` for accounts, `C...` for Soroban contracts) |
-| **Wallet Connector** | `useConnect()` (Injected, WalletConnect, MetaMask) | `useFreighter()`, `useAlbedo()`, `useWalletsKit()` |
+| **Wallet Connector** | `useConnect()` (Injected, WalletConnect, MetaMask) | `useFreighter()`, `useAlbedo()`, `useWalletKit()` |
 | **Native Currency** | ETH | XLM (Stellar Lumens) |
 | **Gas vs. Fees** | Dynamic Gas Limit & Gas Price / Base Fee | Fixed Base Fee (stroops) + Soroban Footprint/Resource Fees |
 | **Nonce vs. Sequence** | Account Nonce | Account Sequence Number (auto-incremented) |
@@ -269,7 +269,7 @@ This is the first public release of `stellar-hooks`. There are no prior versions
 - Transaction helpers: `useAccountFlags`, `useAccountMerge`, `useBumpSequence`, `useInflation`, `useManageData`, `useTrustline`, `useCreateAccount`
 - DEX hooks: `useTrade`, `useStellarOffers`, `useOfferBook`
 - Discovery hooks: `useStellarToml`, `useAssetMetadata`, `useContractEvents`, `useEffects`, `useOperations`, `useAssets`
-- Wallet adapters: `useWalletsKit`, `useWalletConnect`, `useAlbedo`
+- Wallet adapters: `useWalletKit`, `useWalletConnect`, `useAlbedo`
 - Multi-sig workflow: `useMultiSig`
 - Branded types: `StellarPublicKey`, `StellarContractId`, `StellarXdrString`, `StellarTxHash`, `StellarAssetIssuer`
 - Zod schemas for runtime validation of Horizon and Soroban RPC responses

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useFreighter, useStellarBalance } from "stellar-hooks";
 
 export default function App() {
@@ -20,7 +20,7 @@ export default function App() {
     isLoading: isBalanceLoading,
     error: balanceError,
     refetch: refetchBalance,
-  } = useStellarBalance(publicKey ?? "", {
+  } = useStellarBalance(publicKey, {
     refetchInterval: 15_000,
   });
 
@@ -87,7 +87,7 @@ export default function App() {
                 <span className="status-text">Connected</span>
               </div>
               <div className="address-row">
-                <code title={publicKey}>{truncatedAddress}</code>
+                <code title={publicKey ?? undefined}>{truncatedAddress}</code>
                 <button onClick={handleCopy} className="button small">
                   {copied ? "Copied!" : "Copy"}
                 </button>

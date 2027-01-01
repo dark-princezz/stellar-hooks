@@ -20,7 +20,7 @@ Two structural differences explain most gaps. Stellar has no JSON-RPC `eth_*` su
 | `useAccounts` | `useFreighterAccounts`, `useStellarAccounts` | Available | `useStellarAccounts` fetches Horizon accounts in parallel. |
 | `useConnect` | `useWalletKit`, `useFreighter`, `useAlbedo`, `useXBull`, `useRabet` | Available | One hook per wallet; `useWallet` selects between them. |
 | `useConnections` | `useWalletKit` | Partial | Exposes the active wallet and available wallets, not a connection registry. |
-| `useConnectors` | `useWalletsKit`, `useWalletKit` | Partial | Lists `WalletId` values, not connector objects with metadata. |
+| `useConnectors` | `useWalletKit` | Partial | Lists `WalletId` values, not connector objects with metadata. |
 | `useDisconnect` | `useFreighter().disconnect`, `useWalletKit().disconnect` | Available | |
 | `useReconnect` | `useFreighter({ autoConnect: true })`, `useSyncWalletState` | Partial | No cross-tab session restore beyond Freighter auto-connect. |
 | `useSwitchAccount` | `useFreighterAccounts` | Partial | Tracks and remembers addresses; switching is done in the wallet UI. |

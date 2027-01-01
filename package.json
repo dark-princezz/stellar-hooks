@@ -1059,17 +1059,6 @@
         "default": "./dist/hooks/useWalletKit.js"
       }
     },
-    "./useWalletsKit": {
-      "types": "./dist/hooks/useWalletsKit.d.ts",
-      "import": {
-        "types": "./dist/hooks/useWalletsKit.d.mts",
-        "default": "./dist/hooks/useWalletsKit.mjs"
-      },
-      "require": {
-        "types": "./dist/hooks/useWalletsKit.d.ts",
-        "default": "./dist/hooks/useWalletsKit.js"
-      }
-    },
     "./useXdrDecoder": {
       "types": "./dist/hooks/useXdrDecoder.d.ts",
       "import": {
@@ -1161,11 +1150,12 @@
     "provenance": true
   },
   "peerDependencies": {
-    "@creit.tech/stellar-wallets-kit": "*",
     "@stellar/freighter-api": "*",
     "@walletconnect/sign-client": ">=2.0.0",
     "react": ">=18.0.0",
-    "react-dom": ">=18.0.0"
+    "react-dom": ">=18.0.0",
+    "@ledgerhq/hw-transport-webusb": "*",
+    "@ledgerhq/hw-app-str": "*"
   },
   "peerDependenciesMeta": {
     "@walletconnect/sign-client": {
@@ -1174,7 +1164,10 @@
     "@stellar/freighter-api": {
       "optional": true
     },
-    "@creit.tech/stellar-wallets-kit": {
+    "@ledgerhq/hw-transport-webusb": {
+      "optional": true
+    },
+    "@ledgerhq/hw-app-str": {
       "optional": true
     }
   },

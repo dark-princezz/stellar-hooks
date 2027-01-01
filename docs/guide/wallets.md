@@ -13,7 +13,6 @@ Connect Stellar wallets to your application using stellar-hooks.
 - **xBull** - Browser extension
 - **Rabet** - Browser extension
 - **WalletKit** - Multi-wallet detection
-- **WalletsKit** - Extended multi-wallet support
 
 ## Freighter (Recommended)
 

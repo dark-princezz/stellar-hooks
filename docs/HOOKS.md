@@ -113,41 +113,6 @@ const { connect, uri, isConnected, publicKey } = useWalletConnect({
 
 ---
 
-### useWalletsKit
-
-Stellar Wallets Kit integration for multi-wallet support.
-
-**Parameters:**
-```typescript
-interface WalletsKitOptions {
-  modules: unknown[];
-  selectedWalletId?: string;
-  network?: string;
-}
-```
-
-**Return Shape:**
-```typescript
-interface UseWalletsKitReturn extends WalletsKitState {
-  connect: () => Promise<string | null>;
-  disconnect: () => void;
-  signTransaction: (xdr: string, opts?: { networkPassphrase?: string; address?: string }) => Promise<string>;
-  signAuthEntry: (authEntry: string, opts?: { networkPassphrase?: string; address?: string }) => Promise<string>;
-  signMessage: (message: string, opts?: { networkPassphrase?: string; address?: string }) => Promise<string>;
-}
-
-interface WalletsKitState {
-  publicKey: string | null;
-  isConnected: boolean;
-  isConnecting: boolean;
-  error: Error | null;
-}
-```
-
-**Error Cases:**
-- `Error`: Wallets Kit not initialized, wallet not available, or user rejected
-
----
 
 ## Account Hooks
 

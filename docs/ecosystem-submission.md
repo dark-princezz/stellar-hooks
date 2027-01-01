@@ -50,7 +50,6 @@ submitting Soroban contract calls, and polling for transaction confirmation.
 - `useContractEvents` — subscribe to Soroban contract events
 - `useStellarToml` — fetch and parse `stellar.toml`
 - `useWalletConnect` — WalletConnect v2 adapter for mobile wallet support
-- `useWalletsKit` — multi-wallet adapter (xBull, Albedo, Lobstr, Rabet, …)
 
 Optional packages: `@stellar-hooks/query` (React Query adapter) and `@stellar-hooks/swr` (SWR adapter).
 

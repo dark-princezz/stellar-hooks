@@ -52,7 +52,6 @@ The documentation source lives in this repository under `docs/` (VitePress; run 
 - `useSignMessage()`: sign an arbitrary message with the connected wallet, with capability checks and typed errors.
 - `useFreighterAccounts()`: track previously-seen Freighter addresses and switch between them.
 - `useWalletKit()`: detect installed Stellar wallets (Freighter, Lobstr, xBull) and expose a unified connect/sign interface.
-- `useWalletsKit()`: multi-wallet adapter built on @creit-tech/stellar-wallets-kit.
 - `useWalletConnect()`: WalletConnect v2 adapter for Stellar / Freighter Mobile.
 - `useNetwork()`: read the active network configuration and switch networks at runtime.
 - `useStellarNetwork()`: read and switch the active network via `setNetwork()` without a reload.

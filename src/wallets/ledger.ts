@@ -16,6 +16,23 @@
  */
 import type { WalletAdapter } from "./types";
 
+/**
+ * The Ledger packages are optional. The try block lets webpack build an app that
+ * has not installed them (a warning instead of an error).
+ */
+async function loadLedger() {
+  try {
+    const TransportWebUSB = (await import("@ledgerhq/hw-transport-webusb")).default;
+    const Str = (await import("@ledgerhq/hw-app-str")).default;
+    return { TransportWebUSB, Str };
+  } catch (cause) {
+    throw Object.assign(
+      new Error("Ledger support needs @ledgerhq/hw-transport-webusb and @ledgerhq/hw-app-str"),
+      { cause },
+    );
+  }
+}
+
 export function createLedgerAdapter(): WalletAdapter {
   return {
     id: "ledger",
@@ -35,11 +52,7 @@ export function createLedgerAdapter(): WalletAdapter {
     },
 
     async connect(): Promise<string> {
-      // Dynamic import keeps @ledgerhq packages fully optional.
-      const TransportWebUSB = await import(
-        "@ledgerhq/hw-transport-webusb"
-      ).then((m) => m.default);
-      const Str = await import("@ledgerhq/hw-app-str").then((m) => m.default);
+      const { TransportWebUSB, Str } = await loadLedger();
 
       const transport = await TransportWebUSB.create();
       const str = new Str(transport);
@@ -52,10 +65,7 @@ export function createLedgerAdapter(): WalletAdapter {
     },
 
     async signTransaction(xdr: string): Promise<string> {
-      const TransportWebUSB = await import(
-        "@ledgerhq/hw-transport-webusb"
-      ).then((m) => m.default);
-      const Str = await import("@ledgerhq/hw-app-str").then((m) => m.default);
+      const { TransportWebUSB, Str } = await loadLedger();
 
       const transport = await TransportWebUSB.create();
       const str = new Str(transport);

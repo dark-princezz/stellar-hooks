@@ -9,6 +9,10 @@ For breaking changes and migration steps, see [MIGRATION.md](MIGRATION.md).
 
 ## [Unreleased]
 
+### Removed
+
+- `useWalletsKit()` and its types. It imported a package that does not exist, which broke builds of every app using this library. Use `useWalletKit()` or `useWallet()`.
+
 ### Added
 - `useKycStatus()` — read a customer's SEP-12 KYC status from an anchor and surface which fields are still required ([#983](https://github.com/dark-princezz/stellar-hooks/issues/983))
 - `useAnchorTransactionStatus()` — poll a SEP-24 anchor transaction until it reaches a terminal status, with configurable interval and stop-on-unmount cleanup ([#982](https://github.com/dark-princezz/stellar-hooks/issues/982))
