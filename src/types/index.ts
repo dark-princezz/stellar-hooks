@@ -1097,61 +1097,6 @@ export interface HookActivitySnapshot {
 
 // ─── Stellar Wallets Kit ──────────────────────────────────────────────────────
 
-/**
- * Initialization options for the Stellar Wallets Kit.
- */
-export interface WalletsKitOptions {
-  /** List of wallet modules to support. Pass `defaultModules()` for all built-in wallets. */
-  modules: unknown[];
-  /** Pre-select a wallet by its ID (e.g. "freighter"). */
-  selectedWalletId?: string;
-  /** Stellar network passphrase. Defaults to the StellarProvider network. */
-  network?: string;
-}
-
-/**
- * State snapshot for the Stellar Wallets Kit integration.
- */
-export interface WalletsKitState {
-  /** Active wallet public key, or `null` when not connected. */
-  publicKey: string | null;
-  /** Whether an address is currently connected. */
-  isConnected: boolean;
-  /** `true` while the connect (authModal) call is in-flight. */
-  isConnecting: boolean;
-  /** Most recent error from a wallet interaction, or `null`. */
-  error: Error | null;
-}
-
-/**
- * Return value of the `useWalletsKit` hook.
- * Extends {@link WalletsKitState} with wallet interaction methods.
- */
-export interface UseWalletsKitReturn extends WalletsKitState {
-  /**
-   * Open the Stellar Wallets Kit auth modal so the user can pick a wallet.
-   * Resolves with the connected address on success.
-   */
-  connect: () => Promise<string | null>;
-  /** Clear the active address (does not call any wallet SDK disconnect). */
-  disconnect: () => void;
-  /** Sign a transaction XDR with the active wallet. */
-  signTransaction: (
-    xdr: string,
-    opts?: { networkPassphrase?: string; address?: string }
-  ) => Promise<string>;
-  /** Sign a Soroban auth entry with the active wallet. */
-  signAuthEntry: (
-    authEntry: string,
-    opts?: { networkPassphrase?: string; address?: string }
-  ) => Promise<string>;
-  /** Sign a message/blob with the active wallet. */
-  signMessage: (
-    message: string,
-    opts?: { networkPassphrase?: string; address?: string }
-  ) => Promise<string>;
-}
-
 // ─── WalletConnect v2 ─────────────────────────────────────────────────────────
 
 /**

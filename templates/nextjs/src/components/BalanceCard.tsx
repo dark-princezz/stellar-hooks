@@ -6,7 +6,7 @@ import { useFreighter, useStellarBalance } from "stellar-hooks";
 export function BalanceCard() {
   const { isConnected, publicKey } = useFreighter();
   const { xlmBalance, balances, isLoading, error, refetch } = useStellarBalance(
-    publicKey ?? "",
+    publicKey,
     {
       refetchInterval: 12_000,
     }

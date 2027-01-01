@@ -21,9 +21,6 @@ import type {
   LedgerEntryState,
   StellarProviderProps,
   StellarContextValue,
-  WalletsKitOptions,
-  WalletsKitState,
-  UseWalletsKitReturn,
   WalletConnectChain,
   WalletConnectOptions,
   WalletConnectState,
@@ -343,22 +340,6 @@ describe("UseWalletConnectReturn", () => {
     expectTypeOf<UseWalletConnectReturn>().toHaveProperty("connect");
     expectTypeOf<UseWalletConnectReturn>().toHaveProperty("disconnect");
     expectTypeOf<UseWalletConnectReturn>().toHaveProperty("signTransaction");
-  });
-});
-
-// ─── WalletsKit types ────────────────────────────────────────────────────────
-
-describe("UseWalletsKitReturn", () => {
-  test("extends WalletsKitState", () => {
-    expectTypeOf<UseWalletsKitReturn>().toMatchTypeOf<WalletsKitState>();
-  });
-
-  test("has connect, disconnect, and signing methods", () => {
-    expectTypeOf<UseWalletsKitReturn>().toHaveProperty("connect");
-    expectTypeOf<UseWalletsKitReturn>().toHaveProperty("disconnect");
-    expectTypeOf<UseWalletsKitReturn>().toHaveProperty("signTransaction");
-    expectTypeOf<UseWalletsKitReturn>().toHaveProperty("signAuthEntry");
-    expectTypeOf<UseWalletsKitReturn>().toHaveProperty("signMessage");
   });
 });
 

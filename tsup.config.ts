@@ -26,7 +26,6 @@ const external = [
   "@ledgerhq/hw-transport-webusb",
   "@ledgerhq/hw-app-str",
   "@walletconnect/sign-client",
-  "@creit-tech/stellar-wallets-kit/sdk",
 ];
 
 // tsup runs `dts` generation in a worker thread and passes the full resolved

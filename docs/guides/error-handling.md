@@ -83,7 +83,6 @@ Hooks in this group include:
 - `useFreighter`
 - `useFreighterAccounts`
 - `useWalletKit`
-- `useWalletsKit`
 - `useWalletConnect`
 
 Important notes:

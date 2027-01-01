@@ -91,7 +91,6 @@ export default defineConfig({
             { text: 'FAQ', link: '/guide/faq' },
             { text: 'Migration Guide', link: '/guide/migration' },
             { text: 'Migrating from freighter-api', link: '/guides/migrate-from-freighter-api' },
-            { text: 'Migrating from Stellar Wallets Kit', link: '/guides/migrate-from-stellar-wallets-kit' },
             { text: 'wagmi Parity Matrix', link: '/guides/wagmi-parity-matrix' },
             { text: 'Troubleshooting', link: '/guide/troubleshooting' },
             { text: 'Known Issues', link: '/guide/known-issues' },
@@ -215,7 +214,6 @@ export default defineConfig({
         {
           text: 'Advanced Wallet',
           items: [
-            { text: 'useWalletsKit', link: '/hooks/use-wallets-kit' },
             { text: 'useWalletConnect', link: '/hooks/use-wallet-connect' },
           ]
         },

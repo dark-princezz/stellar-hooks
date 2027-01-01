@@ -8,7 +8,7 @@
  */
 
 import { useCallback, useEffect, useReducer, useRef } from "react";
-import SignClient from "@walletconnect/sign-client";
+import type SignClient from "@walletconnect/sign-client";
 import { useStellarContext } from "../context";
 import type {
   WalletConnectOptions,
@@ -111,7 +111,9 @@ export function useWalletConnect(options: WalletConnectOptions): UseWalletConnec
     let cancelled = false;
 
     async function init() {
-      const client = await SignClient.init({
+      // Loaded on demand: the package is an optional peer dependency.
+      const { default: Client } = await import("@walletconnect/sign-client");
+      const client = await Client.init({
         projectId: options.projectId,
         relayUrl: options.relayUrl ?? "wss://relay.walletconnect.com",
         metadata: options.metadata,

@@ -139,5 +139,5 @@ With the hook there is nothing to subscribe to or stop: `publicKey`, `network` a
 - `signAuthEntry` takes only the entry; the address comes from the connected account.
 - The deprecated `accountToSign` option is replaced by `address`
   (see [freighter-api-migration.md](../freighter-api-migration.md)).
-- Want more wallets than Freighter later? Switch to [`useWalletKit` or `useWallet`](./migrate-from-stellar-wallets-kit.md); the
+- Want more wallets than Freighter later? Switch to `useWalletKit` or `useWallet`; the
   calls you just moved to (`connect`, `publicKey`, `signTransaction`) keep the same names.

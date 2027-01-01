@@ -169,7 +169,6 @@ Every hook listed below is implemented and exported from the package entry point
 | [`useSignMessage()`](docs/hooks/use-sign-message.md) | Sign an arbitrary message with the connected wallet, with capability checks and typed errors. |
 | `useFreighterAccounts()` | Track previously-seen Freighter addresses in `localStorage`; drive the permission dialog to switch between them. |
 | [`useWalletKit()`](#usewalletkit) ↓ | Detect installed Stellar wallets (Freighter, Lobstr, xBull) and expose a unified connect / sign interface. |
-| `useWalletsKit()` | Multi-wallet adapter via [`@creit-tech/stellar-wallets-kit`](https://github.com/Creit-Tech/Stellar-Wallets-Kit) (Freighter, xBull, Albedo, Lobstr, WalletConnect, …). |
 | `useWalletConnect()` | WalletConnect v2 adapter for Stellar / Freighter Mobile. |
 | [`useNetwork()`](#usenetwork) ↓ | Read the active network configuration and switch networks at runtime. |
 | [`useStellarNetwork()`](#usestellarnetwork) ↓ | Read the active network and switch networks dynamically via `setNetwork()` — no page reload required. |
@@ -997,7 +996,7 @@ Track active development and upcoming features on our public **[GitHub Projects 
 ### Shipped
 
 - [x] `useFreighter()` — Freighter wallet connection, signing, and `signMessage`
-- [x] `useWalletKit()` / `useWalletsKit()` / `useWalletConnect()` — multi-wallet adapters (Freighter, Lobstr, xBull, Albedo)
+- [x] `useWalletKit()` / `useWalletConnect()` — multi-wallet adapters (Freighter, Lobstr, xBull, Albedo)
 - [x] `useStellarAccount()` / `useStellarAccounts()` / `useStellarBalance()` — account and balance reads
 - [x] `useTransaction()` / `useStellarTransaction()` — submit and poll transactions
 - [x] `usePayment()` — build, sign, and submit classic payments

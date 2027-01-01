@@ -5,7 +5,8 @@
  * @description Smoke tests every starter template: install, build, and lint.
  */
 
-import { readdirSync, statSync, existsSync } from "node:fs";
+import { readdirSync, statSync, existsSync, readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -33,13 +34,24 @@ console.log(`\n🔍 Found ${templates.length} starter template(s) to smoke-test:
 
 let hasError = false;
 
+// Test the code in this repo, not whatever version happens to be on npm.
+const packDir = mkdtempSync(join(tmpdir(), "stellar-hooks-pack-"));
+execSync(`npm pack --ignore-scripts --pack-destination "${packDir}"`, { cwd: rootDir, stdio: "inherit" });
+const tarball = join(packDir, readdirSync(packDir).find((f) => f.endsWith(".tgz")));
+
 for (const template of templates) {
   const dir = join(templatesDir, template);
   console.log(`=======================================================`);
   console.log(`🧪 Smoke-testing template: ${template}`);
   console.log(`=======================================================`);
 
+  const manifestPath = join(dir, "package.json");
+  const original = readFileSync(manifestPath, "utf8");
+
   try {
+    const manifest = JSON.parse(original);
+    manifest.dependencies["stellar-hooks"] = `file:${tarball}`;
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
     console.log(`[${template}] 1/3: Installing dependencies...`);
     execSync("npm install", { cwd: dir, stdio: "inherit" });
 
@@ -53,6 +65,8 @@ for (const template of templates) {
   } catch (err) {
     console.error(`❌ [${template}] Smoke test failed:`, err.message);
     hasError = true;
+  } finally {
+    writeFileSync(manifestPath, original);
   }
 }
 
