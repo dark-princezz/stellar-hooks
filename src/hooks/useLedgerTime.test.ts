@@ -123,6 +123,8 @@ describe("useLedgerTime", () => {
   });
 
   it("computes averageCloseIntervalSeconds across multiple ledgers", async () => {
+    // Seed exactly one 5s interval before the first streamed ledger.
+    vi.mocked(fetch).mockResolvedValue(seedResponse(ledgerRecord(100, "2024-01-01T00:00:00Z")));
     vi.setSystemTime(new Date("2024-01-01T00:00:20Z"));
 
     const { result } = renderHook(() => useLedgerTime());

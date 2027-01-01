@@ -6,6 +6,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { renderHook } from "@testing-library/react";
 import { useInvoice } from "../hooks/useInvoice";
 
 // Mock React hooks to run outside renderHook
@@ -32,12 +33,12 @@ describe("useInvoice", () => {
   });
 
   it("initializes with pending status and expected memo", () => {
-    const result = useInvoice({
+    const result = renderHook(() => useInvoice({
       recipient: RECIPIENT,
       expectedAmount: "50",
       memo: "INV-1001",
       enabled: false,
-    });
+    })).result.current;
 
     expect(result.recipient).toBe(RECIPIENT);
     expect(result.expectedAmount).toBe("50");
@@ -48,11 +49,11 @@ describe("useInvoice", () => {
   });
 
   it("auto-generates unique memo when none is provided", () => {
-    const result = useInvoice({
+    const result = renderHook(() => useInvoice({
       recipient: RECIPIENT,
       expectedAmount: "10",
       enabled: false,
-    });
+    })).result.current;
 
     expect(result.memo).toBeDefined();
     expect(result.memo.length).toBeGreaterThan(0);

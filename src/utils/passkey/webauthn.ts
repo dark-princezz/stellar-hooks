@@ -55,6 +55,7 @@ export function extractP256PublicKey(spki: Uint8Array | ArrayBuffer): Buffer {
 function readDerInteger(der: Uint8Array, offset: number): { value: Uint8Array; next: number } {
   if (der[offset] !== 0x02) throw new Error("Invalid DER signature: expected INTEGER");
   const length = der[offset + 1];
+  if (length === undefined) throw new Error("Invalid DER signature: truncated INTEGER");
   const start = offset + 2;
   return { value: der.subarray(start, start + length), next: start + length };
 }

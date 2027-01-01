@@ -16,7 +16,8 @@
  * only to requests whose URL belongs to a registered endpoint.
  */
 
-import { Horizon, rpc } from "@stellar/stellar-sdk";
+import { Horizon } from "@stellar/stellar-sdk";
+import * as rpc from "@stellar/stellar-sdk/rpc";
 import {
   DEFAULT_RPC_HEADERS,
   mergeRpcHeaders,
@@ -180,7 +181,8 @@ function finishRequestSpan(config: unknown, status?: number, error?: unknown): v
 }
 
 function installInterceptor(kind: EndpointKind, client: unknown): void {
-  if (!client || typeof client !== "object" || installedClients.has(client)) return;
+  // An axios instance is a function, not a plain object.
+  if (!client || (typeof client !== "object" && typeof client !== "function") || installedClients.has(client)) return;
   const interceptors = (client as Partial<InterceptableClient>).interceptors;
   const request = interceptors?.request;
   if (!request || typeof request.use !== "function") return;

@@ -90,7 +90,6 @@ const { submit } = usePathPayment({
 
 ## Live Path Preview Example
 
-For a complete asset-swap UI with live path discovery and rate preview, see the [live path preview example](/examples/usePathPayment.example.tsx):
 
 ```tsx
 import { usePathPayment, useStrictSendPaths, useFreighter } from "stellar-hooks";

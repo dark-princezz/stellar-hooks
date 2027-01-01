@@ -10,7 +10,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
-import { useStellarAccount } from "../../hooks/useStellarAccount";
+import { useStellarAccount } from "../hooks/useStellarAccount";
 
 const PUBLIC_KEY = process.env["FUTURENET_PUBLIC_KEY"] ?? "";
 

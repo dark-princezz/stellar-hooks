@@ -108,10 +108,10 @@ export class StellarHookError extends Error {
   constructor(
     message: string,
     options?: {
-      code?: ErrorCode | string;
+      code?: ErrorCode | string | undefined;
       cause?: unknown;
-      context?: Record<string, unknown>;
-      suggestedFix?: string;
+      context?: Record<string, unknown> | undefined;
+      suggestedFix?: string | undefined;
     }
   ) {
     super(message);
@@ -176,7 +176,7 @@ export class StellarHookError extends Error {
       }
     }
 
-    const opts: { code?: ErrorCode | string; cause?: unknown; context?: Record<string, unknown> } = {
+    const opts: { code?: ErrorCode | string; cause?: unknown; context?: Record<string, unknown> | undefined } = {
       code,
       cause: err,
     };
@@ -252,8 +252,8 @@ export class UserRejectedError extends StellarHookError {
     message: string,
     options?: {
       cause?: unknown;
-      walletId?: string;
-      operation?: string;
+      walletId?: string | undefined;
+      operation?: string | undefined;
     }
   ) {
     super(message, {
@@ -299,7 +299,7 @@ export class UserRejectedError extends StellarHookError {
 export class FreighterNotInstalledError extends StellarHookError {
   constructor(
     message = getErrorString("freighterNotInstalled"),
-    options?: { cause?: unknown; context?: Record<string, unknown> }
+    options?: { cause?: unknown; context?: Record<string, unknown> | undefined }
   ) {
     super(message, {
       code: ErrorCode.FREIGHTER_NOT_INSTALLED,
@@ -321,7 +321,7 @@ export class FreighterNotInstalledError extends StellarHookError {
 export class WalletNotConnectedError extends StellarHookError {
   constructor(
     message = getErrorString("walletNotConnected"),
-    options?: { cause?: unknown; context?: Record<string, unknown> }
+    options?: { cause?: unknown; context?: Record<string, unknown> | undefined }
   ) {
     super(message, {
       code: ErrorCode.WALLET_NOT_CONNECTED,
@@ -345,7 +345,7 @@ export class WalletNotInstalledError extends StellarHookError {
 
   constructor(
     message = getErrorString("walletNotInstalled"),
-    options?: { walletId?: string; cause?: unknown; context?: Record<string, unknown> }
+    options?: { walletId?: string; cause?: unknown; context?: Record<string, unknown> | undefined }
   ) {
     super(message, {
       code: ErrorCode.WALLET_NOT_INSTALLED,
@@ -371,12 +371,12 @@ export class TransactionFailedError extends StellarHookError {
 
   constructor(
     message: string,
-    options?: { txHash?: string; resultCode?: string; cause?: unknown; context?: Record<string, unknown> }
+    options?: { txHash?: string; resultCode?: string; cause?: unknown; context?: Record<string, unknown> | undefined }
   ) {
     super(message, {
       code: ErrorCode.TRANSACTION_FAILED,
       cause: options?.cause,
-      context: { ...options?.context, txHash: options?.txHash, resultCode: options?.resultCode },
+      context: { ...options?.context, context: { txHash: options?.txHash }, resultCode: options?.resultCode },
     });
     this.name = "TransactionFailedError";
     this.txHash = options?.txHash;
@@ -397,7 +397,7 @@ export class TransactionTimeoutError extends StellarHookError {
 
   constructor(
     message = getErrorString("transactionTimeout"),
-    options?: { txHash?: string; cause?: unknown; context?: Record<string, unknown> }
+    options?: { txHash?: string; cause?: unknown; context?: Record<string, unknown> | undefined }
   ) {
     super(message, {
       code: ErrorCode.TRANSACTION_TIMEOUT,
@@ -420,7 +420,7 @@ export class TransactionTimeoutError extends StellarHookError {
 export class NetworkError extends StellarHookError {
   constructor(
     message = getErrorString("networkError"),
-    options?: { cause?: unknown; context?: Record<string, unknown> }
+    options?: { cause?: unknown; context?: Record<string, unknown> | undefined }
   ) {
     super(message, {
       code: ErrorCode.NETWORK_ERROR,
@@ -466,7 +466,7 @@ export class RateLimitedError extends StellarHookError {
 
   constructor(
     message = "Rate limit exceeded (HTTP 429). Please retry after the indicated delay.",
-    options?: { retryAfter?: number; endpoint?: string; cause?: unknown; context?: Record<string, unknown> }
+    options?: { retryAfter?: number | undefined; endpoint?: string | undefined; cause?: unknown; context?: Record<string, unknown> | undefined }
   ) {
     super(message, {
       code: ErrorCode.RATE_LIMITED,
@@ -512,7 +512,7 @@ export class SimulationError extends StellarHookError {
     options?: {
       cause?: unknown;
       errorCode?: string;
-      context?: Record<string, unknown>;
+      context?: Record<string, unknown> | undefined;
       diagnosticEvents?: unknown[];
       txHash?: string;
       resultXdr?: string;
@@ -524,12 +524,11 @@ export class SimulationError extends StellarHookError {
       context: {
         ...options?.context,
         errorCode: options?.errorCode,
+        txHash: options?.txHash,
         ...(options?.diagnosticEvents !== undefined
           ? { diagnosticEvents: options.diagnosticEvents }
           : {}),
       },
-      txHash: options?.txHash,
-      resultXdr: options?.resultXdr,
     });
     this.name = "SimulationError";
     this.errorCode = options?.errorCode;
@@ -559,6 +558,7 @@ const USER_REJECTION_PATTERNS = [
   /user\s*cancelled/i,
   /user\s*canceled/i,
   /rejected\s*by\s*user/i,
+  /declined\s*by\s*user/i,
   /denied\s*by\s*user/i,
   /transaction\s*rejected/i,
   /request\s*rejected/i,

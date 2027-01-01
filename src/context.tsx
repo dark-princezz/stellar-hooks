@@ -5,7 +5,7 @@
  * @license MIT
  */
 
-import React, { createContext, useContext, useMemo, useState, useCallback, useEffect, useRef, startTransition } from "react";
+import React, { createContext, useContext, useMemo, useState, useCallback, useEffect, useLayoutEffect, useRef, startTransition } from "react";
 import type {
   HookActivitySnapshot,
   StellarContextValue,
@@ -17,16 +17,17 @@ import type {
 } from "./types";
 import { NETWORK_CONFIGS } from "./types";
 import { emitDevToolsActivity } from "./devtools/devtoolsBridge";
-import {
-  createLocalStorageAdapter,
-  resolveStorageItem,
-} from "./utils/storageAdapter";
+import { createLocalStorageAdapter } from "./utils/storageAdapter";
 import type { StorageAdapter } from "./utils/storageAdapter";
 import type { EndpointHealth } from "./utils/endpointSelection";
 import { useEndpointSelector } from "./utils/useEndpointSelector";
 import type { RpcHeaders } from "./utils/rpcHeaders";
 import { headersFingerprint } from "./utils/rpcHeaders";
+import { registerHookLogging } from "./utils/logger";
 import { configureTracing, getTracingConfig } from "./utils/tracing";
+
+// useLayoutEffect warns during server rendering, where effects never run anyway.
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const NETWORK_STORAGE_KEY = "stellar-hooks:network";
 const CUSTOM_CONFIG_STORAGE_KEY = "stellar-hooks:custom-config";
@@ -122,8 +123,16 @@ export function StellarHooksProvider({
   tracing = configProp?.tracing,
   rpcHeaders: rpcHeadersProp = configProp?.rpcHeaders,
   horizonHeaders: horizonHeadersProp = configProp?.horizonHeaders,
+  logging = configProp?.logging,
   children,
 }: StellarHooksProviderProps) {
+  // A layout effect runs before the children's effects, so their first fetch is
+  // already logged with this configuration.
+  useIsomorphicLayoutEffect(
+    () => (logging ? registerHookLogging(logging) : undefined),
+    [logging],
+  );
+
   if (tracing) configureTracing(tracing);
 
   useEffect(() => {
@@ -183,15 +192,19 @@ export function StellarHooksProvider({
 
   // Restore persisted network selection from the storage adapter (supports both
   // synchronous localStorage and asynchronous AsyncStorage for React Native).
-  useEffect(() => {
+  // A layout effect, and no await for synchronous storage, so localStorage values
+  // apply before the first paint.
+  useIsomorphicLayoutEffect(() => {
     let cancelled = false;
 
     async function restorePersistedNetwork() {
-      const savedNetwork = await resolveStorageItem(storage, NETWORK_STORAGE_KEY);
+      let savedNetwork = storage.getItem(NETWORK_STORAGE_KEY);
+      if (savedNetwork instanceof Promise) savedNetwork = await savedNetwork;
       if (cancelled) return;
       if (savedNetwork) setNetwork(savedNetwork as StellarNetwork);
 
-      const savedCustomConfig = await resolveStorageItem(storage, CUSTOM_CONFIG_STORAGE_KEY);
+      let savedCustomConfig = storage.getItem(CUSTOM_CONFIG_STORAGE_KEY);
+      if (savedCustomConfig instanceof Promise) savedCustomConfig = await savedCustomConfig;
       if (cancelled) return;
       if (savedCustomConfig) {
         try {
@@ -411,6 +424,7 @@ export function StellarProvider({
   sorobanRpcUrls,
   endpointSelection,
   tracing,
+  logging,
   children,
 }: StellarProviderProps) {
   return (
@@ -430,6 +444,7 @@ export function StellarProvider({
       sorobanRpcUrls={sorobanRpcUrls}
       endpointSelection={endpointSelection}
       tracing={tracing}
+      logging={logging}
     >
       {children}
     </StellarHooksProvider>

@@ -34,7 +34,7 @@ export interface UsePasskeySignOptions {
   /** Account that pays for and submits transactions. Required for `invoke`. */
   feePayer?: PasskeyFeePayer;
   /** Relying party ID. Defaults to the current origin's host. */
-  rpId?: string;
+  rpId?: string | undefined;
   /** Ledgers a signature stays valid for when no expiry is given. Defaults to `100` (~8 minutes). */
   signatureTtlLedgers?: number;
 }
@@ -162,7 +162,7 @@ export function usePasskeySign(options: UsePasskeySignOptions): UsePasskeySignRe
           throw new Error("Authorization entry is not addressed to the smart account");
         }
         const [signed] = await signEntries([entry], validUntilLedgerSeq);
-        return signed;
+        return signed!; // one entry in, one entry out
       }),
     [run, signEntries]
   );

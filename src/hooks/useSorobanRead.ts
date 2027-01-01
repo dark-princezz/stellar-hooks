@@ -24,19 +24,19 @@ import { createRpcServer } from "../utils/serverFactory";
 
 export interface UseSorobanReadOptions<T = unknown> {
   /** Enable automatic fetching. Default: true */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
   /** Account address (G...) to simulate from. Optional. */
-  accountAddress?: string;
+  accountAddress?: string | undefined;
   /** Poll interval in ms. Set to 0 to disable. Default: 0 */
-  refetchInterval?: number;
+  refetchInterval?: number | undefined;
   /** Cache TTL in milliseconds. Default: 30000 */
-  cacheTTL?: number;
+  cacheTTL?: number | undefined;
   /** Custom result parser from ScVal */
-  parseResult?: (scVal: xdr.ScVal) => T;
+  parseResult?: ((scVal: xdr.ScVal) => T) | undefined;
   /** Callback fired on successful simulation */
-  onSuccess?: (data: T) => void;
+  onSuccess?: ((data: T) => void) | undefined;
   /** Callback fired on error */
-  onError?: (error: Error) => void;
+  onError?: ((error: Error) => void) | undefined;
 }
 
 export interface UseSorobanReadReturn<T = unknown> {

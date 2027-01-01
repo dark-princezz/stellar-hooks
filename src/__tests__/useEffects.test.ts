@@ -6,6 +6,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { renderHook } from "@testing-library/react";
 
 // ─── Mock React hooks ─────────────────────────────────────────────────────────
 
@@ -117,7 +118,7 @@ describe("useEffects", () => {
   });
 
   it("returns correct initial state", () => {
-    const hook = useEffects("GABC...");
+    const hook = renderHook(() => useEffects("GABC...")).result.current;
 
     expect(hook.effects).toEqual([]);
     expect(hook.isLoading).toBe(false);
@@ -131,28 +132,28 @@ describe("useEffects", () => {
 
   it("returns effects from state when present", () => {
     setupReducer({ effects: sampleEffects });
-    const hook = useEffects("GABC...");
+    const hook = renderHook(() => useEffects("GABC...")).result.current;
 
     expect(hook.effects).toEqual(sampleEffects);
   });
 
   it("returns isLoading true when state is loading", () => {
     setupReducer({ isLoading: true });
-    const hook = useEffects("GABC...");
+    const hook = renderHook(() => useEffects("GABC...")).result.current;
 
     expect(hook.isLoading).toBe(true);
   });
 
   it("returns isStreaming true when stream is active", () => {
     setupReducer({ isStreaming: true });
-    const hook = useEffects("GABC...");
+    const hook = renderHook(() => useEffects("GABC...")).result.current;
 
     expect(hook.isStreaming).toBe(true);
   });
 
   it("dispatches FETCH_START then FETCH_SUCCESS on refetch", async () => {
     mockCall.mockResolvedValueOnce({ records: sampleEffects });
-    const hook = useEffects("GABC...");
+    const hook = renderHook(() => useEffects("GABC...")).result.current;
 
     await hook.refetch();
 
@@ -165,7 +166,7 @@ describe("useEffects", () => {
 
   it("dispatches FETCH_ERROR when call throws", async () => {
     mockCall.mockRejectedValueOnce(new Error("Horizon error"));
-    const hook = useEffects("GABC...");
+    const hook = renderHook(() => useEffects("GABC...")).result.current;
 
     await hook.refetch();
 
@@ -177,7 +178,7 @@ describe("useEffects", () => {
 
   it("passes forAccount, limit, and order to Horizon", async () => {
     mockCall.mockResolvedValueOnce({ records: [] });
-    const hook = useEffects("GABC...", { limit: 50, order: "asc" });
+    const hook = renderHook(() => useEffects("GABC...", { limit: 50, order: "asc" })).result.current;
 
     await hook.refetch();
 
@@ -189,7 +190,7 @@ describe("useEffects", () => {
   });
 
   it("starts Horizon SSE stream on start", () => {
-    const hook = useEffects("GABC...");
+    const hook = renderHook(() => useEffects("GABC...")).result.current;
 
     hook.start();
 
@@ -203,7 +204,7 @@ describe("useEffects", () => {
   });
 
   it("closes stream on stop", () => {
-    const hook = useEffects("GABC...");
+    const hook = renderHook(() => useEffects("GABC...")).result.current;
 
     hook.start();
     hook.stop();
@@ -213,7 +214,7 @@ describe("useEffects", () => {
   });
 
   it("does not refetch when publicKey is missing", async () => {
-    const hook = useEffects(null);
+    const hook = renderHook(() => useEffects(null)).result.current;
 
     await hook.refetch();
 

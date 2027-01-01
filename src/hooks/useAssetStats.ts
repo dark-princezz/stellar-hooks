@@ -107,7 +107,7 @@ export function useAssetStats(options: UseAssetStatsOptions): UseAssetStatsRetur
         limit: "1",
       });
 
-      const response = await fetch(`${horizonUrl}/assets?${assetParams}`, { signal });
+      const response = await fetch(`${horizonUrl}/assets?${assetParams}`, { signal: signal ?? null });
       if (!response.ok) throw new Error(`Failed to fetch asset stats: ${response.status}`);
 
       const page = (await response.json()) as HorizonAssetsPage;
@@ -121,7 +121,7 @@ export function useAssetStats(options: UseAssetStatsOptions): UseAssetStatsRetur
         limit: "1",
         order: "desc",
       });
-      const tradesResponse = await fetch(`${horizonUrl}/trades?${tradesParams}`, { signal });
+      const tradesResponse = await fetch(`${horizonUrl}/trades?${tradesParams}`, { signal: signal ?? null });
       if (!tradesResponse.ok) throw new Error(`Failed to fetch asset trading activity: ${tradesResponse.status}`);
 
       const tradesPage = (await tradesResponse.json()) as HorizonTradesPage;

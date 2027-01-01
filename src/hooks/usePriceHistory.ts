@@ -119,7 +119,7 @@ export function usePriceHistory(options: UsePriceHistoryOptions): UsePriceHistor
       appendAssetParams(params, "base", baseAsset);
       appendAssetParams(params, "counter", counterAsset);
 
-      const response = await fetch(`${config.horizonUrl.replace(/\/$/, "")}/trade_aggregations?${params}`, { signal });
+      const response = await fetch(`${config.horizonUrl.replace(/\/$/, "")}/trade_aggregations?${params}`, { signal: signal ?? null });
       if (!response.ok) throw new Error(`Failed to fetch price history: ${response.status}`);
 
       const page = (await response.json()) as HorizonAggregationsPage;

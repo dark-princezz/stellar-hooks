@@ -20,8 +20,10 @@ export {
   resolveWalletAdapter,
 } from "./registry";
 export { createFreighterAdapter, isFreighterInstalled } from "./freighter";
-export { createLobstrAdapter, createLobstrWalletConnectAdapter } from "./lobstr";
-export { createXBullAdapter, createXBullWalletConnectAdapter, isXBullInstalled } from "./xbull";
+export { createLobstrAdapter } from "./lobstr";
+export { createLobstrWalletConnectAdapter } from "./lobstr-walletconnect";
+export { createXBullAdapter, isXBullInstalled } from "./xbull";
+export { createXBullWalletConnectAdapter } from "./xbull-walletconnect";
 export { createAlbedoAdapter, isAlbedoInstalled } from "./albedo";
 export { createRabetAdapter } from "./rabet";
 export { createLedgerAdapter } from "./ledger";
@@ -44,9 +46,7 @@ import type { WalletAdapter, CustomWalletAdapterInput } from "./types";
 import { getRegisteredWalletAdapters, resolveWalletAdapter } from "./registry";
 import { createFreighterAdapter } from "./freighter";
 import { createLobstrAdapter } from "./lobstr";
-import { createLobstrWalletConnectAdapter } from "./lobstr-walletconnect";
 import { createXBullAdapter } from "./xbull";
-import { createXBullWalletConnectAdapter } from "./xbull-walletconnect";
 import { createAlbedoAdapter } from "./albedo";
 import { createRabetAdapter } from "./rabet";
 import { createLedgerAdapter } from "./ledger";
@@ -55,9 +55,7 @@ export function createAllAdapters(customAdapters?: CustomWalletAdapterInput[]): 
   const builtIn: WalletAdapter[] = [
     createFreighterAdapter(),
     createLobstrAdapter(),
-    createLobstrWalletConnectAdapter({ projectId: "stub-project-id" }),
     createXBullAdapter(),
-    createXBullWalletConnectAdapter({ projectId: "stub-project-id" }),
     createAlbedoAdapter(),
     createRabetAdapter(),
     createLedgerAdapter(),

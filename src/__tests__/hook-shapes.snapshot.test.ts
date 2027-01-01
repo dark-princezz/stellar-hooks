@@ -8,8 +8,8 @@
  */
 import { describe, it, expect, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
-import { useWallet } from "../../hooks/useWallet";
-import { useFreighter } from "../../hooks/useFreighter";
+import { useWallet } from "../hooks/useWallet";
+import { useFreighter } from "../hooks/useFreighter";
 
 vi.mock("@stellar/freighter-api", () => ({
   isConnected: vi.fn().mockResolvedValue({ isConnected: false }),

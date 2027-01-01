@@ -5,6 +5,7 @@
  * @license MIT
  */
 
+import type { StellarContractId } from "../types";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { nativeToScVal } from "@stellar/stellar-sdk/minimal";
 import { useFreighter } from "./useFreighter";
@@ -66,7 +67,7 @@ export function useSwap({
   onError,
 }: UseSwapOptions): UseSwapReturn {
   const { publicKey } = useFreighter();
-  const contract = useSorobanContract<unknown>(routerId, { method });
+  const contract = useSorobanContract<unknown>(routerId as StellarContractId, { method });
   const [validationError, setValidationError] = useState<StellarTransactionError | null>(null);
   const [minAmountOut, setMinAmountOut] = useState<bigint | null>(null);
 

@@ -17,6 +17,7 @@ import type { CustomWalletAdapterInput } from "../wallets/types";
 import type { StorageAdapter } from "../utils/storageAdapter";
 import type { EndpointSelectionOptions } from "../utils/endpointSelection";
 import type { RpcHeaders } from "../utils/rpcHeaders";
+import type { HookLoggingConfig } from "../utils/logger";
 import type { TracingConfig } from "../utils/tracing";
 
 // ─── Network ──────────────────────────────────────────────────────────────────
@@ -658,7 +659,7 @@ export interface ContractCallOptions<TResult = unknown> {
   /** Callback fired when the transaction is successfully confirmed. */
   onSuccess?: (result: TResult) => void;
   /** Callback fired when the transaction fails or an error occurs. */
-  onError?: (error: StellarTransactionError) => void;
+  onError?: ((error: StellarTransactionError) => void) | undefined;
   /**
    * Optional function to parse the raw xdr.ScVal result to your desired TResult type.
    * If not provided, the raw xdr.ScVal is returned (or tx hash as fallback).
@@ -834,7 +835,7 @@ export interface WriteHookLifecycleOptions<T = unknown> {
   /** Callback fired when the transaction is successfully confirmed. */
   onSuccess?: (hash: string) => void;
   /** Callback fired when the transaction fails or an error occurs. */
-  onError?: (error: StellarTransactionError) => void;
+  onError?: ((error: StellarTransactionError) => void) | undefined;
 }
 
 // ─── Provider ─────────────────────────────────────────────────────────────────
@@ -844,6 +845,8 @@ export interface WriteHookLifecycleOptions<T = unknown> {
  * All fields mirror the corresponding provider props.
  */
 export interface CreateConfigParameters {
+  tracing?: TracingConfig | undefined;
+  logging?: HookLoggingConfig | undefined;
   /** Built-in preset (`testnet`, `mainnet`, `futurenet`) or `"custom"`. */
   network?: StellarNetwork | undefined;
   /** Endpoints and passphrase for a private network. Implies `network: "custom"` when `network` is omitted. */
@@ -987,6 +990,8 @@ export interface StellarProviderProps {
   endpointSelection?: EndpointSelectionOptions | undefined;
   /** Optional OpenTelemetry-compatible tracing configuration. Disabled by default. */
   tracing?: TracingConfig | undefined;
+  /** Custom hook logger and global / per-hook log levels. */
+  logging?: HookLoggingConfig | undefined;
   children: React.ReactNode;
 }
 
@@ -1047,6 +1052,8 @@ export interface StellarHooksProviderProps {
   endpointSelection?: EndpointSelectionOptions | undefined;
   /** Optional OpenTelemetry-compatible tracing configuration. Disabled by default. */
   tracing?: TracingConfig | undefined;
+  /** Custom hook logger and global / per-hook log levels. */
+  logging?: HookLoggingConfig | undefined;
   children: React.ReactNode;
 }
 

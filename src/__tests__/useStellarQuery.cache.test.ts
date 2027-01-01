@@ -39,7 +39,7 @@ describe("useStellarQuery — caching layer", () => {
   beforeEach(() => {
     // Start every test with a clean cache so entries don't bleed between tests.
     clearCache();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
   });
 
   afterEach(() => {

@@ -29,7 +29,14 @@ function extractPublicKey(session: WCSession, chain: "stellar:pubnet" | "stellar
   const match = accounts.find((a: string) => a.startsWith(chain));
   if (!match) return null;
   const parts = match.split(":");
-  return parts.length >= 3 ? parts[2] : null;
+  return parts[2] ?? null;
+}
+
+/** Testnet unless the caller is signing for the public network. */
+function chainIdFor(passphrase?: string): "stellar:pubnet" | "stellar:testnet" {
+  return passphrase === "Public Global Stellar Network ; September 2015"
+    ? "stellar:pubnet"
+    : "stellar:testnet";
 }
 
 // ─── Adapter Factory ────────────────────────────────────────────────────────
@@ -147,9 +154,9 @@ export function createXBullWalletConnectAdapter(options: {
       }
 
       try {
-        const result = await _client.request<{ signedXDR: string }>({
+        const result = (await _client.request({
           topic: _session.topic,
-          chainId: "stellar:testnet", // Default to testnet, use opts.networkPassphrase to determine
+          chainId: chainIdFor(opts?.networkPassphrase),
           request: {
             method: "stellar_signTransaction",
             params: {
@@ -157,10 +164,11 @@ export function createXBullWalletConnectAdapter(options: {
               networkPassphrase: opts?.networkPassphrase ?? "Test SDF Network ; September 2015",
             },
           },
-        });
+        })) as { signedXDR: string };
 
         return result.signedXDR;
-      } catch (err: any) {
+      } catch (caught) {
+        const err = caught as { message?: string; code?: number | string };
         const msg = err?.message ?? String(err);
         if (isUserRejectionMessage(msg)) {
           throw new UserRejectedError(msg, {
@@ -179,7 +187,7 @@ export function createXBullWalletConnectAdapter(options: {
       }
 
       try {
-        const result = await _client.request<{ signedMessage: string }>({
+        const result = (await _client.request({
           topic: _session.topic,
           chainId: "stellar:testnet",
           request: {
@@ -189,10 +197,11 @@ export function createXBullWalletConnectAdapter(options: {
               ...(opts?.accountToSign && { pubkey: opts.accountToSign }),
             },
           },
-        });
+        })) as { signedMessage: string };
 
         return result.signedMessage;
-      } catch (err: any) {
+      } catch (caught) {
+        const err = caught as { message?: string; code?: number | string };
         const msg = err?.message ?? String(err);
         if (isUserRejectionMessage(msg)) {
           throw new UserRejectedError(msg, {
@@ -211,7 +220,7 @@ export function createXBullWalletConnectAdapter(options: {
       }
 
       try {
-        const result = await _client.request<{ signedAuthEntry: string }>({
+        const result = (await _client.request({
           topic: _session.topic,
           chainId: "stellar:testnet",
           request: {
@@ -220,10 +229,11 @@ export function createXBullWalletConnectAdapter(options: {
               entryPreimageXdr,
             },
           },
-        });
+        })) as { signedAuthEntry: string };
 
         return result.signedAuthEntry;
-      } catch (err: any) {
+      } catch (caught) {
+        const err = caught as { message?: string; code?: number | string };
         const msg = err?.message ?? String(err);
         if (isUserRejectionMessage(msg)) {
           throw new UserRejectedError(msg, {

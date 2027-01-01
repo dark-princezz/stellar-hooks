@@ -1,6 +1,6 @@
-import type { Config } from 'tailwindcss';
 
-export const stellarHooksTailwindPreset: Partial<Config> = {
+
+export const stellarHooksTailwindPreset: Record<string, unknown> = {
   theme: {
     extend: {
       colors: {

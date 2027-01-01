@@ -6,7 +6,7 @@
  */
 
 import { useCallback } from "react";
-import { Horizon, Memo, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
+import { Memo, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
 import { useTransactionCore } from "./useTransactionCore";
 import { useFreighter } from "./useFreighter";

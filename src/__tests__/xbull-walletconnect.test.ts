@@ -12,7 +12,7 @@ import { createXBullWalletConnectAdapter } from "../wallets/xbull-walletconnect"
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 
 // Mock @walletconnect/sign-client
-const mockSignClient = {
+const mockSignClient = vi.hoisted(() => ({
   init: vi.fn(),
   session: {
     getAll: vi.fn(),
@@ -20,9 +20,9 @@ const mockSignClient = {
   connect: vi.fn(),
   disconnect: vi.fn(),
   request: vi.fn(),
-};
+}));
 
-vi.mock("@walletconnect/sign-client", () => mockSignClient);
+vi.mock("@walletconnect/sign-client", () => ({ default: mockSignClient }));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -226,7 +226,7 @@ describe("xBull WalletConnect adapter", () => {
           uri: "wc://test",
           approval: vi.fn().mockResolvedValue(session),
         }),
-        request: vi.fn().mockResolvedValue({ signedXDR: "AAAABBBCCCDDD" }),
+        request: mockSignClient.request.mockResolvedValue({ signedXDR: "AAAABBBCCCDDD" }),
         disconnect: mockSignClient.disconnect,
       });
 
@@ -268,7 +268,7 @@ describe("xBull WalletConnect adapter", () => {
           uri: "wc://test",
           approval: vi.fn().mockResolvedValue(session),
         }),
-        request: vi.fn().mockResolvedValue({ signedXDR: "signed" }),
+        request: mockSignClient.request.mockResolvedValue({ signedXDR: "signed" }),
         disconnect: mockSignClient.disconnect,
       });
 
@@ -277,7 +277,7 @@ describe("xBull WalletConnect adapter", () => {
 
       expect(mockSignClient.request).toHaveBeenCalledWith({
         topic: "test-topic",
-        chainId: "stellar:testnet",
+        chainId: "stellar:pubnet",
         request: {
           method: "stellar_signTransaction",
           params: {
@@ -308,7 +308,7 @@ describe("xBull WalletConnect adapter", () => {
           uri: "wc://test",
           approval: vi.fn().mockResolvedValue(session),
         }),
-        request: vi.fn().mockRejectedValue(new Error("User rejected transaction")),
+        request: mockSignClient.request.mockRejectedValue(new Error("User rejected transaction")),
         disconnect: mockSignClient.disconnect,
       });
 
@@ -344,7 +344,7 @@ describe("xBull WalletConnect adapter", () => {
           uri: "wc://test",
           approval: vi.fn().mockResolvedValue(session),
         }),
-        request: vi.fn().mockResolvedValue({ signedMessage: "HIGGLESIGATURE1234567890" }),
+        request: mockSignClient.request.mockResolvedValue({ signedMessage: "HIGGLESIGATURE1234567890" }),
         disconnect: mockSignClient.disconnect,
       });
 
@@ -385,7 +385,7 @@ describe("xBull WalletConnect adapter", () => {
           uri: "wc://test",
           approval: vi.fn().mockResolvedValue(session),
         }),
-        request: vi.fn().mockResolvedValue({ signedMessage: "sig" }),
+        request: mockSignClient.request.mockResolvedValue({ signedMessage: "sig" }),
         disconnect: mockSignClient.disconnect,
       });
 
@@ -425,7 +425,7 @@ describe("xBull WalletConnect adapter", () => {
           uri: "wc://test",
           approval: vi.fn().mockResolvedValue(session),
         }),
-        request: vi.fn().mockRejectedValue(new Error("User rejected message")),
+        request: mockSignClient.request.mockRejectedValue(new Error("User rejected message")),
         disconnect: mockSignClient.disconnect,
       });
 
@@ -463,7 +463,7 @@ describe("xBull WalletConnect adapter", () => {
           uri: "wc://test",
           approval: vi.fn().mockResolvedValue(session),
         }),
-        request: vi.fn().mockResolvedValue({ signedAuthEntry: "signedEntry123" }),
+        request: mockSignClient.request.mockResolvedValue({ signedAuthEntry: "signedEntry123" }),
         disconnect: mockSignClient.disconnect,
       });
 
@@ -503,7 +503,7 @@ describe("xBull WalletConnect adapter", () => {
           uri: "wc://test",
           approval: vi.fn().mockResolvedValue(session),
         }),
-        request: vi.fn().mockRejectedValue(new Error("User rejected auth entry")),
+        request: mockSignClient.request.mockRejectedValue(new Error("User rejected auth entry")),
         disconnect: mockSignClient.disconnect,
       });
 

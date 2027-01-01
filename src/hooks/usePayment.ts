@@ -6,19 +6,13 @@
  */
 
 import { useCallback } from "react";
-import {
-  Asset,
-  Horizon,
-  Memo,
-  Operation,
-  TransactionBuilder,
-} from "@stellar/stellar-sdk";
+import { Asset, Memo, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
 import { useTransactionCore } from "./useTransactionCore";
 import type { WalletId } from "../wallets/types";
 import { useWallet } from "./useWallet";
 import { useFreighter } from "./useFreighter";
-import type { TransactionStatus, StellarPublicKey, StellarAssetIssuer, StellarTransactionError, SignTransactionOptions } from "../types";
+import type { TransactionStatus, StellarPublicKey, StellarAssetIssuer, StellarTransactionError } from "../types";
 import { unsafeAsXdrString } from "../types";
 import { validatePublicKey } from "../utils";
 import { createHorizonServer } from "../utils/serverFactory";
@@ -42,23 +36,23 @@ export interface UsePaymentOptions {
   /** Amount as a string, e.g. "10.5" */
   amount: string;
   /** Optional memo text (max 28 bytes) */
-  memo?: string;
+  memo?: string | undefined;
   /** Fee in stroops. Default: 100 */
-  fee?: number;
+  fee?: number | undefined;
   /** Polling timeout in seconds. Default: 60 */
-  timeoutSeconds?: number;
+  timeoutSeconds?: number | undefined;
   /** Optional wallet ID to sign with (e.g. "albedo", "freighter", "xbull"). Default: active wallet or freighter */
-  walletId?: WalletId;
+  walletId?: WalletId | undefined;
   /** Additional transaction middleware to execute for this hook instance */
-  middleware?: import("../middleware").TransactionMiddleware[];
+  middleware?: import("../middleware").TransactionMiddleware[] | undefined;
   /** Callback fired before transaction submission. Return false to abort submission. */
-  onBeforeSubmit?: import("../types").OnBeforeSubmitCallback;
+  onBeforeSubmit?: import("../types").OnBeforeSubmitCallback | undefined;
   /** Callback fired after transaction submission finishes or fails. */
-  onAfterSubmit?: import("../types").OnAfterSubmitCallback;
+  onAfterSubmit?: import("../types").OnAfterSubmitCallback | undefined;
   /** Callback fired when the transaction is successfully confirmed. */
-  onSuccess?: (hash: string) => void;
+  onSuccess?: ((hash: string) => void) | undefined;
   /** Callback fired when the transaction fails or an error occurs. */
-  onError?: (error: StellarTransactionError) => void;
+  onError?: ((error: StellarTransactionError) => void) | undefined;
 }
 
 /**
@@ -228,7 +222,7 @@ export function usePayment(options: UsePaymentOptions): UsePaymentReturn {
       });
     }
 
-    await submitXdr(signedXdr);
+    await submitXdr(unsafeAsXdrString(signedXdr));
   }, [destination, asset, amount, memo, fee, timeoutSeconds, config, publicKey, wallet, freighter, submitXdr]);
 
   return {

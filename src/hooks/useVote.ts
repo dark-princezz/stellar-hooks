@@ -5,16 +5,8 @@
  * @license MIT
  */
 
-import { useCallback, useEffect, useReducer, useRef } from "react";
-import {
-  Account,
-  Address,
-  Contract,
-  nativeToScVal,
-  scValToNative,
-  TransactionBuilder,
-  xdr,
-} from "@stellar/stellar-sdk";
+import { useCallback, useEffect, useReducer } from "react";
+import { Account, Address, Contract, nativeToScVal, scValToNative, TransactionBuilder } from "@stellar/stellar-sdk";
 import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { useFreighter } from "./useFreighter";
@@ -81,7 +73,6 @@ export interface UseVoteReturn {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const DUMMY_ACCOUNT = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 
 export function normalizeSupport(support: VoteSupport): number {
   if (typeof support === "number") {

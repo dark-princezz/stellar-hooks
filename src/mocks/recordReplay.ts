@@ -52,7 +52,7 @@ export async function createRpcReplay(options: RpcRecorderOptions) {
       return records.map((r) => {
         const method = r.method.toLowerCase() as 'get' | 'post' | 'put' | 'delete';
         const fn = (http as any)[method];
-        if (!fn) return http.get(r.url, () => HttpResponse.json(r.body, { status: r.status }));
+        if (!fn) return http.get(r.url, () => HttpResponse.json(r.body as Record<string, unknown>, { status: r.status }));
         return fn(r.url, () => HttpResponse.json(r.body as any, { status: r.status }));
       });
     },

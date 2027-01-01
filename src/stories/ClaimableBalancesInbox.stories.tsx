@@ -15,7 +15,7 @@ import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useClaimableBalances } from "../hooks/useClaimableBalance";
 import { useFreighter } from "../hooks/useFreighter";
-import { asPublicKey } from "../types";
+
 import type { ClaimableBalanceRecord } from "../hooks/useClaimableBalance";
 
 // ─── Constants ────────────────────────────────────────────────────────────────

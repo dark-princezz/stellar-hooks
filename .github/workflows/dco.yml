@@ -69,21 +69,21 @@ jobs:
             console.error("'Signed-off-by: Name <email>' trailer:\n");
             for (const entry of missing) console.error(`  - ${entry}`);
             console.error(`
-How to fix it:
+          How to fix it:
 
-  * Sign new commits while you work:
-      git commit -s -m "feat: your message"
+            * Sign new commits while you work:
+                git commit -s -m "feat: your message"
 
-  * Add a sign-off to the most recent commit:
-      git commit --amend -s --no-edit
+            * Add a sign-off to the most recent commit:
+                git commit --amend -s --no-edit
 
-  * Add sign-offs to all commits in an open PR (requires --force-with-lease):
-      git rebase --signoff origin/main
+            * Add sign-offs to all commits in an open PR (requires --force-with-lease):
+                git rebase --signoff origin/main
 
-See the "Developer Certificate of Origin (DCO)" section in CONTRIBUTING.md
-for details. Commits with '--signoff' appended keep your history intact;
-no changes to the code are required.
-`);
+          See the "Developer Certificate of Origin (DCO)" section in CONTRIBUTING.md
+          for details. Commits with '--signoff' appended keep your history intact;
+          no changes to the code are required.
+          `);
             process.exit(1);
           }
 

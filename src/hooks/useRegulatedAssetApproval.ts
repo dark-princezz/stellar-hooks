@@ -28,7 +28,7 @@ export interface Sep8ApprovedResult {
   /** Base64-encoded XDR transaction envelope, ready to sign and submit. */
   tx: string;
   /** Optional human-readable message from the approval server. */
-  message?: string;
+  message?: string | undefined;
 }
 
 /** Rejected SEP-8 response — includes a rejection reason. */
@@ -42,13 +42,13 @@ export interface Sep8RejectedResult {
 export interface Sep8ActionRequiredResult {
   status: "action_required";
   /** URL the user must visit to complete the required action. */
-  actionUrl?: string;
+  actionUrl?: string | undefined;
   /** HTTP method (`"GET"` or `"POST"`) for `actionUrl`. */
-  actionMethod?: string;
+  actionMethod?: string | undefined;
   /** Fields the user must provide at the `actionUrl`. */
-  actionFields?: string[];
+  actionFields?: string[] | undefined;
   /** Optional human-readable message from the approval server. */
-  message?: string;
+  message?: string | undefined;
 }
 
 /** Revised SEP-8 response — the server revised the transaction envelope. */
@@ -57,7 +57,7 @@ export interface Sep8RevisedResult {
   /** Base64-encoded XDR of the revised transaction envelope. */
   tx: string;
   /** Optional human-readable message. */
-  message?: string;
+  message?: string | undefined;
 }
 
 /** Discriminated union of all SEP-8 approval outcomes. */

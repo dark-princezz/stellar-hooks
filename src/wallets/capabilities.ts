@@ -22,7 +22,7 @@ import type { WalletInfo } from "./types";
  * }
  * ```
  */
-export function supportsTransactionSigning(wallet: WalletInfo): boolean {
+export function supportsTransactionSigning(_wallet: WalletInfo): boolean {
   return true; // All wallets in stellar-hooks support signTransaction
 }
 

@@ -20,7 +20,7 @@ export interface BridgeTransfer {
   /** Identifier for tracking the transfer with the provider. */
   transferId: string;
   /** Optional deposit instructions (address / memo / unsigned XDR) returned by the provider. */
-  deposit?: Record<string, unknown>;
+  deposit?: Record<string, unknown> | undefined;
 }
 
 export interface UseBridgeTransferOptions {

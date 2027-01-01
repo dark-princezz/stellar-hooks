@@ -9,7 +9,7 @@ import { useCallback, useRef, useState } from "react";
 import { hash, Operation, rpc, TransactionBuilder } from "@stellar/stellar-sdk";
 import type { Transaction } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
-import useFreighter from "./useFreighter";
+import { useFreighter } from "./useFreighter";
 import { unsafeAsXdrString } from "../types";
 import { sleep, backoff } from "../utils";
 import { createRpcServer } from "../utils/serverFactory";
@@ -136,6 +136,9 @@ export function useWasmUpload(options: UseWasmUploadOptions = {}): UseWasmUpload
       };
 
       try {
+        if (!publicKey || !networkPassphrase) {
+          return fail(new Error("Wallet is not connected. Connect a wallet first."));
+        }
         const buffer = Buffer.from(wasm);
         const wasmHashHex = hash(buffer).toString("hex");
 

@@ -6,13 +6,9 @@
  * @license MIT
  */
 
+import type { StellarPublicKey } from "../types";
 import { useCallback } from "react";
-import {
-  Asset,
-  Horizon,
-  Operation,
-  TransactionBuilder,
-} from "@stellar/stellar-sdk";
+import { Asset, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
 import { useTransactionCore } from "./useTransactionCore";
 import { useWallet } from "./useWallet";
@@ -146,7 +142,7 @@ export function useBatchTrustline(
     ...(onError && { onError }),
   });
 
-  const { data: accountData, refetch } = useStellarAccount(targetPublicKey ?? undefined);
+  const { data: accountData, refetch } = useStellarAccount((targetPublicKey ?? undefined) as StellarPublicKey | undefined);
   const trustlines = (accountData?.balances ?? []).filter((b) => !b.isNative);
 
   const submit = useCallback(

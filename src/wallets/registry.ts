@@ -20,7 +20,7 @@ export function resolveWalletAdapter(input: CustomWalletAdapterInput): WalletAda
   if ("createAdapter" in input && typeof input.createAdapter === "function") {
     return input.createAdapter();
   }
-  return input;
+  return input as WalletAdapter;
 }
 
 /**

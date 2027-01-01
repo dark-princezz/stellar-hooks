@@ -101,6 +101,9 @@ vi.mock("../hooks/useFreighter", () => ({
 import {
   useClaimableBalances,
   useClaimBalance,
+  useClaimableBalanceClaim,
+  parsePredicate,
+  isClaimableNow,
   useCreateClaimableBalance,
 } from "../hooks/useClaimableBalance";
 import { useReducer } from "react";
@@ -264,7 +267,6 @@ describe("useClaimableBalanceClaim & parsePredicate", () => {
   });
 
   it("parses unconditional, time-bound, and conditional predicates correctly", () => {
-    const { parsePredicate, isClaimableNow } = require("../hooks/useClaimableBalance");
     
     // Unconditional
     const p1 = parsePredicate({ unconditional: true });

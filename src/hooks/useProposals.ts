@@ -41,17 +41,17 @@ export interface VoteTallies {
 
 export interface Proposal {
   id: string | number;
-  title?: string;
-  description?: string;
-  proposer?: string;
+  title?: string | undefined;
+  description?: string | undefined;
+  proposer?: string | undefined;
   status: ProposalStatus;
   voteTallies: VoteTallies;
-  voteStartLedger?: number;
-  voteEndLedger?: number;
-  voteStartTime?: number;
-  voteEndTime?: number;
-  executableTime?: number;
-  raw?: unknown;
+  voteStartLedger?: number | undefined;
+  voteEndLedger?: number | undefined;
+  voteStartTime?: number | undefined;
+  voteEndTime?: number | undefined;
+  executableTime?: number | undefined;
+  raw?: unknown | undefined;
 }
 
 export interface UseProposalsOptions {

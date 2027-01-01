@@ -66,6 +66,8 @@ async function run() {
   const result = await madge(SRC_DIR, {
     fileExtensions: ["ts", "tsx"],
     tsConfig: path.resolve(__dirname, "../tsconfig.json"),
+    // Type-only imports are erased at build time, so they cannot form a runtime cycle.
+    detectiveOptions: { ts: { skipTypeImports: true }, tsx: { skipTypeImports: true } },
     // Exclude test and story files — they frequently import from multiple
     // layers and are not shipped in the package bundle.
     excludeRegExp: [
@@ -110,7 +112,7 @@ async function run() {
   console.log("     both files can import without creating a loop.");
   console.log("  2. Convert type-only imports to `import type { … }` — TypeScript erases");
   console.log("     these at runtime so they cannot cause initialisation-order issues");
-  console.log("     (though madge still flags them).");
+  console.log("     (this check ignores them).");
   console.log("  3. Introduce a dependency-injection pattern (pass a factory function)");
   console.log("     so the dependent module does not need a static import.");
   console.log("──────────────────────────────────────────────────────────────────────────────\n");

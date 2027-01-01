@@ -1,0 +1,62 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`hook return shape snapshots (#643) > useFreighter initial shape 1`] = `
+{
+  "connected": false,
+  "keys": [
+    "connect",
+    "disconnect",
+    "error",
+    "isAutoConnecting",
+    "isConnected",
+    "isInstalled",
+    "isLoading",
+    "isSigningMessage",
+    "network",
+    "networkPassphrase",
+    "networkPassphraseMismatch",
+    "networkPassphraseWarning",
+    "publicKey",
+    "signAuthEntry",
+    "signBlob",
+    "signMessage",
+    "signTransaction",
+  ],
+}
+`;
+
+exports[`hook return shape snapshots (#643) > useWallet initial shape 1`] = `
+{
+  "booleans": {
+    "isConnected": false,
+    "isConnecting": false,
+    "isLoading": false,
+  },
+  "keys": [
+    "activeWallet",
+    "activeWalletInfo",
+    "availableWallets",
+    "clearError",
+    "connect",
+    "disconnect",
+    "error",
+    "isConnected",
+    "isConnecting",
+    "isLoading",
+    "isSigningAuthEntry",
+    "isSigningMessage",
+    "isSigningTransaction",
+    "publicKey",
+    "setActiveWallet",
+    "signAuthEntry",
+    "signMessage",
+    "signTransaction",
+    "wallets",
+  ],
+  "nulls": {
+    "activeWallet": null,
+    "error": null,
+    "publicKey": null,
+  },
+}
+`;

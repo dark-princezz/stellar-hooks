@@ -38,7 +38,7 @@ export function selectCandlesInRange(candles: PriceCandle[], range: PriceChartRa
   const sorted = [...candles].sort((a, b) => a.timestamp - b.timestamp);
   if (range === "all" || sorted.length === 0) return sorted;
   const span = typeof range === "number" ? range : RANGE_MS[range];
-  const cutoff = sorted[sorted.length - 1].timestamp - span;
+  const cutoff = sorted[sorted.length - 1]!.timestamp - span;
   return sorted.filter((c) => c.timestamp >= cutoff);
 }
 
@@ -88,7 +88,7 @@ export function PriceChart({
     <svg
       className={className}
       role="img"
-      aria-label={`${title}: ${first.close} to ${last.close}`}
+      aria-label={`${title}: ${first?.close} to ${last?.close}`}
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}

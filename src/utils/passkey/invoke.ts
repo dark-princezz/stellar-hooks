@@ -51,7 +51,7 @@ export interface SubmitSorobanOptions {
 
 export interface SubmitSorobanResult {
   hash: string;
-  returnValue?: xdr.ScVal;
+  returnValue?: xdr.ScVal | undefined;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────

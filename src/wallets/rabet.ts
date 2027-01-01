@@ -36,6 +36,7 @@ export function createRabetAdapter(): WalletAdapter {
       const api = getRabetApi();
       if (!api) throw new Error("Rabet extension is not installed");
       const { publicKey } = await api.connect();
+      if (!publicKey) throw new Error("No public key returned from Rabet");
       return publicKey;
     },
 
@@ -49,7 +50,11 @@ export function createRabetAdapter(): WalletAdapter {
       return api.sign(xdr, opts);
     },
 
-    async signMessage(message: string, opts?: { accountToSign?: string }): Promise<string> {
+    async signAuthEntry(): Promise<string> {
+      throw new Error("Rabet does not implement signAuthEntry: it does not support auth entry signing");
+    },
+
+    async signMessage(message: string, _opts?: { accountToSign?: string }): Promise<string> {
       const api = getRabetApi();
       if (!api) throw new Error("Rabet extension is not installed");
       const { signature } = await api.signMessage(message);

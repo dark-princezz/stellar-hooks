@@ -12,16 +12,18 @@ export class XBullWalletAdapter implements WalletAdapter {
   id: WalletId = "xbull";
   name = "xBull";
   private adapter: WalletAdapter;
+  meta: WalletAdapter["meta"];
 
   constructor() {
     this.adapter = createXBullAdapter();
+    this.meta = this.adapter.meta;
   }
 
   isInstalled(): boolean {
     return this.adapter.isInstalled();
   }
 
-  async connect(): Promise<string> {
+  async connect(): Promise<string | null> {
     return this.adapter.connect();
   }
 

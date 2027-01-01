@@ -91,7 +91,7 @@ export class TransactionPipeline {
 
       if (i < this.middlewares.length) {
         const fn = this.middlewares[i];
-        await fn(context, () => dispatch(i + 1));
+        await fn!(context, () => dispatch(i + 1));
       } else {
         await finalAction();
       }

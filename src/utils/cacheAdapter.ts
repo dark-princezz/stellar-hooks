@@ -5,7 +5,7 @@
  * @license MIT
  */
 
-import { getCache, setCache, clearCache } from "./index";
+import { getCache, setCache, clearCache } from "./cacheStore";
 
 /**
  * Opt-in adapter interface allowing consumers to plug in custom cache layers

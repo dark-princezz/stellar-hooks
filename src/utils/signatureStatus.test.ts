@@ -17,12 +17,15 @@ function tx(op: ReturnType<typeof Operation.payment> | ReturnType<typeof Operati
 
 const payment = () => Operation.payment({ destination: b.publicKey(), asset: Asset.native(), amount: "1" });
 
+// The function takes decoded operations, as found on Transaction.operations.
+const decode = (ops: ReturnType<typeof Operation.payment>[]) => ops.map((op) => Operation.fromXDRObject(op));
+
 describe("requiredThresholdLevel", () => {
   it("classifies operations", () => {
-    expect(requiredThresholdLevel([payment()])).toBe("medium");
-    expect(requiredThresholdLevel([Operation.bumpSequence({ bumpTo: "5" })])).toBe("low");
-    expect(requiredThresholdLevel([Operation.setOptions({ masterWeight: 2 })])).toBe("high");
-    expect(requiredThresholdLevel([Operation.setOptions({ homeDomain: "x.com" }), Operation.accountMerge({ destination: b.publicKey() })])).toBe("high");
+    expect(requiredThresholdLevel(decode([payment()]))).toBe("medium");
+    expect(requiredThresholdLevel(decode([Operation.bumpSequence({ bumpTo: "5" })]))).toBe("low");
+    expect(requiredThresholdLevel(decode([Operation.setOptions({ masterWeight: 2 })]))).toBe("high");
+    expect(requiredThresholdLevel(decode([Operation.setOptions({ homeDomain: "x.com" }), Operation.accountMerge({ destination: b.publicKey() })]))).toBe("high");
   });
 });
 

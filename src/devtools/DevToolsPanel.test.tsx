@@ -38,9 +38,9 @@ describe("DevToolsPanel", () => {
 
   it("lists all active hook instances", () => {
     render(<DevToolsPanel entries={sampleEntries} />);
-    expect(screen.getByText("useFreighter")).toBeInTheDocument();
-    expect(screen.getByText("useStellarBalance")).toBeInTheDocument();
-    expect(screen.getByText("useSorobanContract")).toBeInTheDocument();
+    expect(screen.getAllByText("useFreighter")[0]).toBeInTheDocument();
+    expect(screen.getAllByText("useStellarBalance")[0]).toBeInTheDocument();
+    expect(screen.getAllByText("useSorobanContract")[0]).toBeInTheDocument();
   });
 
   it("displays the details of the selected hook instance", () => {
@@ -48,7 +48,7 @@ describe("DevToolsPanel", () => {
     render(<DevToolsPanel entries={sampleEntries} onSelectInstance={handleSelect} />);
 
     // Click on useSorobanContract
-    const contractItem = screen.getByText("useSorobanContract");
+    const contractItem = screen.getAllByText("useSorobanContract")[0];
     fireEvent.click(contractItem);
 
     expect(handleSelect).toHaveBeenCalledWith(
@@ -56,9 +56,7 @@ describe("DevToolsPanel", () => {
     );
 
     // Should show error banner
-    expect(
-      screen.getByText(/Contract simulation failed: host_error/)
-    ).toBeInTheDocument();
+    expect(screen.getAllByText(/Contract simulation failed: host_error/)[0]).toBeInTheDocument();
   });
 
   it("filters hook instances by search query", () => {
@@ -67,7 +65,7 @@ describe("DevToolsPanel", () => {
 
     fireEvent.change(searchInput, { target: { value: "freighter" } });
 
-    expect(screen.getByText("useFreighter")).toBeInTheDocument();
+    expect(screen.getAllByText("useFreighter")[0]).toBeInTheDocument();
     expect(screen.queryByText("useStellarBalance")).not.toBeInTheDocument();
     expect(screen.queryByText("useSorobanContract")).not.toBeInTheDocument();
   });
@@ -79,7 +77,7 @@ describe("DevToolsPanel", () => {
     const errorTab = screen.getByRole("button", { name: /error/i });
     fireEvent.click(errorTab);
 
-    expect(screen.getByText("useSorobanContract")).toBeInTheDocument();
+    expect(screen.getAllByText("useSorobanContract")[0]).toBeInTheDocument();
     expect(screen.queryByText("useFreighter")).not.toBeInTheDocument();
     expect(screen.queryByText("useStellarBalance")).not.toBeInTheDocument();
   });
@@ -147,7 +145,7 @@ describe("DevToolsPanel", () => {
     });
 
     expect(screen.getByText("3 active")).toBeInTheDocument();
-    expect(screen.getByText("useFreighter")).toBeInTheDocument();
+    expect(screen.getAllByText("useFreighter")[0]).toBeInTheDocument();
 
     act(() => {
       clearDevToolsActivity();

@@ -14,6 +14,8 @@ import type { TransactionStatus } from "../types";
 /** Maps each TransactionStatus to a human-readable label. */
 const DEFAULT_LABELS: Record<TransactionStatus, string> = {
   idle: "Idle",
+  building: "Building…",
+  signing: "Signing…",
   submitting: "Submitting…",
   polling: "Pending…",
   success: "Success",
@@ -64,7 +66,7 @@ export interface TransactionStatusBadgeProps {
    * Transaction hash. When provided together with `explorerUrl`, a clickable
    * "View on explorer" link is rendered below the badge.
    */
-  hash?: string | null;
+  hash?: string | null | undefined;
 
   /**
    * Base URL of a Stellar block explorer. The transaction hash is appended as a
@@ -74,30 +76,30 @@ export interface TransactionStatusBadgeProps {
    *
    * Default: "https://stellar.expert/explorer/testnet/tx"
    */
-  explorerUrl?: string;
+  explorerUrl?: string | undefined;
 
   /**
    * Error object from the transaction hook. Displayed when status is "error".
    */
-  error?: Error | { message: string } | null;
+  error?: Error | { message: string } | null | undefined;
 
   /**
    * Override the display label for a given status.
    * Partial — only the statuses you specify are overridden.
    */
-  labels?: Partial<Record<TransactionStatus, string>>;
+  labels?: Partial<Record<TransactionStatus, string>> | undefined;
 
   /**
    * When true, a pulsing animation dot is shown for pending states (submitting / polling).
    * Default: true.
    */
-  showPulse?: boolean;
+  showPulse?: boolean | undefined;
 
   /** Additional CSS class name(s) applied to the root element. */
-  className?: string;
+  className?: string | undefined;
 
   /** Inline styles applied to the root element. */
-  style?: React.CSSProperties;
+  style?: React.CSSProperties | undefined;
 }
 
 // ─── Pulse animation (injected once) ─────────────────────────────────────────
@@ -150,7 +152,7 @@ export function TransactionStatusBadge({
 }: TransactionStatusBadgeProps): React.JSX.Element {
   injectPulseStyle();
 
-  const palette = TOKEN[status] ?? TOKEN.idle;
+  const palette = (TOKEN as Record<string, typeof TOKEN.idle>)[status] ?? TOKEN.idle;
   const isPending = status === "submitting" || status === "polling";
   const resolvedLabels = { ...DEFAULT_LABELS, ...labels };
   const label = resolvedLabels[status];

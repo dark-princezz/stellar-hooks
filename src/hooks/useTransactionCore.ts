@@ -8,7 +8,7 @@
  */
 
 import { useCallback, useReducer } from "react";
-import { TransactionBuilder, Horizon } from "@stellar/stellar-sdk";
+import { TransactionBuilder } from "@stellar/stellar-sdk";
 import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { useHookActivityDebug } from "../devtools/useHookActivityDebug";
@@ -45,23 +45,23 @@ export interface RetryStrategy {
 
 export interface UseTransactionCoreOptions {
   /** "soroban" uses rpc; "classic" uses Horizon. Default: "soroban" */
-  mode?: "soroban" | "classic";
+  mode?: "soroban" | "classic" | undefined;
   /** Polling timeout in seconds. Default: 60 */
-  timeoutSeconds?: number;
+  timeoutSeconds?: number | undefined;
   /** Configuration for handling network failures during polling */
-  retryStrategy?: RetryStrategy;
+  retryStrategy?: RetryStrategy | undefined;
   /** Friendly label shown in the development hook overlay. */
-  debugLabel?: string;
+  debugLabel?: string | undefined;
   /** Additional middleware to run before transaction submission */
-  middleware?: TransactionMiddleware[];
+  middleware?: TransactionMiddleware[] | undefined;
   /** Callback fired before transaction submission. Return false to abort submission. */
-  onBeforeSubmit?: OnBeforeSubmitCallback;
+  onBeforeSubmit?: OnBeforeSubmitCallback | undefined;
   /** Callback fired after transaction submission finishes or fails. */
-  onAfterSubmit?: OnAfterSubmitCallback;
+  onAfterSubmit?: OnAfterSubmitCallback | undefined;
   /** Callback fired when the transaction is successfully confirmed. */
-  onSuccess?: (hash: string) => void;
+  onSuccess?: ((hash: string) => void) | undefined;
   /** Callback fired when the transaction fails or an error occurs. */
-  onError?: (error: StellarTransactionError) => void;
+  onError?: ((error: StellarTransactionError) => void) | undefined;
 }
 
 export interface UseTransactionCoreReturn extends TransactionState {

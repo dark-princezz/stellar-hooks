@@ -16,7 +16,7 @@ import { useOptionalStellarContext } from "../context";
  */
 export type PaymentLinkAsset =
   | { type: "native" }
-  | { type: "credit"; code: string; issuer?: string }
+  | { type: "credit"; code: string; issuer?: string | undefined }
   | string;
 
 export type PaymentLinkMemoType =
@@ -92,7 +92,7 @@ function parseAsset(
   asset?: PaymentLinkAsset,
   codeProp?: string,
   issuerProp?: string
-): { isNative: boolean; code?: string; issuer?: string } {
+): { isNative: boolean; code?: string | undefined; issuer?: string | undefined } {
   if (codeProp) {
     if (codeProp.toUpperCase() === "XLM" || codeProp.toLowerCase() === "native") {
       return { isNative: true };
@@ -130,7 +130,7 @@ function parseAsset(
 function validatePaymentParams(
   recipient: string,
   amount: string | number | undefined,
-  assetInfo: { isNative: boolean; code?: string; issuer?: string },
+  assetInfo: { isNative: boolean; code?: string | undefined; issuer?: string | undefined },
   memo: string | undefined,
   memoType: "text" | "id" | "hash" | "return"
 ): string[] {

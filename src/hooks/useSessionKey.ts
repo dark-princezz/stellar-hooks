@@ -214,7 +214,8 @@ export function useSessionKey(
     onError,
   } = options;
 
-  const { config, network, horizonHeaders } = useStellarContext();
+  const { config, network } = useStellarContext();
+  const { horizonHeaders } = config;
   const wallet = useWallet({
     autoConnect,
     ...(walletId !== undefined && { walletId }),
@@ -339,7 +340,7 @@ export function useSessionKey(
         } else {
           const server = createHorizonServer({
             horizonUrl: config.horizonUrl,
-            headers: horizonHeaders,
+            horizonHeaders,
           });
           const account = await server.loadAccount(ownerPublicKey);
           const tx = new TransactionBuilder(account, {
@@ -359,7 +360,6 @@ export function useSessionKey(
 
           const signedXdr = await wallet.signTransaction(tx.toXDR(), {
             networkPassphrase: config.networkPassphrase,
-            address: ownerPublicKey,
           });
           const signedTx = TransactionBuilder.fromXDR(
             signedXdr,
@@ -439,7 +439,7 @@ export function useSessionKey(
             const ownerPublicKey = wallet.publicKey ?? current.ownerPublicKey;
             const server = createHorizonServer({
               horizonUrl: config.horizonUrl,
-              headers: horizonHeaders,
+              horizonHeaders,
             });
             const account = await server.loadAccount(ownerPublicKey);
             const tx = new TransactionBuilder(account, {
@@ -459,7 +459,6 @@ export function useSessionKey(
 
             const signedXdr = await wallet.signTransaction(tx.toXDR(), {
               networkPassphrase: current.networkPassphrase,
-              address: ownerPublicKey,
             });
             const signedTx = TransactionBuilder.fromXDR(
               signedXdr,

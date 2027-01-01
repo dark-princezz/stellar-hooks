@@ -12,11 +12,11 @@
  *  - JSON result display for complex returns
  *  - Loading states during simulation, signing, submission, polling
  */
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useSorobanContract } from "../hooks/useSorobanContract";
 import { useFreighter } from "../hooks/useFreighter";
-import { asContractId, unsafeAsContractId } from "../types";
+import { unsafeAsContractId } from "../types";
 import type { SorobanSimulationEstimate } from "../types";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

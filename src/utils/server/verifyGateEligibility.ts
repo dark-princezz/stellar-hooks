@@ -8,7 +8,7 @@
 
 import { createHorizonServer, type HorizonServerConfig } from "../serverFactory";
 import { validatePublicKey } from "../validation";
-import { createGateCache, type GateCache } from "../gateCache";
+import { type GateCache } from "../gateCache";
 
 /** Asset to check: native XLM or an issued asset. */
 export type GateAsset = "native" | { code: string; issuer: string };
