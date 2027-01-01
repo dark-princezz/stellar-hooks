@@ -1,5 +1,7 @@
 # Server-side gate checks
 
+> **Last verified:** stellar-hooks v0.2.0 (2027-01-01)
+
 A client-side check can be bypassed, so recheck holdings on your server before returning gated content.
 
 ```ts

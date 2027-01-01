@@ -1,5 +1,7 @@
 # Migration Guide: `@stellar/freighter-api` v1 → v6
 
+> **Last verified:** stellar-hooks v0.2.0 (2027-01-01)
+
 `stellar-hooks` ships with `@stellar/freighter-api` **v6** as a direct dependency. If you previously called the Freighter API directly in your app (v1 style), this guide covers every breaking change and shows how each maps to the v6 API — and to the `useFreighter` hook, which already handles all of this for you.
 
 ---
@@ -377,5 +379,5 @@ const { signedMessage }          = await signMessage(payload, {
 ## Related
 
 - [Migration guide: raw SDK → stellar-hooks](./migration-guide.md)
-- [useFreighter source](../src/hooks/useFreighter.ts)
+- [useFreighter source](https://github.com/dark-princezz/stellar-hooks/blob/main/src/hooks/useFreighter.ts)
 - [Freighter API changelog](https://github.com/stellar/freighter/blob/master/CHANGELOG.md)

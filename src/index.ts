@@ -1359,3 +1359,12 @@ export type {
   InspectedContractCall,
   InspectedTransaction,
 } from "./utils/sessionKey";
+
+// Branded string types required by hook arguments.
+export type {
+  StellarPublicKey,
+  StellarContractId,
+  StellarXdrString,
+  StellarTxHash,
+  StellarAssetIssuer,
+} from "./types/branded";

@@ -1,5 +1,7 @@
 # Verifying signed messages
 
+> **Last verified:** stellar-hooks v0.2.0 (2027-01-01)
+
 `verifyMessage` checks a wallet signature against a Stellar public key and a
 message. Use it to prove account ownership without submitting a transaction,
 for example for sign-in, allowlists, or off-chain orders.

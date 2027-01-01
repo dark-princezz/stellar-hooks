@@ -1,9 +1,11 @@
-﻿---
+---
 title: Provider nesting and multi-network patterns
 description: How to nest Stellar providers and select networks when an app needs more than one configuration.
 ---
 
 # Provider nesting and multi-network patterns
+
+> **Last verified:** stellar-hooks v0.2.0 (2027-01-01)
 
 Some apps need more than one Stellar configuration at the same time. Common cases include:
 
@@ -28,7 +30,7 @@ Some apps need more than one Stellar configuration at the same time. Common case
 For the common case, wrap your app once:
 
 ```tsx
-import { StellarProvider } from "@stellar/stellar-hooks";
+import { StellarProvider } from "stellar-hooks";
 
 export function App() {
   return (
@@ -50,25 +52,26 @@ import {
   createNetworkClient,
   NetworkClientProvider,
   useStellarBalance,
-} from "@stellar/stellar-hooks";
+  type StellarPublicKey,
+} from "stellar-hooks";
 
 const mainnet = createNetworkClient({ network: "mainnet" });
 const testnet = createNetworkClient({ network: "testnet" });
 
-function BalanceCard({ address }: { address: string }) {
-  const { formatted, loading, error } = useStellarBalance(address);
+function BalanceCard({ address }: { address: StellarPublicKey }) {
+  const { xlmBalance, isLoading, error } = useStellarBalance(address);
 
-  if (loading) return <p>Loading...</p>;
+  if (isLoading) return <p>Loading...</p>;
   if (error) return <p>Error: {error.message}</p>;
-  return <p>{formatted} XLM</p>;
+  return <p>{xlmBalance?.balance} XLM</p>;
 }
 
 export function MultiNetworkBalances({
   mainnetAddress,
   testnetAddress,
 }: {
-  mainnetAddress: string;
-  testnetAddress: string;
+  mainnetAddress: StellarPublicKey;
+  testnetAddress: StellarPublicKey;
 }) {
   return (
     <>
@@ -101,7 +104,7 @@ Why this works:
 Providers can be nested. The **nearest provider wins** for hooks inside that subtree. This is useful when most of the app uses one network, but a specific feature needs another.
 
 ```tsx
-import { StellarProvider, NetworkClientProvider, createNetworkClient } from "@stellar/stellar-hooks";
+import { StellarProvider, NetworkClientProvider, createNetworkClient } from "stellar-hooks";
 
 const testnet = createNetworkClient({ network: "testnet" });
 
@@ -122,7 +125,7 @@ export function App() {
 You can also nest `StellarProvider` directly when you want to pass config inline:
 
 ```tsx
-import { StellarProvider } from "@stellar/stellar-hooks";
+import { StellarProvider } from "stellar-hooks";
 
 export function App() {
   return (
@@ -144,7 +147,7 @@ For reusable or cross-file configuration, prefer `createNetworkClient` + `Networ
 Use `network="custom"` with a `customConfig` (or equivalent config fields) when targeting a private Horizon/Soroban environment. Custom configs must include a Horizon URL, Soroban RPC URL, and network passphrase.
 
 ```tsx
-import { createNetworkClient, NetworkClientProvider } from "@stellar/stellar-hooks";
+import { createNetworkClient, NetworkClientProvider } from "stellar-hooks";
 
 const staging = createNetworkClient({
   network: "custom",
@@ -177,7 +180,7 @@ Keep one provider and switch its `network` prop/state. This is the right model w
 
 ```tsx
 import { useState } from "react";
-import { StellarProvider, type StellarNetwork } from "@stellar/stellar-hooks";
+import { StellarProvider, type StellarNetwork } from "stellar-hooks";
 
 export function App() {
   const [network, setNetwork] = useState<StellarNetwork>("testnet");
@@ -198,7 +201,7 @@ export function App() {
 Render one provider per active config and choose which client a subtree receives. This is the right model for comparison views, migrations, or admin tools.
 
 ```tsx
-import { createNetworkClient, NetworkClientProvider } from "@stellar/stellar-hooks";
+import { createNetworkClient, NetworkClientProvider, type StellarPublicKey } from "stellar-hooks";
 
 const clients = {
   mainnet: createNetworkClient({ network: "mainnet" }),
@@ -210,7 +213,7 @@ export function NetworkPane({
   address,
 }: {
   network: keyof typeof clients;
-  address: string;
+  address: StellarPublicKey;
 }) {
   return (
     <NetworkClientProvider client={clients[network]}>
@@ -225,7 +228,7 @@ export function NetworkPane({
 Use `useNetworkClient()` when a component needs to know which scoped client it is rendering under:
 
 ```tsx
-import { useNetworkClient } from "@stellar/stellar-hooks";
+import { useNetworkClient } from "stellar-hooks";
 
 export function NetworkBadge() {
   const client = useNetworkClient();
