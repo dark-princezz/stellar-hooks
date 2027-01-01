@@ -66,7 +66,7 @@ vi.mock("@stellar/stellar-sdk/rpc", async (importOriginal) => {
   };
 });
 
-vi.mock("@stellar/stellar-sdk", async (importOriginal) => {
+vi.mock("@stellar/stellar-sdk/minimal", async (importOriginal) => {
   const actual = (await importOriginal()) as any;
   return {
     ...actual,

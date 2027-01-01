@@ -1,5 +1,26 @@
 import { scValToNative, type contract, type xdr } from "@stellar/stellar-sdk";
 
+/** Shape of one event parameter in a spec. */
+interface SpecParam {
+  name(): { toString(): string };
+  type(): { switch(): { name: string } };
+}
+
+interface SpecEvent {
+  inputs(): SpecParam[];
+}
+
+/** The fields of a raw event that the decoder reads. */
+export interface RawContractEvent {
+  id: string;
+  ledger: number;
+  ledgerClosedAt?: string;
+  contractId: string;
+  type: string;
+  topic: unknown[];
+  data: unknown[];
+}
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 /**
@@ -13,7 +34,7 @@ export interface DecodedEvent {
   /** The ledger sequence where this event was emitted. */
   ledger: number;
   /** Timestamp of the ledger close time (milliseconds since epoch). */
-  ledgerTimestamp: number;
+  ledgerTimestamp: Date | number;
   /** The contract that emitted this event. */
   contractId: string;
   /** Raw event type: "system", "contract", or "diagnostic". */
@@ -35,7 +56,7 @@ export interface DecodedEventField {
   /** The native JavaScript value. */
   value: unknown;
   /** Raw XDR value before decoding. */
-  rawValue: xdr.ScVal;
+  rawValue?: xdr.ScVal;
 }
 
 /**
@@ -55,10 +76,11 @@ export interface DecodeEventsOptions {
 /**
  * Extracts the event spec from a contract spec by name.
  */
-function getEventSpec(spec?: contract.Spec, eventName?: string): contract.SpecEvent | null {
+function getEventSpec(spec?: contract.Spec, eventName?: string | null): SpecEvent | null {
   if (!spec || !eventName) return null;
   try {
-    return spec.getEvent(eventName);
+    // Not every SDK version can look events up; without it, names stay generic.
+    return (spec as unknown as { getEvent(name: string): SpecEvent }).getEvent(eventName);
   } catch {
     return null;
   }
@@ -85,11 +107,12 @@ function extractEventNameFromTopic0(topic0?: xdr.ScVal): string | null {
 function decodeEventFields(
   values: xdr.ScVal[],
   fieldNames: string[] | undefined,
-  specFields: contract.SpecParam[] | undefined,
+  specFields: SpecParam[] | undefined,
   includeRaw: boolean,
+  fallbackPrefix: "topic" | "field",
 ): DecodedEventField[] {
   return values.map((value, index) => {
-    const name = fieldNames?.[index] ?? `topic${index}`;
+    const name = fieldNames?.[index] ?? `${fallbackPrefix}${index}`;
     const specField = specFields?.[index];
     
     // Get type from spec or ScVal
@@ -107,7 +130,6 @@ function decodeEventFields(
     };
     
     if (includeRaw) {
-      // @ts-expect-error - raw property for debugging
       decoded.rawValue = value;
     }
     
@@ -159,7 +181,7 @@ function decodeEventFields(
  * ```
  */
 export function decodeContractEvents(
-  events: contract.Api.EventResponse[],
+  events: RawContractEvent[],
   spec?: contract.Spec,
   options: DecodeEventsOptions = {},
 ): DecodedEvent[] {
@@ -170,7 +192,8 @@ export function decodeContractEvents(
 
   return events.map((event) => {
     // Extract contract ID and event name from first topic
-    const topic0 = event.topic.length > 0 ? event.topic[0] : undefined;
+    const topics = event.topic as xdr.ScVal[];
+    const topic0 = topics[0];
     const eventName = extractEventNameFromTopic0(topic0);
     
     // Get event spec if available
@@ -185,18 +208,20 @@ export function decodeContractEvents(
     
     // Decode topics
     const decodedTopics = decodeEventFields(
-      event.topic,
+      topics,
       topicInputs.map((input) => input.name()?.toString()),
       topicInputs,
       includeRaw,
+      "topic",
     );
     
     // Decode data
     const decodedData = decodeEventFields(
-      event.data,
+      event.data as xdr.ScVal[],
       dataInputs.map((input) => input.name()?.toString()),
       dataInputs,
       includeRaw,
+      "field",
     );
     
     // Build decoded event
@@ -205,7 +230,7 @@ export function decodeContractEvents(
       id: event.id,
       ledger: event.ledger,
       ledgerTimestamp: event.ledgerClosedAt ? 
-        (timestampsAsDates ? new Date(event.ledgerClosedAt) : event.ledgerClosedAt) : 
+        (timestampsAsDates ? new Date(event.ledgerClosedAt) : Date.parse(event.ledgerClosedAt)) : 
         0,
       contractId: event.contractId,
       type: event.type as "system" | "contract" | "diagnostic",
@@ -239,11 +264,11 @@ export function decodeContractEvents(
  * ```
  */
 export function decodeContractEvent(
-  event: contract.Api.EventResponse,
+  event: RawContractEvent,
   spec?: contract.Spec,
   options?: DecodeEventsOptions,
 ): DecodedEvent {
-  return decodeContractEvents([event], spec, options)[0];
+  return decodeContractEvents([event], spec, options)[0]!;
 }
 
 // ─── Decode Invocation Args (Re-export) ───────────────────────────────────────

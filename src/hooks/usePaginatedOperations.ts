@@ -34,7 +34,7 @@ export function decodeOperationRecord(
     raw: op,
   };
 
-  switch (op.type) {
+  switch (op.type as string) {
     case "create_account": {
       const record = op as Horizon.ServerApi.CreateAccountOperationRecord;
       friendly.description = `Create account ${record.account} with starting balance ${record.starting_balance} XLM`;
@@ -98,7 +98,7 @@ export function decodeOperationRecord(
         signerWeight: record.signer_weight,
         clearFlags: record.clear_flags_s,
         setFlags: record.set_flags_s,
-        inflationDest: record.inflation_dest,
+        inflationDest: (record as { inflation_dest?: string }).inflation_dest,
         masterKeyWeight: record.master_key_weight,
         lowThreshold: record.low_threshold,
         medThreshold: record.med_threshold,

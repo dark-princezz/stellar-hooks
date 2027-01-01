@@ -36,31 +36,31 @@ export interface RefundPaymentOptions {
    * Amount to refund.
    * If omitted, defaults to the full amount from `originalPayment.amount`.
    */
-  refundAmount?: string | number;
+  refundAmount?: string | number | undefined;
   /**
    * Custom memo for the refund. Defaults to MEMO_TEXT "Refund" or memo return.
    */
-  memo?: string;
+  memo?: string | undefined;
   /**
    * Type of memo to attach. Defaults to "text".
    */
-  memoType?: "text" | "id" | "hash" | "return";
+  memoType?: "text" | "id" | "hash" | "return" | undefined;
   /**
    * Network passphrase for transaction builder.
    */
-  networkPassphrase?: string;
+  networkPassphrase?: string | undefined;
   /**
    * Source account sequence number (if building a complete Transaction).
    */
-  sequenceNumber?: string;
+  sequenceNumber?: string | undefined;
   /**
    * Fee in stroops. Default: 100.
    */
-  fee?: number | string;
+  fee?: number | string | undefined;
   /**
    * Allow refund amount to exceed the original payment amount. Default: false.
    */
-  allowExcess?: boolean;
+  allowExcess?: boolean | undefined;
 }
 
 export interface RefundValidationResult {
@@ -79,7 +79,7 @@ export interface RefundPaymentResult {
   /** Payment operation object ready to be added to a transaction */
   operation: ReturnType<typeof Operation.payment>;
   /** Complete Transaction object if sequenceNumber was supplied */
-  transaction?: Transaction;
+  transaction?: Transaction | undefined;
   /** Validation details */
   validation: RefundValidationResult;
 }

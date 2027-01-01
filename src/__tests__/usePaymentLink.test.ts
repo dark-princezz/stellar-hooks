@@ -6,6 +6,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { renderHook } from "@testing-library/react";
 import { usePaymentLink } from "../hooks/usePaymentLink";
 
 // Mock React hooks to run outside renderHook
@@ -27,12 +28,12 @@ describe("usePaymentLink", () => {
   });
 
   it("builds a valid SEP-0007 payment URI for native XLM", () => {
-    const result = usePaymentLink({
+    const result = renderHook(() => usePaymentLink({
       recipient: VALID_G_ADDRESS,
       amount: "15.5",
       asset: "native",
       memo: "test-payment",
-    });
+    })).result.current;
 
     expect(result.isValid).toBe(true);
     expect(result.errors).toHaveLength(0);
@@ -45,7 +46,7 @@ describe("usePaymentLink", () => {
   });
 
   it("builds a valid payment request for credit asset", () => {
-    const result = usePaymentLink({
+    const result = renderHook(() => usePaymentLink({
       destination: VALID_G_ADDRESS,
       amount: "100",
       asset: {
@@ -55,7 +56,7 @@ describe("usePaymentLink", () => {
       },
       memo: "12345",
       memoType: "id",
-    });
+    })).result.current;
 
     expect(result.isValid).toBe(true);
     expect(result.uri).toContain("asset_code=USDC");
@@ -68,10 +69,10 @@ describe("usePaymentLink", () => {
   });
 
   it("detects validation errors for invalid destination or amount", () => {
-    const result = usePaymentLink({
+    const result = renderHook(() => usePaymentLink({
       recipient: "INVALID_KEY",
       amount: "-10",
-    });
+    })).result.current;
 
     expect(result.isValid).toBe(false);
     expect(result.errors.length).toBeGreaterThan(0);
@@ -81,11 +82,11 @@ describe("usePaymentLink", () => {
 
   it("detects memo length validation errors", () => {
     const longMemo = "This memo is definitely way longer than 28 bytes in length!";
-    const result = usePaymentLink({
+    const result = renderHook(() => usePaymentLink({
       recipient: VALID_G_ADDRESS,
       memo: longMemo,
       memoType: "text",
-    });
+    })).result.current;
 
     expect(result.isValid).toBe(false);
     expect(result.errors.some((e) => e.includes("Text memo cannot exceed 28 bytes"))).toBe(true);
@@ -93,11 +94,11 @@ describe("usePaymentLink", () => {
 
   it("delegates to custom openUri handler", () => {
     const openUriMock = vi.fn();
-    const result = usePaymentLink({
+    const result = renderHook(() => usePaymentLink({
       recipient: VALID_G_ADDRESS,
       amount: "10",
       openUri: openUriMock,
-    });
+    })).result.current;
 
     result.openInWallet("sep7");
     expect(openUriMock).toHaveBeenCalledWith(result.uri);

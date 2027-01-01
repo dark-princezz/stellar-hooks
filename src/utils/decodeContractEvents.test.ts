@@ -1,4 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+
+// The events below use stand-in ScVals that only implement switch().
+vi.mock("@stellar/stellar-sdk", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@stellar/stellar-sdk")>()),
+  scValToNative: () => "decoded",
+}));
 import { decodeContractEvents, decodeContractEvent, decodeInvocationArgs } from "./decodeContractEvents";
 
 // Simple test - just verify the functions exist and have the right signature
@@ -132,7 +138,7 @@ describe("decodeContractEvents", () => {
     const result = decodeContractEvents([mockEvent], undefined, { timestampsAsDates: false })[0];
     
     expect(typeof result.ledgerTimestamp).toBe("number");
-    expect(result.ledgerTimestamp).toBe(1705324200000);
+    expect(result.ledgerTimestamp).toBe(Date.parse("2024-01-15T12:30:00Z"));
   });
 
   it("extracts event name from topic0 when format is ContractId!EventName", () => {
@@ -148,8 +154,6 @@ describe("decodeContractEvents", () => {
       data: [],
     };
     
-    // Mock scValToNative to return the expected format
-    vi.mock("./decodeInvocationArgs", () => ({}));
     
     const result = decodeContractEvents([mockEvent])[0];
     

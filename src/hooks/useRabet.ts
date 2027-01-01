@@ -99,6 +99,7 @@ function reducer(state: State, action: Action): State {
       };
     case "DISCONNECTED":
       return {
+        isInstalled: state.isInstalled,
         isConnected: false,
         publicKey: null,
         isLoading: false,
@@ -221,6 +222,7 @@ export function useRabet(options?: UseRabetOptions): UseRabetReturn {
       try {
         const publicKey = await adapter.connect();
         if (!cancelled && isMountedRef.current) {
+          if (!publicKey) throw new Error("Rabet did not return a public key");
           const typed = asPublicKey(publicKey);
           dispatch({ type: "CONNECTED", publicKey: typed });
         }
@@ -238,7 +240,8 @@ export function useRabet(options?: UseRabetOptions): UseRabetReturn {
     dispatch({ type: "CONNECTING" });
     try {
       const publicKey = await adapter.connect();
-      const typed = asPublicKey(publicKey);
+      if (!publicKey) throw new Error("Rabet did not return a public key");
+          const typed = asPublicKey(publicKey);
       dispatch({ type: "CONNECTED", publicKey: typed });
       return typed;
     } catch (err) {

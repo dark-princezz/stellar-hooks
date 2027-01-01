@@ -39,7 +39,9 @@ export function importPartialXdr(input: string, networkPassphrase: string): Tran
  */
 export function mergeSignatures(xdrs: string[], networkPassphrase: string): string {
   if (xdrs.length === 0) throw new Error("mergeSignatures needs at least one XDR");
-  const [first, ...rest] = xdrs.map((xdr) => parse(xdr, networkPassphrase));
+  const parsed = xdrs.map((xdr) => parse(xdr, networkPassphrase));
+  const first = parsed[0]!; // length checked above
+  const rest = parsed.slice(1);
   const hash = first.hash().toString("hex");
   const seen = new Set(first.signatures.map((s) => s.toXDR("base64")));
 

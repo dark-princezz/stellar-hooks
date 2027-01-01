@@ -5,6 +5,7 @@
  * @license MIT
  */
 
+import type { StellarContractId } from "../types";
 import { useCallback, useMemo } from "react";
 import { nativeToScVal, scValToNative } from "@stellar/stellar-sdk/minimal";
 import { useFreighter } from "./useFreighter";
@@ -85,7 +86,7 @@ export function useRewards({
       parseResult: (scVal) => toBigInt(scValToNative(scVal)),
     },
   );
-  const contract = useSorobanContract<unknown>(contractId, { method: "claim" });
+  const contract = useSorobanContract<unknown>(contractId as StellarContractId, { method: "claim" });
 
   const claim = useCallback(async () => {
     if (!address) return;

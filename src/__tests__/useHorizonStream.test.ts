@@ -1,12 +1,25 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 
 const mockStream = vi.fn().mockReturnValue(vi.fn());
-const mockCursor = vi.fn().mockReturnValue({ stream: mockStream });
-const mockOrder = vi.fn().mockReturnValue({ cursor: mockCursor });
-const mockForAccount = vi.fn().mockReturnValue({ order: mockOrder });
-const mockForTransaction = vi.fn().mockReturnValue({ order: mockOrder });
-const mockForSigner = vi.fn().mockReturnValue({ order: mockOrder });
+// Like Horizon's CallBuilder, every method returns the builder, in any order.
+const builder: Record<string, unknown> = { stream: mockStream };
+const chain = () => vi.fn(() => builder);
+const mockCursor = chain();
+const mockOrder = chain();
+const mockForAccount = chain();
+const mockForTransaction = chain();
+const mockForSigner = chain();
+Object.assign(builder, {
+  cursor: mockCursor,
+  order: mockOrder,
+  limit: chain(),
+  forAccount: mockForAccount,
+  forTransaction: mockForTransaction,
+  forSigner: mockForSigner,
+  forSponsor: chain(),
+  forLedger: chain(),
+});
 
 const mockOperations = vi.fn().mockReturnValue({
   forAccount: mockForAccount,
@@ -70,7 +83,9 @@ describe("useHorizonStream", () => {
 
     // simulate incoming message
     const streamCallArg = mockStream.mock.calls[0][0];
-    streamCallArg.onmessage({ id: "op-1" });
+    act(() => {
+      streamCallArg.onmessage({ id: "op-1" });
+    });
 
     expect(result.current.isConnected).toBe(true);
     expect(result.current.latestRecord).toEqual({ id: "op-1" });
@@ -119,7 +134,9 @@ describe("useHorizonStream", () => {
     );
 
     const streamCallArg = mockStream.mock.calls[0][0];
-    streamCallArg.onerror(new Error("Stream disconnected"));
+    act(() => {
+      streamCallArg.onerror(new Error("Stream disconnected"));
+    });
 
     expect(result.current.isConnected).toBe(false);
     expect(result.current.error).toBeInstanceOf(Error);

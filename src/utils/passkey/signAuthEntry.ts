@@ -30,14 +30,14 @@ export interface SignAuthEntryOptions {
   /** Last ledger (inclusive) at which the signature is valid */
   validUntilLedgerSeq: number;
   /** WebAuthn relying party ID. Defaults to the current origin's host. */
-  rpId?: string;
+  rpId?: string | undefined;
   /** Milliseconds to wait for the user. Defaults to `60000`. */
-  timeout?: number;
+  timeout?: number | undefined;
   /**
    * Override the WebAuthn assertion ceremony. Defaults to
    * `navigator.credentials.get()`; mainly useful for tests and custom signers.
    */
-  getAssertion?: (challenge: Buffer, credentialId: Buffer) => Promise<PasskeyAssertion>;
+  getAssertion?: ((challenge: Buffer, credentialId: Buffer) => Promise<PasskeyAssertion>) | undefined;
 }
 
 // ─── Hashing ─────────────────────────────────────────────────────────────────
@@ -132,11 +132,11 @@ async function navigatorGetAssertion(
   }
   const credential = (await navigator.credentials.get({
     publicKey: {
-      challenge,
-      rpId,
+      challenge: challenge as BufferSource,
+      ...(rpId !== undefined && { rpId }),
       timeout,
       userVerification: "required",
-      allowCredentials: [{ type: "public-key", id: credentialId }],
+      allowCredentials: [{ type: "public-key", id: credentialId as BufferSource }],
     },
   })) as PublicKeyCredential | null;
   if (!credential) throw new Error("Passkey assertion was cancelled");

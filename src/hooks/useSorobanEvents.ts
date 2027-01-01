@@ -251,7 +251,7 @@ export function useSorobanEvents(options: UseSorobanEventsOptions = {}): UseSoro
 
   return {
     events: state.events,
-    pageInfo,
+    pageInfo: { ...pageInfo, prevCursor: pageInfo.prevCursor ?? null },
     pageNext,
     pagePrev,
     refetch,

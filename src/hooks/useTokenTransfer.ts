@@ -5,6 +5,7 @@
  * @license MIT
  */
 
+import type { StellarContractId } from "../types";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { nativeToScVal, StrKey } from "@stellar/stellar-sdk/minimal";
 import { useFreighter } from "./useFreighter";
@@ -58,7 +59,7 @@ export function useTokenTransfer({
   onError,
 }: UseTokenTransferOptions): UseTokenTransferReturn {
   const { publicKey } = useFreighter();
-  const contract = useSorobanContract<unknown>(contractId, { method: "transfer" });
+  const contract = useSorobanContract<unknown>(contractId as StellarContractId, { method: "transfer" });
   const [validationError, setValidationError] = useState<StellarTransactionError | null>(null);
 
   const fail = useCallback(

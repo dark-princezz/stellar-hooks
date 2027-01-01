@@ -394,6 +394,7 @@ export function useWallet(options?: UseWalletOptions): UseWalletReturn {
       try {
         const adapter = getAdapter(id);
         const rawPublicKey = await adapter.connect();
+        if (!rawPublicKey) throw new Error("Wallet did not return a public key");
         const publicKey = asPublicKey(rawPublicKey);
         dispatch({ type: "CONNECTED", walletId: id, publicKey });
         return publicKey;

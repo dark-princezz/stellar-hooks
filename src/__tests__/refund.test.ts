@@ -1,3 +1,4 @@
+import { Operation } from "@stellar/stellar-sdk";
 /**
  * @file refund.test.ts
  * @description Unit tests for refund helper and validation.
@@ -63,7 +64,8 @@ describe("refund helper", () => {
     const result = buildRefundPayment(payment, { refundAmount: "50" });
     expect(result.recipient).toBe(SENDER);
     expect(result.amount).toBe("50");
-    expect(result.operation.type).toBe("payment");
-    expect(result.operation.destination).toBe(SENDER);
+    const operation = Operation.fromXDRObject(result.operation) as Operation.Payment;
+    expect(operation.type).toBe("payment");
+    expect(operation.destination).toBe(SENDER);
   });
 });

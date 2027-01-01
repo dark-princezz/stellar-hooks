@@ -9,14 +9,14 @@ import { StrKey } from "@stellar/stellar-sdk/minimal";
 
 export interface Sep7PayParams {
   destination: string;
-  amount?: string;
-  assetCode?: string;
-  assetIssuer?: string;
-  memo?: string;
-  memoType?: "MEMO_TEXT" | "MEMO_ID" | "MEMO_HASH" | "MEMO_RETURN";
-  message?: string;
-  networkPassphrase?: string;
-  callback?: string;
+  amount?: string | undefined;
+  assetCode?: string | undefined;
+  assetIssuer?: string | undefined;
+  memo?: string | undefined;
+  memoType?: "MEMO_TEXT" | "MEMO_ID" | "MEMO_HASH" | "MEMO_RETURN" | undefined;
+  message?: string | undefined;
+  networkPassphrase?: string | undefined;
+  callback?: string | undefined;
 }
 
 const isDestination = (d: string) =>

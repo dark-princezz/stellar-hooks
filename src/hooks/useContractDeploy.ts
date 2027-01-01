@@ -10,7 +10,7 @@ import { useCallback, useRef, useState } from "react";
 import { Address, hash, Operation, rpc, StrKey, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 import type { Transaction } from "@stellar/stellar-sdk";
 import { useStellarContext } from "../context";
-import useFreighter from "./useFreighter";
+import { useFreighter } from "./useFreighter";
 import { unsafeAsXdrString } from "../types";
 import { sleep, backoff } from "../utils";
 import { createRpcServer } from "../utils/serverFactory";
@@ -209,6 +209,9 @@ export function useContractDeploy(
       };
 
       try {
+        if (!publicKey || !networkPassphrase) {
+          return fail(new Error("Wallet is not connected. Connect a wallet first."));
+        }
         const address = new Address(publicKey);
 
         // ── 1. Build ───────────────────────────────────────────────────────────

@@ -23,19 +23,19 @@ export interface PaymentReceiptInput {
   /** Decimal amount as a string, e.g. `"12.5"`. */
   amount: string;
   /** Asset code; omit for native XLM. */
-  assetCode?: string;
-  assetIssuer?: string;
+  assetCode?: string | undefined;
+  assetIssuer?: string | undefined;
   /** Sender and recipient (`G...`, or muxed `M...`). */
   from: string;
   to: string;
-  memo?: string | null;
+  memo?: string | null | undefined;
   /** When the transaction was confirmed. */
   createdAt: Date | string;
-  ledger?: number;
+  ledger?: number | undefined;
   /** Fee charged, in stroops. */
-  feeCharged?: string | number;
+  feeCharged?: string | number | undefined;
   /** `testnet`, `mainnet`/`public`, `futurenet` or a custom name. */
-  network?: string;
+  network?: string | undefined;
 }
 
 export interface PaymentReceipt {

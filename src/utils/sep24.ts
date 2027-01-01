@@ -19,19 +19,19 @@ export interface Sep24InteractiveParams {
   /** Asset code, e.g. `"USDC"`. Use `"native"` for XLM. */
   assetCode: string;
   /** Asset issuer, when the anchor supports multiple assets with the same code */
-  assetIssuer?: string;
+  assetIssuer?: string | undefined;
   /** Amount, used to pre-fill the interactive flow */
-  amount?: string;
+  amount?: string | undefined;
   /** Stellar or muxed account. Defaults to the account in the SEP-10 JWT. */
-  account?: string;
+  account?: string | undefined;
   /** Preferred language (RFC 4646), e.g. `"en"` */
-  lang?: string;
+  lang?: string | undefined;
   /** Wallet name shown in the anchor's UI */
-  walletName?: string;
+  walletName?: string | undefined;
   /** Wallet URL shown in the anchor's UI */
-  walletUrl?: string;
+  walletUrl?: string | undefined;
   /** Pre-filled SEP-9 KYC fields or anchor-specific extras */
-  extraFields?: Record<string, string | boolean | number>;
+  extraFields?: Record<string, string | boolean | number> | undefined;
 }
 
 /** Convert hook params to the SEP-24 snake_case request body. */

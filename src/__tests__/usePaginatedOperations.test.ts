@@ -1,44 +1,56 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 
-const mockRecords = [
-  {
-    id: "123",
-    type: "payment",
-    type_i: 1,
-    source_account: "G123",
-    created_at: "2023-01-01T00:00:00Z",
-    transaction_hash: "tx1",
-    paging_token: "pt1",
-    transaction_successful: true,
-    amount: "10",
-    asset_code: "USDC",
-    asset_issuer: "G456",
-    to: "G789",
-  },
-  {
-    id: "124",
-    type: "create_account",
-    type_i: 0,
-    source_account: "G789",
-    created_at: "2023-01-02T00:00:00Z",
-    transaction_hash: "tx2",
-    paging_token: "pt2",
-    transaction_successful: true,
-    account: "GABC",
-    starting_balance: "5",
-  },
-];
+const { mockRecords, mockCall, mockCursor, mockOrder, mockIncludeFailed, mockLimit, mockForAccount, mockOperations } = vi.hoisted(() => {
+  const mockRecords = [
+    {
+      id: "123",
+      type: "payment",
+      type_i: 1,
+      source_account: "G123",
+      created_at: "2023-01-01T00:00:00Z",
+      transaction_hash: "tx1",
+      paging_token: "pt1",
+      transaction_successful: true,
+      amount: "10",
+      asset_code: "USDC",
+      asset_issuer: "G456",
+      to: "G789",
+    },
+    {
+      id: "124",
+      type: "create_account",
+      type_i: 0,
+      source_account: "G789",
+      created_at: "2023-01-02T00:00:00Z",
+      transaction_hash: "tx2",
+      paging_token: "pt2",
+      transaction_successful: true,
+      account: "GABC",
+      starting_balance: "5",
+    },
+  ];
 
-const mockCall = vi.fn().mockResolvedValue({ records: mockRecords });
-const mockCursor = vi.fn().mockReturnValue({ call: mockCall });
-const mockOrder = vi.fn().mockReturnValue({ cursor: mockCursor, call: mockCall });
-const mockIncludeFailed = vi.fn().mockReturnValue({ order: mockOrder });
-const mockLimit = vi.fn().mockReturnValue({ includeFailed: mockIncludeFailed });
-const mockForAccount = vi.fn().mockReturnValue({ limit: mockLimit });
+  const mockCall = vi.fn().mockResolvedValue({ records: mockRecords });
+  // Like Horizon's CallBuilder, every method returns the builder, in any order.
+  const builder: Record<string, unknown> = { call: mockCall };
+  const chain = () => vi.fn(() => builder);
+  const mockCursor = chain();
+  const mockOrder = chain();
+  const mockIncludeFailed = chain();
+  const mockLimit = chain();
+  const mockForAccount = chain();
+  Object.assign(builder, {
+    cursor: mockCursor,
+    order: mockOrder,
+    includeFailed: mockIncludeFailed,
+    limit: mockLimit,
+    forAccount: mockForAccount,
+    forTransaction: chain(),
+  });
+  const mockOperations = vi.fn(() => builder);
 
-const mockOperations = vi.fn().mockReturnValue({
-  forAccount: mockForAccount,
+  return { mockRecords, mockCall, mockCursor, mockOrder, mockIncludeFailed, mockLimit, mockForAccount, mockOperations };
 });
 
 vi.mock("../utils/memoizedServers", () => ({

@@ -5,6 +5,7 @@
  * @license MIT
  */
 
+import type { StellarContractId } from "../types";
 import { useCallback } from "react";
 import { Address } from "@stellar/stellar-sdk";
 import { useSorobanContract } from "./useSorobanContract";
@@ -52,7 +53,7 @@ export function useVestingClaim(
     beneficiary,
     scheduleOptions,
   );
-  const contract = useSorobanContract(contractId);
+  const contract = useSorobanContract(contractId as StellarContractId);
 
   const claim = useCallback(async () => {
     if (!beneficiary) throw new Error("A beneficiary address is required to claim.");

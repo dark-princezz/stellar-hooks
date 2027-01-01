@@ -8,7 +8,13 @@ const hookFiles = readdirSync(hooksDir)
   .filter((f) => /^use[A-Z].+\.ts$/.test(f) && !f.endsWith(".test.ts"))
   .map((f) => join(hooksDir, f));
 
-const entry = [join(__dirname, "src/index.ts"), ...hookFiles];
+const entry = [
+  join(__dirname, "src/index.ts"),
+  ...hookFiles,
+  // Targets of the "./HookActivityOverlay" and "./internal" package exports.
+  join(__dirname, "src/devtools/HookActivityOverlay.tsx"),
+  join(__dirname, "src/internal-blocked.ts"),
+].map((p) => p.replace(/\\/g, "/")); // tsup needs forward slashes on Windows
 const external = [
   "react",
   "@stellar/stellar-sdk",
@@ -16,6 +22,9 @@ const external = [
   "@stellar/stellar-sdk/contract",
   "@stellar/freighter-api",
   "@albedo-link/intent",
+  // Optional: loaded on demand by the Ledger adapter, installed by the app.
+  "@ledgerhq/hw-transport-webusb",
+  "@ledgerhq/hw-app-str",
   "@walletconnect/sign-client",
   "@creit-tech/stellar-wallets-kit/sdk",
 ];

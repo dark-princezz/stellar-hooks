@@ -134,7 +134,7 @@ function normalizeLedger(raw: HorizonLedgerRecord): LedgerTimeSnapshot | null {
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+  return sorted.length % 2 === 0 ? (sorted[mid - 1]! + sorted[mid]!) / 2 : sorted[mid]!;
 }
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
@@ -231,7 +231,7 @@ export function useLedgerTime(options: UseLedgerTimeOptions = {}): UseLedgerTime
       let total = 0;
       let count = 0;
       for (let i = 1; i < sorted.length; i++) {
-        const delta = sorted[i].closedAtMs - sorted[i - 1].closedAtMs;
+        const delta = sorted[i]!.closedAtMs - sorted[i - 1]!.closedAtMs;
         if (delta > 0) {
           total += delta;
           count++;

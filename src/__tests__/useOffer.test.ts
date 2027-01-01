@@ -5,9 +5,9 @@ const mockOffersResponse = {
   records: [
     {
       id: "101",
-      seller: "GPUBLICKEY",
+      seller: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
       selling: { asset_type: "native" },
-      buying: { asset_type: "credit_alphanum4", asset_code: "USDC", asset_issuer: "GISSUER" },
+      buying: { asset_type: "credit_alphanum4", asset_code: "USDC", asset_issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN" },
       amount: "10.0000000",
       price: "1.5000000",
     },
@@ -35,14 +35,14 @@ vi.mock("../utils/memoizedServers", () => ({
   }),
 }));
 
-const mockLoadAccount = vi.fn().mockResolvedValue({ id: "GSOURCE" });
+const mockLoadAccount = vi.fn().mockResolvedValue({ id: "unused" });
 vi.mock("@stellar/stellar-sdk", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@stellar/stellar-sdk")>();
   return {
     ...actual,
     Horizon: {
       Server: vi.fn().mockImplementation(() => ({
-        loadAccount: mockLoadAccount,
+        loadAccount: mockLoadAccount.mockResolvedValue(new actual.Account("GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN", "1")),
       })),
     },
   };
@@ -75,7 +75,7 @@ vi.mock("../hooks/useTransactionCore", () => ({
 const mockSignTransaction = vi.fn().mockResolvedValue("signed-xdr");
 vi.mock("../hooks/useFreighter", () => ({
   useFreighter: () => ({
-    publicKey: "GPUBLICKEY",
+    publicKey: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
     isConnected: true,
     signTransaction: mockSignTransaction,
   }),
@@ -106,7 +106,7 @@ describe("useOffer", () => {
     await act(async () => {
       await result.current.createOffer({
         selling: { type: "native" },
-        buying: { type: "credit", code: "USDC", issuer: "GISSUER" },
+        buying: { type: "credit", code: "USDC", issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN" },
         amount: "50",
         price: "2.0",
       });
@@ -123,7 +123,7 @@ describe("useOffer", () => {
       await result.current.cancelOffer(
         "101",
         { type: "native" },
-        { type: "credit", code: "USDC", issuer: "GISSUER" }
+        { type: "credit", code: "USDC", issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN" }
       );
     });
 

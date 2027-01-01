@@ -135,7 +135,7 @@ export function useTradeHistory(options: UseTradeHistoryOptions): UseTradeHistor
       appendAssetParams(params, "counter", counterAsset);
       if (cursor) params.set("cursor", cursor);
 
-      const response = await fetch(`${config.horizonUrl.replace(/\/$/, "")}/trades?${params}`, { signal });
+      const response = await fetch(`${config.horizonUrl.replace(/\/$/, "")}/trades?${params}`, { signal: signal ?? null });
       if (!response.ok) throw new Error(`Failed to fetch trade history: ${response.status}`);
 
       const page = (await response.json()) as HorizonTradesPage;
@@ -151,7 +151,7 @@ export function useTradeHistory(options: UseTradeHistoryOptions): UseTradeHistor
 
   const state = useStellarQuery<TradeHistoryResult>(fetcher, {
     enabled,
-    initialData: { trades: [] },
+    initialData: { trades: [], nextCursor: null, previousCursor: null },
     debugLabel: "useTradeHistory",
     refetchInterval,
   });
@@ -162,8 +162,8 @@ export function useTradeHistory(options: UseTradeHistoryOptions): UseTradeHistor
     error: state.error,
     lastFetchedAt: state.lastFetchedAt,
     setCursor,
-    nextCursor: state.data?.nextCursor,
-    previousCursor: state.data?.previousCursor,
+    nextCursor: state.data?.nextCursor ?? null,
+    previousCursor: state.data?.previousCursor ?? null,
     refetch: state.refetch,
   };
 }

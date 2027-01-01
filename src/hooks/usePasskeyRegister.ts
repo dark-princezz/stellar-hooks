@@ -125,9 +125,9 @@ async function createPasskey(
 
   const credential = (await navigator.credentials.create({
     publicKey: {
-      challenge: randomBytes(32),
+      challenge: randomBytes(32) as BufferSource,
       rp: { name: rpName, ...(rpId ? { id: rpId } : {}) },
-      user: { id: randomBytes(16), name: userName, displayName: displayName ?? userName },
+      user: { id: randomBytes(16) as BufferSource, name: userName, displayName: displayName ?? userName },
       pubKeyCredParams: [{ type: "public-key", alg: COSE_ALG_ES256 }],
       authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
       attestation: "none",
@@ -198,7 +198,7 @@ export function usePasskeyRegister(options: UsePasskeyRegisterOptions): UsePassk
       try {
         if (!networkPassphrase) throw new Error("networkPassphrase is required");
 
-        const passkey = await createPasskey(params, { rpName, rpId, timeout });
+        const passkey = await createPasskey(params, { rpName, timeout, ...(rpId !== undefined && { rpId }) });
         setCredential(passkey);
 
         const salt = deriveSmartAccountSalt(passkey.rawId);

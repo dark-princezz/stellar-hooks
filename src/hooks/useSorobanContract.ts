@@ -5,6 +5,7 @@
  * @license MIT
  */
 
+import { createHookLogger } from "../utils/logger";
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import {
   Contract,
@@ -234,6 +235,8 @@ export function useSorobanContract<TResult = unknown>(
     stateRef.current = state;
   }, [state]);
 
+  const log = useMemo(() => createHookLogger("useSorobanContract"), []);
+
   useHookActivityDebug({
     name: "useSorobanContract",
     status: state.status,
@@ -255,8 +258,9 @@ export function useSorobanContract<TResult = unknown>(
     let cancelled = false;
     const server = sorobanRpcServer ?? createRpcServer(config);
 
-    server
-      .getContractWasmByContractId(contractId)
+    // A failure in this advisory check must never break the hook itself.
+    Promise.resolve()
+      .then(() => server.getContractWasmByContractId(contractId))
       .then((wasm) => {
         if (!cancelled && !wasm) {
           log.warnByDefault(
@@ -371,7 +375,7 @@ export function useSorobanContract<TResult = unknown>(
           fee: fee.toString(),
           networkPassphrase: passphrase,
         })
-          .addOperation(contract.call(method, ...scArgs))
+          .addOperation(contract.call(method!, ...scArgs))
           .setTimeout(timeoutSeconds)
           .build();
 
@@ -543,7 +547,7 @@ export function useSorobanContract<TResult = unknown>(
           fee: String(fee),
           networkPassphrase: passphrase,
         })
-          .addOperation(contract.call(method, ...scArgs))
+          .addOperation(contract.call(method!, ...scArgs))
           .setTimeout(timeoutSeconds)
           .build();
 

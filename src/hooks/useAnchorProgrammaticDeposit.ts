@@ -51,21 +51,21 @@ export interface AnchorProgrammaticDepositResult {
   /** Deposit instructions — where and how to send the off-chain funds (e.g. bank account number). */
   how: string;
   /** Anchor-assigned transaction ID. */
-  id?: string;
+  id?: string | undefined;
   /** Estimated seconds until deposit completes. */
-  eta?: number;
+  eta?: number | undefined;
   /** Minimum supported deposit amount. */
-  minAmount?: number;
+  minAmount?: number | undefined;
   /** Maximum supported deposit amount. */
-  maxAmount?: number;
+  maxAmount?: number | undefined;
   /** Fixed fee charged by the anchor. */
-  feeFixed?: number;
+  feeFixed?: number | undefined;
   /** Percentage fee charged by the anchor. */
-  feePercent?: number;
+  feePercent?: number | undefined;
   /** Additional free-form information from the anchor. */
-  extraInfo?: { message?: string; [key: string]: unknown };
+  extraInfo?: { message?: string | undefined; [key: string]: unknown } | undefined;
   /** Structured deposit instructions keyed by field name. */
-  instructions?: Record<string, Sep6DepositInstruction>;
+  instructions?: Record<string, Sep6DepositInstruction> | undefined;
   /** Raw response body for access to any non-standard fields. */
   raw: Record<string, unknown>;
 }
@@ -85,19 +85,19 @@ export type Sep6ErrorKind =
 /** Typed SEP-6 error — carries both the message and a machine-readable kind. */
 export class Sep6Error extends Error {
   readonly kind: Sep6ErrorKind;
-  readonly statusCode?: number;
+  readonly statusCode?: number | undefined;
   /** Type string from the anchor response body, if present. */
-  readonly anchorType?: string;
+  readonly anchorType?: string | undefined;
   /** Fields the anchor requires, present for `customer_info_required`. */
-  readonly fields?: Record<string, unknown>;
+  readonly fields?: Record<string, unknown> | undefined;
 
   constructor(
     message: string,
     kind: Sep6ErrorKind,
     opts?: {
-      statusCode?: number;
-      anchorType?: string;
-      fields?: Record<string, unknown>;
+      statusCode?: number | undefined;
+      anchorType?: string | undefined;
+      fields?: Record<string, unknown> | undefined;
     }
   ) {
     super(message);

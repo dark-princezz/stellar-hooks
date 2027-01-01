@@ -6,7 +6,7 @@
  */
 
 import { useCallback, useEffect, useReducer, useRef } from "react";
-import { Horizon } from "@stellar/stellar-sdk";
+
 import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import type { StellarTxHash } from "../types";
@@ -152,6 +152,9 @@ export function useTransactionStatus(
   const { config } = useStellarContext();
   const [state, dispatch] = useReducer(reducer, initial);
 
+  // Read config through a ref so a new object with the same endpoints does not restart polling.
+  const configRef = useRef(config);
+  configRef.current = config;
   const enabledRef = useRef(enabled);
   const onCompleteRef = useRef(onComplete);
   const statusRef = useRef<StatusState>(initial);
@@ -172,14 +175,14 @@ export function useTransactionStatus(
 
     try {
       if (mode === "soroban") {
-        const server = createRpcServer(config);
+        const server = createRpcServer(configRef.current);
         const response = await server.getTransaction(hash);
         const mapped = toOnChainStatus(response);
         const isComplete = mapped.status === "success" || mapped.status === "failed";
         dispatch({ type: "SET", payload: { ...mapped, isComplete, isLoading: false } });
         if (isComplete) onCompleteRef.current?.(mapped.status as "success" | "failed");
       } else {
-        const server = createHorizonServer(config);
+        const server = createHorizonServer(configRef.current);
         const tx = await server.transactions().transaction(hash).call();
         const status = tx.successful ? "success" : "failed";
         const ledger = Number(tx.ledger);
@@ -197,7 +200,7 @@ export function useTransactionStatus(
         },
       });
     }
-  }, [hash, mode, config]);
+  }, [hash, mode, config.sorobanRpcUrl, config.horizonUrl, config.networkPassphrase]);
 
   useEffect(() => {
     if (!enabled || !hash) return;

@@ -26,7 +26,7 @@ export interface BridgeQuote {
   /** Estimated arrival time in seconds. */
   estimatedSeconds: number;
   /** Opaque provider quote id, forwarded to `useBridgeTransfer`. */
-  quoteId?: string;
+  quoteId?: string | undefined;
 }
 
 export interface UseBridgeQuoteOptions {

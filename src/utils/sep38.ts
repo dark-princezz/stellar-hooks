@@ -11,7 +11,7 @@ export type Sep38Context = "sep6" | "sep24" | "sep31";
 export interface Sep38Fee {
   total: string;
   asset: string;
-  details?: Array<{ name: string; description?: string; amount: string }>;
+  details?: Array<{ name: string; description?: string; amount: string }> | undefined;
 }
 
 export interface Sep38Price {
@@ -21,7 +21,7 @@ export interface Sep38Price {
   price: string;
   sellAmount: string;
   buyAmount: string;
-  fee?: Sep38Fee;
+  fee?: Sep38Fee | undefined;
 }
 
 export interface Sep38Quote extends Sep38Price {

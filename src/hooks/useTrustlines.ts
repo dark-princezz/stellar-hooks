@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
+import type { WholeUnitAmount } from "../types";
 import {
   Asset,
   Horizon,
@@ -64,14 +65,14 @@ function parseNonNativeBalance(
     assetType: lineAsset.asset_type,
     assetCode: lineAsset.asset_code,
     assetIssuer: unsafeAsAssetIssuer(lineAsset.asset_issuer),
-    balance: b.balance,
+    balance: b.balance as WholeUnitAmount,
     balanceFloat: parseBalance(b.balance),
-    buyingLiabilities: "buying_liabilities" in b ? b.buying_liabilities : "0",
-    sellingLiabilities: "selling_liabilities" in b ? b.selling_liabilities : "0",
+    buyingLiabilities: ("buying_liabilities" in b ? b.buying_liabilities : "0") as WholeUnitAmount,
+    sellingLiabilities: ("selling_liabilities" in b ? b.selling_liabilities : "0") as WholeUnitAmount,
     isNative,
   };
   if ("limit" in b && b.limit) {
-    result.limit = b.limit;
+    result.limit = b.limit as WholeUnitAmount;
   }
   return result;
 }

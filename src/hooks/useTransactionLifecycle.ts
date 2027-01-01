@@ -7,7 +7,7 @@
 
 import { useCallback, useReducer } from "react";
 import type { Reducer } from "react";
-import { Memo, TransactionBuilder, Horizon, xdr } from "@stellar/stellar-sdk";
+import { Memo, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { useFreighter } from "./useFreighter";

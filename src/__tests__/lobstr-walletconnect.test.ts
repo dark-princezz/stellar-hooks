@@ -19,7 +19,7 @@ vi.mock("@walletconnect/sign-client", () => ({
 }));
 
 // Mock the sign-client module for individual imports
-const mockSignClient = {
+const mockSignClient = vi.hoisted(() => ({
   init: vi.fn(),
   session: {
     getAll: vi.fn(),
@@ -27,7 +27,7 @@ const mockSignClient = {
   connect: vi.fn(),
   disconnect: vi.fn(),
   request: vi.fn(),
-};
+}));
 
 vi.mock("@walletconnect/sign-client", () => ({
   default: {
@@ -35,7 +35,7 @@ vi.mock("@walletconnect/sign-client", () => ({
   },
 }));
 
-vi.mock("@walletconnect/sign-client", () => mockSignClient);
+vi.mock("@walletconnect/sign-client", () => ({ default: mockSignClient }));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -239,7 +239,7 @@ describe("Lobstr WalletConnect adapter", () => {
           uri: "wc://test",
           approval: vi.fn().mockResolvedValue(session),
         }),
-        request: vi.fn().mockResolvedValue({ signedXDR: "AAAABBBCCCDDD" }),
+        request: mockSignClient.request.mockResolvedValue({ signedXDR: "AAAABBBCCCDDD" }),
         disconnect: mockSignClient.disconnect,
       });
 
@@ -281,7 +281,7 @@ describe("Lobstr WalletConnect adapter", () => {
           uri: "wc://test",
           approval: vi.fn().mockResolvedValue(session),
         }),
-        request: vi.fn().mockResolvedValue({ signedXDR: "signed" }),
+        request: mockSignClient.request.mockResolvedValue({ signedXDR: "signed" }),
         disconnect: mockSignClient.disconnect,
       });
 
@@ -290,7 +290,7 @@ describe("Lobstr WalletConnect adapter", () => {
 
       expect(mockSignClient.request).toHaveBeenCalledWith({
         topic: "test-topic",
-        chainId: "stellar:testnet",
+        chainId: "stellar:pubnet",
         request: {
           method: "stellar_signTransaction",
           params: {
@@ -321,7 +321,7 @@ describe("Lobstr WalletConnect adapter", () => {
           uri: "wc://test",
           approval: vi.fn().mockResolvedValue(session),
         }),
-        request: vi.fn().mockRejectedValue(new Error("User rejected transaction")),
+        request: mockSignClient.request.mockRejectedValue(new Error("User rejected transaction")),
         disconnect: mockSignClient.disconnect,
       });
 

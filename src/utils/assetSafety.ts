@@ -53,7 +53,7 @@ export interface AssetCodeMatch {
   /** The well-known asset code that was matched. */
   code: string;
   /** Canonical issuer for that asset, when known. */
-  issuer?: string;
+  issuer?: string | undefined;
   /** 0–1 similarity score between the checked code and the well-known code. */
   similarity: number;
   reasons: AssetCodeFlagReason[];
@@ -65,7 +65,7 @@ export interface AssetCodeSafetyReport {
   /** The asset code that was checked. */
   code: string;
   /** The issuer that was checked, if provided. */
-  issuer?: string;
+  issuer?: string | undefined;
   /** Normalized (confusables folded) form of `code`. */
   normalizedCode: string;
   /** Well-known assets this code resembles. Empty when not flagged. */
@@ -118,14 +118,14 @@ function editDistance(a: string, b: string): number {
     const curr = [i];
     for (let j = 1; j <= b.length; j++) {
       curr[j] = Math.min(
-        prev[j] + 1,
-        curr[j - 1] + 1,
-        prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+        prev[j]! + 1,
+        curr[j - 1]! + 1,
+        prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1)
       );
     }
     prev = curr;
   }
-  return prev[b.length];
+  return prev[b.length]!;
 }
 
 /**
@@ -176,7 +176,12 @@ export function checkAssetCodeSafety(
   const normalized = normalizeAssetCode(trimmed);
   const matches: AssetCodeMatch[] = [];
 
-  for (const known of wellKnownAssets) {
+  // A code that is exactly a well-known one is only checked against that entry:
+  // USDC and USDT are one edit apart but neither is impersonating the other.
+  const exact = wellKnownAssets.filter((k) => k.code.toUpperCase() === trimmed.toUpperCase());
+  const candidates = exact.length > 0 ? exact : wellKnownAssets;
+
+  for (const known of candidates) {
     const knownNorm = normalizeAssetCode(known.code);
     const reasons: AssetCodeFlagReason[] = [];
 

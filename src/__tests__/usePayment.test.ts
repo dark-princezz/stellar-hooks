@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file usePayment.test.ts
  * @description Unit tests for the usePayment hook.
  * @package stellar-hooks
@@ -6,6 +6,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { renderHook } from "@testing-library/react";
 
 // â”€â”€â”€ Mock React hooks so they run outside a component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
@@ -119,7 +120,7 @@ describe("usePayment", () => {
   });
 
   it("returns the correct initial state", () => {
-    const hook = useHook();
+    const hook = renderHook(() => useHook()).result.current;
 
     expect(hook.status).toBe("idle");
     expect(hook.hash).toBeNull();
@@ -133,7 +134,7 @@ describe("usePayment", () => {
 
   it("builds, signs, and submits an XLM payment", async () => {
     const { Operation } = await import("@stellar/stellar-sdk");
-    const hook = useHook();
+    const hook = renderHook(() => useHook()).result.current;
     await hook.submit();
 
     expect(Operation.payment).toHaveBeenCalledWith({
@@ -145,14 +146,14 @@ describe("usePayment", () => {
   });
 
   it("passes fee and timeout options through to the transaction", async () => {
-    const hook = useHook({ memo: "test-memo", fee: 200, timeoutSeconds: 30 });
+    const hook = renderHook(() => useHook({ memo: "test-memo", fee: 200, timeoutSeconds: 30 })).result.current;
     await hook.submit();
     expect(mockSubmitXdr).toHaveBeenCalledWith("signed-xdr");
   });
 
   it("attaches a memo when provided", async () => {
     const { Memo } = await import("@stellar/stellar-sdk");
-    const hook = useHook({ memo: "Thanks!" });
+    const hook = renderHook(() => useHook({ memo: "Thanks!" })).result.current;
     await hook.submit();
 
     expect(Memo.text).toHaveBeenCalledWith("Thanks!");
@@ -160,7 +161,7 @@ describe("usePayment", () => {
   });
 
   it("does not attach a memo when not provided", async () => {
-    const hook = useHook();
+    const hook = renderHook(() => useHook()).result.current;
     await hook.submit();
 
     expect(mockAddMemo).not.toHaveBeenCalled();
@@ -168,7 +169,7 @@ describe("usePayment", () => {
 
   it("uses Asset.native() for native asset type", async () => {
     const { Asset } = await import("@stellar/stellar-sdk");
-    const hook = useHook({ asset: { type: "native" } });
+    const hook = renderHook(() => useHook({ asset: { type: "native" } })).result.current;
     await hook.submit();
 
     expect(Asset.native).toHaveBeenCalled();
@@ -176,9 +177,9 @@ describe("usePayment", () => {
 
   it("uses a credit asset when asset type is credit", async () => {
     const { Asset, Operation } = await import("@stellar/stellar-sdk");
-    const hook = useHook({
+    const hook = renderHook(() => useHook({
       asset: { type: "credit", code: "USDC", issuer: "GISSUER..." },
-    });
+    })).result.current;
     await hook.submit();
 
     expect(Operation.payment).toHaveBeenCalledWith(expect.objectContaining({
@@ -190,8 +191,8 @@ describe("usePayment", () => {
 
   it("throws when publicKey is null", async () => {
     mockPublicKey = null;
-    const hook = useHook();
-    await expect(hook.submit()).rejects.toThrow("Freighter is not connected");
+    const hook = renderHook(() => useHook()).result.current;
+    await expect(hook.submit()).rejects.toThrow("Wallet is not connected");
     expect(mockSignTransaction).not.toHaveBeenCalled();
     expect(mockSubmitXdr).not.toHaveBeenCalled();
   });

@@ -57,11 +57,11 @@ export interface Sep24DepositParams {
   /** SEP-10 auth token */
   authToken: string;
   /** Stellar account to deposit to. If omitted, uses the connected wallet */
-  account?: string;
+  account?: string | undefined;
   /** Email address for the anchor to contact the user */
-  email_address?: string;
+  email_address?: string | undefined;
   /** Amount to deposit */
-  amount?: string;
+  amount?: string | undefined;
 }
 
 export interface Sep24WithdrawParams {
@@ -77,9 +77,9 @@ export interface Sep24WithdrawParams {
 
 export interface UseSep24Options {
   /** Override the anchor URL. Defaults to the Horizon URL base */
-  anchorUrl?: string;
+  anchorUrl?: string | undefined;
   /** Timeout for fetch requests in ms. Default: 30000 */
-  timeout?: number;
+  timeout?: number | undefined;
 }
 
 export interface UseSep24Return {

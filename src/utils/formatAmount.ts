@@ -13,28 +13,28 @@ export interface FormatAssetAmountOptions {
    * BCP 47 language tag or array of language tags (e.g. "en-US", "de-DE", "fr-FR").
    * Defaults to system / runtime locale.
    */
-  locale?: string | string[];
+  locale?: string | string[] | undefined;
 
   /**
    * Minimum number of decimal places to include (default: 0).
    */
-  minimumFractionDigits?: number;
+  minimumFractionDigits?: number | undefined;
 
   /**
    * Maximum number of decimal places to include (default: 7, Stellar's standard precision).
    */
-  maximumFractionDigits?: number;
+  maximumFractionDigits?: number | undefined;
 
   /**
    * Whether to display thousands/grouping separators. Default: true.
    */
-  useGrouping?: boolean;
+  useGrouping?: boolean | undefined;
 
   /**
    * Asset code to display alongside the amount (e.g. "XLM", "USDC").
    * If passing a StellarBalance object, this defaults to the balance's assetCode or "XLM" for native.
    */
-  assetCode?: string;
+  assetCode?: string | undefined;
 
   /**
    * Placement of the asset code relative to the formatted amount.
@@ -42,25 +42,25 @@ export interface FormatAssetAmountOptions {
    * - "prefix": "XLM 1,234.56"
    * - "none": "1,234.56"
    */
-  assetPosition?: "prefix" | "suffix" | "none";
+  assetPosition?: "prefix" | "suffix" | "none" | undefined;
 
   /**
    * When true, strips redundant trailing zeros from the fractional part
    * up to minimumFractionDigits. Default: false.
    */
-  trimTrailingZeros?: boolean;
+  trimTrailingZeros?: boolean | undefined;
 
   /**
    * Formatting notation style: "standard" | "compact" | "scientific" | "engineering".
    * Default: "standard".
    */
-  notation?: "standard" | "compact" | "scientific" | "engineering";
+  notation?: "standard" | "compact" | "scientific" | "engineering" | undefined;
 
   /**
    * Fallback string to display when amount is null, undefined, or not a valid number.
    * Default: "0".
    */
-  fallback?: string;
+  fallback?: string | undefined;
 }
 
 /**
@@ -147,7 +147,7 @@ export function formatAssetAmount(
       const fractionIndex = parts.findIndex((p) => p.type === "fraction");
 
       if (decimalIndex !== -1 && fractionIndex !== -1) {
-        let fractionStr = parts[fractionIndex].value;
+        let fractionStr = parts[fractionIndex]!.value;
         const minDigits = minimumFractionDigits;
 
         while (fractionStr.length > minDigits && fractionStr.endsWith("0")) {
@@ -158,7 +158,7 @@ export function formatAssetAmount(
           // Remove fraction and decimal separator
           parts.splice(decimalIndex, 2);
         } else {
-          parts[fractionIndex].value = fractionStr;
+          parts[fractionIndex]!.value = fractionStr;
         }
 
         formatted = parts.map((p) => p.value).join("");

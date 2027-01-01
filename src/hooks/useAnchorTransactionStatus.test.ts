@@ -141,6 +141,7 @@ describe("useAnchorTransactionStatus", () => {
   });
 
   it("clears timers on unmount", async () => {
+    const baseline = vi.getTimerCount(); // timers the environment already holds
     fetchMock.mockResolvedValue(txResponse("pending_anchor"));
 
     const { unmount } = renderHook(() =>
@@ -155,13 +156,14 @@ describe("useAnchorTransactionStatus", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     unmount();
-    expect(vi.getTimerCount()).toBe(0);
+    expect(vi.getTimerCount()).toBe(baseline);
 
     await advance(5000);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("restarts polling when the transaction ID changes", async () => {
+    const baseline = vi.getTimerCount(); // timers the environment already holds
     fetchMock.mockResolvedValue(txResponse("pending_anchor"));
 
     const { rerender } = renderHook(
@@ -181,7 +183,7 @@ describe("useAnchorTransactionStatus", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock.mock.calls[1][0]).toBe(`${ANCHOR_URL}/transaction?id=other-tx`);
-    expect(vi.getTimerCount()).toBe(1);
+    expect(vi.getTimerCount()).toBe(baseline + 1);
   });
 
   it("refetch triggers an immediate request and resets the poll timer", async () => {

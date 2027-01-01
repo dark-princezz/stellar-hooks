@@ -8,7 +8,6 @@
 
 import { useCallback, useMemo } from "react";
 import type { xdr } from "@stellar/stellar-sdk";
-import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { getCache, setCache } from "../utils";
 import { useStellarQuery } from "./useStellarQuery";

@@ -15,9 +15,9 @@ export interface SorobanEventFilterPreset {
   /** Human-readable name shown in a picker. */
   label: string;
   /** Contract address the preset targets. Omit to match events from any contract. */
-  contractId?: string;
+  contractId?: string | undefined;
   /** Topic filters, as the array-of-arrays `useSorobanEvents` expects. */
-  topics?: string[][];
+  topics?: string[][] | undefined;
   /** Event type filter. Defaults to `"contract"` when the preset is applied. */
   type?: "system" | "contract" | "diagnostic";
 }
@@ -46,8 +46,8 @@ export interface UseSorobanEventFilterReturn {
   selected: SorobanEventFilterPreset | null;
   /** The selected preset shaped for `useSorobanEvents`, or null when none is selected. */
   activeFilter: {
-    contractId?: string;
-    topics?: string[][];
+    contractId?: string | undefined;
+    topics?: string[][] | undefined;
     type?: "system" | "contract" | "diagnostic";
   } | null;
   /**

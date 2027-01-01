@@ -70,10 +70,13 @@ export function useLedgerEntries(
   const { config } = useStellarContext();
   const bypassCacheRef = useRef(false);
 
+  // Compare keys by value so an inline array does not restart the query each render.
+  const keyId = ledgerKeys?.map((k) => k.toXDR("base64")).join(":") ?? "";
   const keysToFetch = useMemo(() => {
     if (!ledgerKeys || ledgerKeys.length === 0) return null;
     return ledgerKeys;
-  }, [ledgerKeys]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keyId]);
 
   const fetch = useCallback(async (_signal?: AbortSignal): Promise<rpc.Api.LedgerEntryResult[] | null> => {
     if (!keysToFetch || keysToFetch.length === 0) return null;

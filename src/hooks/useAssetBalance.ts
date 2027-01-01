@@ -104,7 +104,7 @@ export function useAssetBalance(
         .stream({
           onmessage: (accountRecord: Horizon.ServerApi.AccountRecord) => {
             if (isCancelled) return;
-            const parsedAccount = parseAccountResponse(accountRecord);
+            const parsedAccount = parseAccountResponse(accountRecord as unknown as Parameters<typeof parseAccountResponse>[0]);
             const found =
               parsedAccount.balances.find((b) => {
                 if (asset === "native") return b.isNative;

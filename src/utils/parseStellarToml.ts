@@ -51,7 +51,7 @@ export function parseStellarToml(source: string): TomlTable {
   const parseKey = (): string => {
     if (peek() === '"' || peek() === "'") return parseString();
     const start = pos;
-    while (pos < source.length && /[A-Za-z0-9_-]/.test(peek())) pos++;
+    while (pos < source.length && /[A-Za-z0-9_-]/.test(peek() ?? "")) pos++;
     if (start === pos) fail("expected a key");
     return source.slice(start, pos);
   };
@@ -81,7 +81,7 @@ export function parseStellarToml(source: string): TomlTable {
 
   const parseString = (): string => {
     const quote = peek();
-    const multiline = source.startsWith(quote.repeat(3), pos);
+    const multiline = source.startsWith(quote!.repeat(3), pos);
     pos += multiline ? 3 : 1;
     if (multiline && peek() === "\r") pos++;
     if (multiline && peek() === "\n") {
@@ -91,7 +91,7 @@ export function parseStellarToml(source: string): TomlTable {
 
     let out = "";
     while (pos < source.length) {
-      if (multiline ? source.startsWith(quote.repeat(3), pos) : peek() === quote) {
+      if (multiline ? source.startsWith(quote!.repeat(3), pos) : peek() === quote) {
         pos += multiline ? 3 : 1;
         return out;
       }
@@ -101,9 +101,9 @@ export function parseStellarToml(source: string): TomlTable {
         line++;
       }
       if (ch === "\\" && quote === '"') {
-        if (multiline && /[ \t\r\n]/.test(peek())) {
+        if (multiline && /[ \t\r\n]/.test(peek() ?? "")) {
           // Line-ending backslash: trim the newline and following whitespace.
-          while (/[ \t\r\n]/.test(peek())) {
+          while (/[ \t\r\n]/.test(peek() ?? "")) {
             if (peek() === "\n") line++;
             pos++;
           }
@@ -138,7 +138,7 @@ export function parseStellarToml(source: string): TomlTable {
     if (ch === "{") fail("inline tables are not supported");
 
     const start = pos;
-    while (pos < source.length && !/[\s,\]#]/.test(peek())) pos++;
+    while (pos < source.length && !/[\s,\]#]/.test(peek() ?? "")) pos++;
     const raw = source.slice(start, pos);
     if (raw === "true") return true;
     if (raw === "false") return false;

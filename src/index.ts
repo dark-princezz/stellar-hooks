@@ -594,6 +594,14 @@ export {
 } from "./types";
 
 // Debug logger
+export type {
+  HookLogger,
+  HookLogContext,
+  HookLogLevel,
+  HookLogSeverity,
+  HookLoggingConfig,
+  ScopedHookLogger,
+} from "./utils/logger";
 export {
   DEBUG_STORAGE_KEY,
   isDebugLoggingEnabled,
@@ -601,6 +609,9 @@ export {
   enableDebugLogging,
   disableDebugLogging,
   logger,
+  configureHookLogging,
+  createHookLogger,
+  getHookLogLevel,
   debugLogger,
   setLogRedaction,
   isLogRedactionEnabled,
@@ -676,7 +687,6 @@ export type {
   HorizonServerConfig,
   RpcServerExtraOptions,
   HorizonServerExtraOptions,
-  EndpointKind,
 } from "./utils/serverFactory";
 
 // Standalone PWA deep-link return handling
@@ -779,6 +789,8 @@ export { useFeeStats } from "./hooks/useFeeStats";
 export type {
   FeeStats,
   UseFeeStatsResult,
+  UseFeeStatsOptions,
+  FeeDistribution,
 } from "./hooks/useFeeStats";
 
 export { useLedgerInfo } from "./hooks/useLedgerInfo";

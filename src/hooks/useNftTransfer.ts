@@ -184,7 +184,7 @@ export function useNftTransfer(options: UseNftTransferOptions): UseNftTransferRe
         const contract = new Contract(contractId);
 
         // ── 1. Ownership pre-check (simulation, no fee) ───────────────────────
-        let ownerAccount: rpc.Api.Account;
+        let ownerAccount: Awaited<ReturnType<rpc.Server["getAccount"]>>;
         try {
           ownerAccount = await server.getAccount(sender);
         } catch {

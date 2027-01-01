@@ -13,7 +13,6 @@ import {
   scValToNative,
   xdr,
 } from "@stellar/stellar-sdk/minimal";
-import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { useSorobanRead } from "./useSorobanRead";
 import { DEFAULT_TOKEN_DECIMALS, formatTokenAmount } from "../utils/tokenAmount";

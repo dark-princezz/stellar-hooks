@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file hardwareMatrix.test.ts
  * @description Tests for scripts/check-hardware-matrix.mjs (#950).
@@ -8,7 +9,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-// @ts-ignore -- plain ESM script without type declarations
+// @ts-expect-error -- plain ESM script without type declarations
 import { validate, renderTable, syncDoc } from "../../scripts/check-hardware-matrix.mjs";
 
 const real = JSON.parse(

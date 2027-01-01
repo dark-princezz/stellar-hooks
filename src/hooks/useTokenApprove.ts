@@ -6,9 +6,9 @@
  * @license MIT
  */
 
+import type { StellarContractId } from "../types";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { nativeToScVal, StrKey } from "@stellar/stellar-sdk/minimal";
-import * as rpc from "@stellar/stellar-sdk/rpc";
 import { useStellarContext } from "../context";
 import { useFreighter } from "./useFreighter";
 import { useSorobanContract } from "./useSorobanContract";
@@ -68,7 +68,7 @@ export function useTokenApprove({
 }: UseTokenApproveOptions): UseTokenApproveReturn {
   const { config } = useStellarContext();
   const { publicKey } = useFreighter();
-  const contract = useSorobanContract<unknown>(contractId, { method: "approve" });
+  const contract = useSorobanContract<unknown>(contractId as StellarContractId, { method: "approve" });
   const [validationError, setValidationError] = useState<StellarTransactionError | null>(null);
 
   const approve = useCallback(

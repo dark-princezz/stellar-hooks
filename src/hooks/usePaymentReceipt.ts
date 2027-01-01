@@ -6,7 +6,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { Horizon } from "@stellar/stellar-sdk";
+
 import { useStellarContext } from "../context";
 import {
   downloadReceipt,

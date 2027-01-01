@@ -5,7 +5,7 @@
  * @license MIT
  */
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { useOptionalStellarContext } from "../context";
 import {
   buildRefundPayment,

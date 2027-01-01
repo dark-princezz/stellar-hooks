@@ -5,6 +5,7 @@
  * @license MIT
  */
 
+import type { StellarContractId } from "../types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { nativeToScVal } from "@stellar/stellar-sdk/minimal";
 import { useFreighter } from "./useFreighter";
@@ -53,7 +54,7 @@ function useStakingAction(
   { contractId, lockup, onSuccess, onError }: UseStakeOptions,
 ) {
   const { publicKey } = useFreighter();
-  const contract = useSorobanContract<unknown>(contractId, { method });
+  const contract = useSorobanContract<unknown>(contractId as StellarContractId, { method });
   const [validationError, setValidationError] = useState<StellarTransactionError | null>(null);
 
   const lockupInfo = useMemo(() => {
