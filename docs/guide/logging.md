@@ -1,5 +1,7 @@
 # Logging
 
+> **Last verified:** stellar-hooks v0.2.0 (2027-01-01)
+
 Hooks can report cache hits, RPC calls, transaction state changes, retries and
 errors. Send these entries to your own logger, and choose how much each hook logs.
 

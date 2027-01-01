@@ -1,5 +1,7 @@
 # Svelte and SolidJS Prototypes
 
+> **Last verified:** stellar-hooks v0.2.0 (2027-01-01)
+
 Two small bindings are included in the repository to test how well the framework-agnostic [`@stellar-hooks/core`](https://github.com/dark-princezz/stellar-hooks/tree/main/packages/core) API fits fine-grained reactivity models. They are prototypes: APIs may change, and neither package is published as a supported release yet.
 
 ## What the prototypes cover
@@ -17,6 +19,7 @@ From the repository root:
 
 ```bash
 npm install
+npm run build -w @stellar-hooks/core
 npm run build -w @stellar-hooks/svelte
 npm run build -w @stellar-hooks/solid
 ```

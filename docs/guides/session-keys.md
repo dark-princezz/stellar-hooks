@@ -1,5 +1,7 @@
 # Session Keys (`useSessionKey`)
 
+> **Last verified:** stellar-hooks v0.2.0 (2027-01-01)
+
 `useSessionKey` creates a short-lived, scoped Ed25519 signing key authorized to act for the connected Stellar account so interactive apps (such as games or trading interfaces) can sign repeated actions without prompting the user's wallet on every click.
 
 ## Quick Start
