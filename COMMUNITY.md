@@ -10,7 +10,7 @@ We share roadmap progress and gather feedback from library consumers on a lightw
 - Each update covers:
   - ✅ What shipped last month (releases, merged hooks)
   - 🚧 What is in progress (current milestone from [ROADMAP.md](ROADMAP.md))
-  - 🙋 Where help is wanted (`good first issue`, `help wanted`, [bounties](BOUNTIES.md))
+  - 🙋 Where help is wanted (`good first issue`, `help wanted`, bounties)
   - 💬 Open questions for consumers
 - Feedback is collected as replies to the thread. An optional community call may be scheduled
   when there are larger topics to discuss; the link is posted in the thread.

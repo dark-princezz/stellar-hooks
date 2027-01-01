@@ -1458,7 +1458,7 @@ All child hooks automatically refetch when the network changes.
 
 ## Need help?
 
-- [stellar-hooks README](../README.md)
+- [stellar-hooks README](../../README.md)
 - [Freighter API v1 → v6 migration guide](./freighter-api-migration.md)
 - [GitHub Issues](https://github.com/dark-princezz/stellar-hooks/issues)
 - [Stellar Developer Docs](https://developers.stellar.org)

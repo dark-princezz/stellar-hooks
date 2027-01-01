@@ -388,7 +388,7 @@ Because `signTransaction` is called server-side, you can call your database dire
 
 ## See also
 
-- [`useFeeBumpTransaction`](/hooks/use-fee-bump-transaction) — wrap pre-built inner transactions.
+- [`useFeeBumpTransaction`](https://github.com/dark-princezz/stellar-hooks/tree/main/src/hooks/useFeeBumpTransaction.ts) — wrap pre-built inner transactions.
 - [`useTransaction`](/hooks/use-transaction) — `feeBump` option for inline sponsorship.
-- [Transaction middleware](/guide/middleware) — register global policies that run on every submission.
-- [Passkey onboarding example](/examples/passkey-onboarding) — server-side `PasskeyFeePayer` implementation.
+- [Transaction middleware](https://github.com/dark-princezz/stellar-hooks/tree/main/src/middleware) — register global policies that run on every submission.
+- [Passkey onboarding example](https://github.com/dark-princezz/stellar-hooks/tree/main/examples/passkey-onboarding) — server-side `PasskeyFeePayer` implementation.
